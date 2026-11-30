@@ -37,7 +37,7 @@ if not errorlevel 1 (
     exit /b 0
 )
 
-git commit -m "设置网页发布目录"
+git commit -m "更新 SomniaCraft 使用指南"
 
 if errorlevel 1 (
     echo.
