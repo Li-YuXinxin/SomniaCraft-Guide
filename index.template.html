@@ -1,0 +1,2450 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SomniaCraft 使用指南</title>
+
+<style>
+:root {
+    --purple: #8976bd;
+    --purple-dark: #705ca5;
+    --purple-light: #f1edfa;
+    --purple-pale: #faf8fd;
+    --text: #393443;
+    --text-light: #85808f;
+    --border: #ebe7f1;
+    --white: #ffffff;
+    --shadow: 0 5px 20px rgba(91, 72, 130, .07);
+    --radius: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: #f7f6fa;
+    color: var(--text);
+    font-family:
+        "Microsoft YaHei",
+        "PingFang SC",
+        "Noto Sans CJK SC",
+        sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: var(--purple-dark);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================================
+   左侧导航
+========================================================= */
+
+.sidebar {
+    width: 250px;
+    min-width: 250px;
+    background: #fff;
+    border-right: 1px solid var(--border);
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 auto 0 0;
+    overflow-y: auto;
+    z-index: 20;
+}
+
+.brand {
+    padding: 8px 13px 25px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 22px;
+}
+
+.brand-name {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--purple-dark);
+    letter-spacing: .5px;
+}
+
+.brand-subtitle {
+    color: var(--text-light);
+    font-size: 11px;
+    margin-top: 3px;
+    letter-spacing: 1px;
+}
+
+.nav-group {
+    margin-bottom: 21px;
+}
+
+.nav-heading {
+    padding: 0 13px;
+    color: #aaa4b3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.nav-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #6d6778;
+    padding: 9px 13px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    margin: 2px 0;
+    transition: .2s;
+}
+
+.nav-item:hover {
+    background: var(--purple-pale);
+    color: var(--purple-dark);
+}
+
+.nav-item.active {
+    color: var(--purple-dark);
+    background: var(--purple-light);
+    font-weight: 700;
+}
+
+.nav-icon {
+    width: 21px;
+    text-align: center;
+}
+
+.nav-count {
+    margin-left: auto;
+    color: #aaa3b4;
+    font-size: 11px;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding: 16px 12px 0;
+    color: #aaa4b3;
+    font-size: 11px;
+}
+
+/* =========================================================
+   主体
+========================================================= */
+
+.main {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    min-width: 0;
+    padding: 34px 42px 65px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 27px;
+}
+
+.breadcrumb {
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+.page-title {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0 0 5px;
+    color: #393443;
+}
+
+.page-description {
+    color: var(--text-light);
+    margin: 0;
+}
+
+.content-area {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* =========================================================
+   首页欢迎卡片
+========================================================= */
+
+.hero {
+    padding: 38px 40px;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.45), transparent 30%),
+        linear-gradient(120deg, #e9e1f6, #f5effb 65%, #eeeafa);
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "✦";
+    position: absolute;
+    right: 65px;
+    top: 10px;
+    font-size: 110px;
+    color: rgba(137, 118, 189, .12);
+}
+
+.hero-tag {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.65);
+    color: var(--purple-dark);
+    font-size: 11px;
+    margin-bottom: 13px;
+}
+
+.hero h1 {
+    font-size: 29px;
+    margin: 0 0 10px;
+    color: #51446f;
+}
+
+.hero p {
+    color: #776d88;
+    max-width: 610px;
+    margin: 0;
+    line-height: 1.9;
+}
+
+.hero-search {
+    display: flex;
+    max-width: 520px;
+    margin-top: 23px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 5px;
+    box-shadow: 0 3px 12px rgba(80, 60, 120, .08);
+}
+
+.hero-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 9px 13px;
+    background: transparent;
+}
+
+.hero-search button {
+    border: 0;
+    background: var(--purple);
+    color: white;
+    border-radius: 8px;
+    padding: 8px 18px;
+}
+
+.hero-search button:hover {
+    background: var(--purple-dark);
+}
+
+/* =========================================================
+   统计信息
+========================================================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+}
+
+.stat-label {
+    color: var(--text-light);
+    font-size: 12px;
+}
+
+.stat-value {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--purple-dark);
+    margin-top: 3px;
+}
+
+/* =========================================================
+   通用区块
+========================================================= */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 27px 0 14px;
+    gap: 12px;
+}
+
+.section-heading h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.section-heading small {
+    color: var(--text-light);
+    font-size: 12px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.category-card {
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 19px;
+    background: #fff;
+    cursor: pointer;
+    transition: .2s;
+    box-shadow: var(--shadow);
+    min-height: 115px;
+}
+
+.category-card:hover {
+    transform: translateY(-3px);
+    border-color: #c9bce4;
+    box-shadow: 0 8px 22px rgba(91, 72, 130, .12);
+}
+
+.category-icon {
+    font-size: 22px;
+    margin-bottom: 7px;
+}
+
+.category-name {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.category-description {
+    color: var(--text-light);
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.category-count {
+    color: var(--purple);
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* =========================================================
+   文档卡片
+========================================================= */
+
+.doc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.doc-grid1 {
+    display: grid;
+    gap: 15px;
+}
+
+.doc-card {
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 13px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: .2s;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+}
+
+.doc-card:hover {
+    transform: translateY(-3px);
+    border-color: #c9bce4;
+    box-shadow: 0 8px 22px rgba(91, 72, 130, .12);
+}
+
+.doc-card-body {
+    padding: 16px 17px;
+    flex: 1;
+}
+
+.doc-card-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 7px;
+    line-height: 1.55;
+}
+
+.doc-card-description {
+    color: var(--text-light);
+    font-size: 12px;
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 40px;
+}
+
+.doc-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    color: #a19baa;
+    font-size: 11px;
+}
+
+.doc-tag {
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
+.doc-card-footer {
+    border-top: 1px solid #f1eef5;
+    padding: 9px 17px;
+    display: flex;
+    justify-content: space-between;
+    color: #a19baa;
+    font-size: 11px;
+}
+
+.doc-card.with-preview .doc-preview {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #f2eff7;
+    display: block;
+}
+
+/* =========================================================
+   搜索与筛选
+========================================================= */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.search-input {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 9px;
+    padding: 10px 13px;
+    outline: none;
+    min-width: 220px;
+    flex: 1;
+}
+
+.search-input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(137,118,189,.1);
+}
+
+.filter-select {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 9px;
+    padding: 10px 12px;
+    outline: none;
+    color: var(--text);
+}
+
+.filter-chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #777080;
+    padding: 6px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.filter-chip.active {
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    border-color: #d8cdec;
+}
+
+.result-count {
+    color: var(--text-light);
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+/* =========================================================
+   详情页
+========================================================= */
+
+.detail-header {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 27px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+}
+
+.detail-back {
+    border: 0;
+    background: transparent;
+    color: var(--purple-dark);
+    padding: 0;
+    margin-bottom: 15px;
+}
+
+.detail-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.detail-description {
+    color: var(--text-light);
+    margin-bottom: 13px;
+}
+
+.detail-meta {
+    display: flex;
+    gap: 10px 18px;
+    flex-wrap: wrap;
+    color: #928b9b;
+    font-size: 12px;
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 19px;
+}
+
+.action-btn {
+    border: 1px solid #ded6eb;
+    color: var(--purple-dark);
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.action-btn:hover {
+    background: var(--purple-light);
+}
+
+.action-btn.primary {
+    color: white;
+    background: var(--purple);
+    border-color: var(--purple);
+}
+
+.action-btn.primary:hover {
+    background: var(--purple-dark);
+}
+
+.article {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 30px 34px;
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+}
+
+.article h1,
+.article h2,
+.article h3,
+.article h4 {
+    color: #50466a;
+    margin-top: 1.5em;
+    margin-bottom: .7em;
+}
+
+.article h1 {
+    font-size: 25px;
+}
+
+.article h2 {
+    font-size: 21px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 9px;
+}
+
+.article h3 {
+    font-size: 17px;
+}
+
+.article p {
+    margin: 12px 0;
+    line-height: 1.95;
+}
+
+.article img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 18px auto;
+    border-radius: 8px;
+}
+
+.article blockquote {
+    border-left: 4px solid #c9b9e7;
+    background: #faf8fd;
+    margin: 16px 0;
+    padding: 10px 18px;
+    color: #777080;
+}
+
+.article pre {
+    background: #f7f5fa;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px;
+    overflow-x: auto;
+    line-height: 1.6;
+}
+
+.article code {
+    background: #f2eff7;
+    border-radius: 4px;
+    padding: 2px 5px;
+    color: #6d579d;
+}
+
+.article pre code {
+    background: transparent;
+    padding: 0;
+    color: #514b5b;
+}
+
+.article table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 16px 0;
+}
+
+.article th,
+.article td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+}
+
+.article th {
+    background: #f8f6fb;
+}
+
+.article ul,
+.article ol {
+    padding-left: 25px;
+}
+
+.article li {
+    margin: 5px 0;
+}
+
+/* =========================================================
+   DOCX 内容
+========================================================= */
+
+.docx-section {
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px dashed #d9d0e8;
+}
+
+.docx-heading {
+    font-size: 19px;
+    color: var(--purple-dark);
+    margin: 0 0 16px;
+    font-weight: 800;
+}
+
+.docx-content {
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.docx-content p {
+    margin: 12px 0;
+}
+
+.docx-content h1,
+.docx-content h2,
+.docx-content h3,
+.docx-content h4 {
+    color: #51466d;
+    margin: 20px 0 10px;
+}
+
+.docx-content .docx-image {
+    display: block;
+    max-width: 100%;
+    max-height: 900px;
+    height: auto;
+    object-fit: contain;
+    margin: 18px auto;
+    border-radius: 7px;
+}
+
+.docx-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 16px 0;
+}
+
+.docx-table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.docx-table td {
+    border: 1px solid #e5e0ee;
+    padding: 8px 12px;
+    vertical-align: top;
+}
+
+.docx-table td p {
+    margin: 4px 0;
+}
+
+.docx-content strong {
+    font-weight: 700;
+}
+
+.docx-content em {
+    font-style: italic;
+}
+
+/* =========================================================
+   视频
+========================================================= */
+
+.video-box {
+    margin: 20px 0;
+    background: #f5f3f8;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.video-box video {
+    display: block;
+    width: 100%;
+    max-height: 600px;
+    border-radius: 8px;
+    background: #17151b;
+}
+
+/* =========================================================
+   空状态
+========================================================= */
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border: 1px dashed #ded7e9;
+    border-radius: 13px;
+    color: var(--text-light);
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 8px;
+}
+
+.empty-title {
+    color: #655d70;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* =========================================================
+   页面显示控制
+========================================================= */
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.mobile-menu {
+    display: none;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 8px;
+    padding: 7px 10px;
+}
+
+/* =========================================================
+   提示消息
+========================================================= */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 20px);
+    background: #494252;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .25s;
+    z-index: 100;
+    box-shadow: 0 5px 18px rgba(0,0,0,.15);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* =========================================================
+   响应式
+========================================================= */
+
+@media (max-width: 1050px) {
+    .doc-grid,
+    .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .main {
+        padding: 28px 25px 50px;
+    }
+}
+
+@media (max-width: 760px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: .25s;
+        box-shadow: 5px 0 20px rgba(0,0,0,.08);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px 15px 45px;
+    }
+
+    .mobile-menu {
+        display: inline-block;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .doc-grid,
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 27px 22px;
+    }
+
+    .hero h1 {
+        font-size: 23px;
+    }
+
+    .hero::after {
+        right: 15px;
+        font-size: 70px;
+    }
+
+    .article {
+        padding: 21px 17px;
+    }
+
+    .detail-header {
+        padding: 19px;
+    }
+
+    .detail-title {
+        font-size: 21px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =====================================================
+         左侧导航
+    ====================================================== -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-name">SomniaCraft</div>
+            <div class="brand-subtitle">SIMS 4 · AI GUIDE</div>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-heading">总览</div>
+
+            <button class="nav-item active" data-page="home">
+                <span class="nav-icon">⌂</span>
+                首页
+            </button>
+
+            <button class="nav-item" data-page="search">
+                <span class="nav-icon">⌕</span>
+                搜索资料
+            </button>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-heading">资料库</div>
+
+            <button class="nav-item" data-page="config">
+                <span class="nav-icon">⚙</span>
+                基础配置
+            </button>
+
+            <button class="nav-item" data-page="text">
+                <span class="nav-icon">✎</span>
+                文字提示词
+            </button>
+
+            <button class="nav-item" data-page="image">
+                <span class="nav-icon">▧</span>
+                生图提示词
+            </button>
+
+            <button class="nav-item" data-page="worldbook">
+                <span class="nav-icon">▤</span>
+                世界书
+            </button>
+
+            <button class="nav-item" data-page="others">
+                <span class="nav-icon">◇</span>
+                其他资料
+            </button>
+
+            <button class="nav-item" data-page="tutorials">
+                <span class="nav-icon">☷</span>
+                使用教程
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            SomniaCraft 使用指南
+            <br>
+            让创造与记录更加自由
+        </div>
+
+    </aside>
+
+
+    <!-- =====================================================
+         主内容区域
+    ====================================================== -->
+
+    <main class="main">
+
+        <div class="topbar">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <button class="mobile-menu" id="mobileMenu">☰</button>
+                <div class="breadcrumb" id="breadcrumb">首页 / 欢迎</div>
+            </div>
+        </div>
+
+        <div class="content-area">
+
+            <!-- 首页 -->
+
+            <section class="page active" id="page-home">
+
+                <div class="hero">
+                    <div class="hero-tag">SIMS 4 · AI KNOWLEDGE BASE</div>
+
+                    <h1>欢迎来到 SomniaCraft</h1>
+
+                    <p>
+                        这里收录了 Sims 4 相关的 AI 提示词、世界书、
+                        基础配置与使用教程。你可以通过分类浏览资料，
+                        也可以直接搜索需要的内容。
+                    </p>
+
+                    <div class="hero-search">
+                        <input
+                            type="text"
+                            id="homeSearch"
+                            placeholder="搜索提示词、教程、世界书……"
+                        >
+                        <button id="homeSearchBtn">搜索</button>
+                    </div>
+                </div>
+
+                <div class="stats" id="homeStats"></div>
+
+                <div class="section-heading">
+                    <h2>资料分类</h2>
+                    <small>选择分类，浏览对应内容</small>
+                </div>
+
+                <div class="card-grid" id="homeCategories"></div>
+
+                <div class="section-heading">
+                    <h2>最近收录</h2>
+                    <small>最新添加的资料</small>
+                </div>
+
+                <div class="doc-grid1" id="recentDocuments"></div>
+
+            </section>
+
+
+            <!-- 基础配置 -->
+
+            <section class="page" id="page-config">
+                <h1 class="page-title">基础配置</h1>
+                <p class="page-description">软件配置、参数设置与环境准备。</p>
+                <div id="configList"></div>
+            </section>
+
+
+            <!-- 文字提示词 -->
+
+            <section class="page" id="page-text">
+                <h1 class="page-title">文字提示词</h1>
+                <p class="page-description">按照功能分类浏览文字提示词。</p>
+
+                <div class="toolbar" id="textCategoryFilters"></div>
+                <div id="textList"></div>
+            </section>
+
+
+            <!-- 生图提示词 -->
+
+            <section class="page" id="page-image">
+                <h1 class="page-title">生图提示词</h1>
+                <p class="page-description">人物、场景、摄影与其他图像生成提示词。</p>
+                <div id="imageList"></div>
+            </section>
+
+
+            <!-- 世界书 -->
+
+            <section class="page" id="page-worldbook">
+                <h1 class="page-title">世界书</h1>
+                <p class="page-description">世界观、剧情规则与故事设定。</p>
+                <div id="worldbookList"></div>
+            </section>
+
+
+            <!-- 其他资料 -->
+
+            <section class="page" id="page-others">
+                <h1 class="page-title">其他资料</h1>
+                <p class="page-description">可独立使用的模板与参考资料。</p>
+                <div id="othersList"></div>
+            </section>
+
+
+            <!-- 教程 -->
+
+            <section class="page" id="page-tutorials">
+                <h1 class="page-title">使用教程</h1>
+                <p class="page-description">从基础操作到进阶使用。</p>
+                <div id="tutorialsList"></div>
+            </section>
+
+
+            <!-- 搜索 -->
+
+            <section class="page" id="page-search">
+                <h1 class="page-title">搜索资料</h1>
+                <p class="page-description">搜索标题、简介、作者、分类和正文内容。</p>
+
+                <div class="toolbar">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="输入关键词搜索……"
+                    >
+
+                    <select id="searchSection" class="filter-select">
+                        <option value="">全部栏目</option>
+                        <option value="config">基础配置</option>
+                        <option value="prompts">提示词</option>
+                        <option value="worldbook">世界书</option>
+                        <option value="others">其他资料</option>
+                        <option value="tutorials">使用教程</option>
+                    </select>
+                </div>
+
+                <div class="result-count" id="searchCount"></div>
+                <div class="doc-grid1" id="searchResults"></div>
+            </section>
+
+
+            <!-- 分类详情 -->
+
+            <section class="page" id="page-category">
+                <button class="detail-back" onclick="showPage('text')">
+                    ← 返回文字提示词
+                </button>
+
+                <h1 class="page-title" id="categoryTitle"></h1>
+                <p class="page-description" id="categoryDescription"></p>
+
+                <div class="result-count" id="categoryCount"></div>
+                <div class="doc-grid" id="categoryDocuments"></div>
+            </section>
+
+
+            <!-- 文档详情 -->
+
+            <section class="page" id="page-detail">
+                <div id="detailContainer"></div>
+            </section>
+
+        </div>
+    </main>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+"use strict";
+
+/* =========================================================
+   一、数据
+========================================================= */
+
+const ALL_DOCUMENTS = __DATA__;
+
+const TEXT_CATEGORIES = [
+    "故事剧情",
+    "一起聊聊",
+    "梦游",
+    "事件生成",
+    "梦境私语",
+    "听TA说话",
+    "织梦廣場",
+    "截图对话",
+    "寵物心声",
+    "SOBU",
+    "织梦剧情",
+    "自动气泡",
+    "织梦墙",
+    "线下互动",
+    "自訂對話",
+    "自主织梦墙",
+    "醒觉SOBU"
+];
+
+const SECTION_NAMES = {
+    config: "基础配置",
+    prompts: "提示词",
+    worldbook: "世界书",
+    others: "其他资料",
+    tutorials: "使用教程"
+};
+
+const SECTION_ICONS = {
+    config: "⚙",
+    prompts: "✎",
+    worldbook: "▤",
+    others: "◇",
+    tutorials: "☷"
+};
+
+let currentCategory = "";
+
+
+/* =========================================================
+   二、基础工具
+========================================================= */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+function showToast(message) {
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(showToast.timer);
+
+    showToast.timer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2200);
+}
+
+
+function getDocument(id) {
+    return ALL_DOCUMENTS.find(item => item.id === id);
+}
+
+
+function getMarkdownBody(markdown) {
+    const text = String(markdown || "");
+
+    if (!text.startsWith("---")) {
+        return text;
+    }
+
+    const lines = text.split(/\r?\n/);
+
+    let endIndex = -1;
+
+    for (let i = 1; i < lines.length; i++) {
+        if (lines[i].trim() === "---" || lines[i].trim() === "...") {
+            endIndex = i;
+            break;
+        }
+    }
+
+    if (endIndex === -1) {
+        return text;
+    }
+
+    return lines.slice(endIndex + 1).join("\n");
+}
+
+
+/* =========================================================
+   三、Markdown 转纯文本
+========================================================= */
+
+function markdownToText(markdown) {
+    let text = getMarkdownBody(markdown);
+
+    text = text.replace(/```[\s\S]*?```/g, match => {
+        return match
+            .replace(/^```[^\n]*\n?/, "")
+            .replace(/```$/, "");
+    });
+
+    text = text.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
+
+    text = text.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+    text = text.replace(/^\s{0,3}#{1,6}\s+/gm, "");
+
+    text = text.replace(/^\s*>\s?/gm, "");
+
+    text = text.replace(/^\s*[-*+]\s+/gm, "• ");
+
+    text = text.replace(/^\s*\d+\.\s+/gm, "");
+
+    text = text.replace(/\*\*(.*?)\*\*/gs, "$1");
+    text = text.replace(/__(.*?)__/gs, "$1");
+
+    text = text.replace(/\*(.*?)\*/gs, "$1");
+    text = text.replace(/_(.*?)_/gs, "$1");
+
+    text = text.replace(/~~(.*?)~~/gs, "$1");
+
+    text = text.replace(/`([^`]+)`/g, "$1");
+
+    text = text.replace(/<[^>]+>/g, "");
+
+    text = text.replace(/\n{3,}/g, "\n\n");
+
+    return text.trim();
+}
+
+
+/* =========================================================
+   四、Markdown 渲染
+========================================================= */
+
+function inlineMarkdown(source) {
+    let text = escapeHTML(source);
+
+    // 行内代码
+    text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+    // 图片
+    text = text.replace(
+        /!\[([^\]]*)\]\(([^)]+)\)/g,
+        (_, alt, url) => {
+            const safeUrl = url.trim();
+
+            if (
+                !safeUrl.startsWith("data:image/") &&
+                !safeUrl.startsWith("http://") &&
+                !safeUrl.startsWith("https://")
+            ) {
+                return "";
+            }
+
+            return `<img src="${safeUrl}" alt="${alt}" loading="lazy">`;
+        }
+    );
+
+    // 链接
+    text = text.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+
+    text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    text = text.replace(/__(.*?)__/g, "<strong>$1</strong>");
+
+    text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
+    text = text.replace(/_(.*?)_/g, "<em>$1</em>");
+
+    text = text.replace(/~~(.*?)~~/g, "<del>$1</del>");
+
+    return text;
+}
+
+
+function renderMarkdown(source) {
+    const lines = String(source || "").replace(/\r\n/g, "\n").split("\n");
+
+    let html = "";
+    let paragraph = [];
+    let listType = "";
+    let inCode = false;
+    let codeLines = [];
+    let inQuote = false;
+    let quoteLines = [];
+    let tableLines = [];
+
+    function flushParagraph() {
+        if (paragraph.length) {
+            html += `<p>${inlineMarkdown(paragraph.join("<br>"))}</p>`;
+            paragraph = [];
+        }
+    }
+
+    function flushList() {
+        if (!listType) return;
+
+        const tag = listType === "ol" ? "ol" : "ul";
+
+        html += `<${tag}>`;
+        html += paragraph.map(line => `<li>${inlineMarkdown(line)}</li>`).join("");
+        html += `</${tag}>`;
+
+        paragraph = [];
+        listType = "";
+    }
+
+    function flushQuote() {
+        if (!inQuote) return;
+
+        html += `<blockquote>${quoteLines.map(line =>
+            `<p>${inlineMarkdown(line)}</p>`
+        ).join("")}</blockquote>`;
+
+        quoteLines = [];
+        inQuote = false;
+    }
+
+    function flushCode() {
+        if (!inCode) return;
+
+        html += `<pre><code>${escapeHTML(codeLines.join("\n"))}</code></pre>`;
+
+        codeLines = [];
+        inCode = false;
+    }
+
+    function flushTable() {
+        if (!tableLines.length) return;
+
+        const rows = tableLines
+            .filter(line => !/^\s*\|?[\s:-]+\|[\s|:-]*$/.test(line))
+            .map(line => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|"));
+
+        if (rows.length) {
+            html += "<table>";
+
+            rows.forEach((row, index) => {
+                const tag = index === 0 ? "th" : "td";
+
+                html += "<tr>";
+
+                row.forEach(cell => {
+                    html += `<${tag}>${inlineMarkdown(cell.trim())}</${tag}>`;
+                });
+
+                html += "</tr>";
+            });
+
+            html += "</table>";
+        }
+
+        tableLines = [];
+    }
+
+    for (const line of lines) {
+        const trimmed = line.trim();
+
+        // 代码块
+        if (trimmed.startsWith("```")) {
+            flushParagraph();
+            flushList();
+            flushQuote();
+            flushTable();
+
+            if (inCode) {
+                flushCode();
+            } else {
+                inCode = true;
+            }
+
+            continue;
+        }
+
+        if (inCode) {
+            codeLines.push(line);
+            continue;
+        }
+
+        // 表格
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+            flushParagraph();
+            flushList();
+            flushQuote();
+
+            tableLines.push(trimmed);
+            continue;
+        } else {
+            flushTable();
+        }
+
+        // 空行
+        if (!trimmed) {
+            flushParagraph();
+            flushList();
+            flushQuote();
+            continue;
+        }
+
+        // 标题
+        const heading = trimmed.match(/^(#{1,6})\s+(.+)$/);
+
+        if (heading) {
+            flushParagraph();
+            flushList();
+            flushQuote();
+
+            const level = heading[1].length;
+
+            html += `<h${level}>${inlineMarkdown(heading[2])}</h${level}>`;
+
+            continue;
+        }
+
+        // 分隔线
+        if (/^[-*_]{3,}$/.test(trimmed)) {
+            flushParagraph();
+            flushList();
+            flushQuote();
+
+            html += "<hr>";
+            continue;
+        }
+
+        // 引用
+        if (trimmed.startsWith(">")) {
+            flushParagraph();
+            flushList();
+
+            inQuote = true;
+            quoteLines.push(trimmed.replace(/^>\s?/, ""));
+
+            continue;
+        } else {
+            flushQuote();
+        }
+
+        // 无序列表
+        const unordered = trimmed.match(/^[-*+]\s+(.+)$/);
+
+        if (unordered) {
+            flushParagraph();
+            flushQuote();
+
+            if (listType !== "ul") {
+                flushList();
+                listType = "ul";
+            }
+
+            paragraph.push(unordered[1]);
+            continue;
+        }
+
+        // 有序列表
+        const ordered = trimmed.match(/^\d+\.\s+(.+)$/);
+
+        if (ordered) {
+            flushParagraph();
+            flushQuote();
+
+            if (listType !== "ol") {
+                flushList();
+                listType = "ol";
+            }
+
+            paragraph.push(ordered[1]);
+            continue;
+        }
+
+        flushList();
+        paragraph.push(line);
+    }
+
+    flushParagraph();
+    flushList();
+    flushQuote();
+    flushTable();
+    flushCode();
+
+    return html;
+}
+
+
+/* =========================================================
+   五、下载功能
+========================================================= */
+
+function downloadFile(content, filename, mime) {
+    const blob = new Blob(
+        [content],
+        { type: mime || "text/plain;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+function downloadAttachment(attachment) {
+    if (!attachment || !attachment.base64) {
+        showToast("附件不存在");
+        return;
+    }
+
+    try {
+        const binary = atob(attachment.base64);
+
+        const bytes = new Uint8Array(binary.length);
+
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+        }
+
+        const blob = new Blob(
+            [bytes],
+            { type: attachment.mime || "application/octet-stream" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = attachment.name || "attachment";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    } catch (error) {
+        console.error(error);
+        showToast("附件下载失败");
+    }
+}
+
+
+function downloadMarkdown(item) {
+    downloadFile(
+        item.raw || "",
+        item.filename || "document.md",
+        "text/markdown;charset=utf-8"
+    );
+}
+
+
+function downloadTxt(item) {
+    const text = markdownToText(item.content || "");
+
+    const filename = (item.filename || "document.md")
+        .replace(/\.md$/i, ".txt");
+
+    downloadFile(
+        text,
+        filename,
+        "text/plain;charset=utf-8"
+    );
+}
+
+
+/* =========================================================
+   六、复制功能
+========================================================= */
+
+async function copyDocument(item) {
+    const text = markdownToText(item.content || "");
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+
+            showToast("已复制正文内容");
+            return;
+        }
+    } catch (error) {
+        console.warn("Clipboard API 不可用，尝试备用方法。", error);
+    }
+
+    // file:// 环境备用复制方案
+    const textarea = document.createElement("textarea");
+
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    textarea.style.top = "0";
+    textarea.style.opacity = "0";
+
+    document.body.appendChild(textarea);
+
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+
+    let success = false;
+
+    try {
+        success = document.execCommand("copy");
+    } catch (error) {
+        console.error(error);
+    }
+
+    textarea.remove();
+
+    if (success) {
+        showToast("已复制正文内容");
+    } else {
+        showToast("复制失败，请手动选择正文复制");
+    }
+}
+
+
+/* =========================================================
+   七、卡片生成
+========================================================= */
+
+function docCard(item, showPreview = false) {
+    // 只有生图提示词栏目允许在资料卡片中显示预览图。
+    const preview = showPreview && item.type === "image" && item.preview_data
+        ? `<img class="doc-preview" src="${item.preview_data}" alt="${escapeHTML(item.title)}" loading="lazy">`
+        : "";
+
+    const previewClass = preview ? "with-preview" : "";
+
+    return `
+        <article
+            class="doc-card ${previewClass}"
+            onclick="openDocument('${escapeHTML(item.id)}')"
+        >
+            ${preview}
+
+            <div class="doc-card-body">
+
+                <div class="doc-card-title">
+                    ${escapeHTML(item.title)}
+                </div>
+
+                <div class="doc-card-description">
+                    ${escapeHTML(item.description || "暂无简介")}
+                </div>
+
+                <div class="doc-card-meta">
+                    <span class="doc-tag">
+                        ${escapeHTML(item.category)}
+                    </span>
+
+                    <span>作者：${escapeHTML(item.author)}</span>
+                </div>
+
+            </div>
+
+            <div class="doc-card-footer">
+                <span>${escapeHTML(SECTION_NAMES[item.section] || "资料")}</span>
+                <span>${escapeHTML(item.updated || "")}</span>
+            </div>
+        </article>
+    `;
+}
+
+
+function renderDocumentList(container, documents, emptyText, showPreview = false) {
+    const element = document.getElementById(container);
+
+    if (!element) return;
+
+    if (!documents.length) {
+        element.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">☁</div>
+                <div class="empty-title">${escapeHTML(emptyText || "暂无资料")}</div>
+                <div>可以稍后再来看看。</div>
+            </div>
+        `;
+
+        return;
+    }
+
+    element.innerHTML = `
+        <div class="doc-grid">
+            ${documents.map(item => docCard(item, showPreview)).join("")}
+        </div>
+    `;
+}
+
+
+/* =========================================================
+   八、首页
+========================================================= */
+
+function renderHome() {
+    const total = ALL_DOCUMENTS.length;
+
+    const textCount = ALL_DOCUMENTS.filter(
+        item => item.section === "prompts" && item.type === "text"
+    ).length;
+
+    const imageCount = ALL_DOCUMENTS.filter(
+        item => item.section === "prompts" && item.type === "image"
+    ).length;
+
+    const tutorialCount = ALL_DOCUMENTS.filter(
+        item => item.section === "tutorials"
+    ).length;
+
+    document.getElementById("homeStats").innerHTML = `
+        <div class="stat-card">
+            <div class="stat-label">全部资料</div>
+            <div class="stat-value">${total}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">文字提示词</div>
+            <div class="stat-value">${textCount}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">生图提示词</div>
+            <div class="stat-value">${imageCount}</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">使用教程</div>
+            <div class="stat-value">${tutorialCount}</div>
+        </div>
+    `;
+
+    const categories = [
+        {
+            id: "config",
+            name: "基础配置",
+            description: "软件、环境与参数设置",
+            icon: "⚙"
+        },
+        {
+            id: "text",
+            name: "文字提示词",
+            description: "角色对话与剧情生成",
+            icon: "✎"
+        },
+        {
+            id: "image",
+            name: "生图提示词",
+            description: "人物、场景与摄影风格",
+            icon: "▧"
+        },
+        {
+            id: "worldbook",
+            name: "世界书",
+            description: "世界观与剧情设定",
+            icon: "▤"
+        },
+        {
+            id: "others",
+            name: "其他资料",
+            description: "独立使用的模板与参考资料",
+            icon: "◇"
+        },
+        {
+            id: "tutorials",
+            name: "使用教程",
+            description: "详细操作与入门教程",
+            icon: "☷"
+        }
+    ];
+
+    document.getElementById("homeCategories").innerHTML =
+        categories.map(category => {
+
+            let count = 0;
+
+            if (category.id === "text") {
+                count = ALL_DOCUMENTS.filter(
+                    item => item.section === "prompts" && item.type === "text"
+                ).length;
+            } else if (category.id === "image") {
+                count = ALL_DOCUMENTS.filter(
+                    item => item.section === "prompts" && item.type === "image"
+                ).length;
+            } else {
+                count = ALL_DOCUMENTS.filter(
+                    item => item.section === category.id
+                ).length;
+            }
+
+            return `
+                <div class="category-card" onclick="openCategoryPage('${category.id}')">
+                    <div class="category-icon">${category.icon}</div>
+                    <div class="category-name">${category.name}</div>
+                    <div class="category-description">${category.description}</div>
+                    <div class="category-count">${count} 份资料</div>
+                </div>
+            `;
+        }).join("");
+
+    const recent = [...ALL_DOCUMENTS]
+        .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")))
+        .slice(0, 6);
+
+    renderDocumentList(
+        "recentDocuments",
+        recent,
+        "还没有收录任何资料"
+    );
+}
+
+
+/* =========================================================
+   九、栏目列表
+========================================================= */
+
+function renderSectionPages() {
+    renderDocumentList(
+        "configList",
+        ALL_DOCUMENTS.filter(item => item.section === "config"),
+        "暂无基础配置资料"
+    );
+
+    renderDocumentList(
+        "imageList",
+        ALL_DOCUMENTS.filter(
+            item => item.section === "prompts" && item.type === "image"
+        ),
+        "暂无生图提示词",
+        true // 仅生图提示词页面显示预览图
+    );
+
+    renderDocumentList(
+        "worldbookList",
+        ALL_DOCUMENTS.filter(item => item.section === "worldbook"),
+        "暂无世界书资料"
+    );
+
+    renderDocumentList(
+        "othersList",
+        ALL_DOCUMENTS.filter(item => item.section === "others"),
+        "暂无其他资料"
+    );
+
+    renderDocumentList(
+        "tutorialsList",
+        ALL_DOCUMENTS.filter(item => item.section === "tutorials"),
+        "暂无使用教程"
+    );
+
+    renderTextCategoryFilters();
+    renderTextDocuments("");
+}
+
+
+/* =========================================================
+   十、文字提示词分类
+========================================================= */
+
+function renderTextCategoryFilters() {
+    const container = document.getElementById("textCategoryFilters");
+
+    const counts = {};
+
+    TEXT_CATEGORIES.forEach(category => {
+        counts[category] = ALL_DOCUMENTS.filter(item =>
+            item.section === "prompts" &&
+            item.type === "text" &&
+            item.category === category
+        ).length;
+    });
+
+    container.innerHTML = `
+        <button
+            class="filter-chip ${!currentCategory ? "active" : ""}"
+            onclick="renderTextDocuments('')"
+        >
+            全部
+        </button>
+
+        ${TEXT_CATEGORIES.map(category => `
+            <button
+                class="filter-chip ${currentCategory === category ? "active" : ""}"
+                onclick="renderTextDocuments('${escapeHTML(category)}')"
+            >
+                ${escapeHTML(category)}
+                <span>(${counts[category]})</span>
+            </button>
+        `).join("")}
+    `;
+}
+
+
+function renderTextDocuments(category) {
+    currentCategory = category || "";
+
+    renderTextCategoryFilters();
+
+    const documents = ALL_DOCUMENTS.filter(item =>
+        item.section === "prompts" &&
+        item.type === "text" &&
+        (!currentCategory || item.category === currentCategory)
+    );
+
+    const container = document.getElementById("textList");
+
+    if (!documents.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">✎</div>
+                <div class="empty-title">
+                    ${currentCategory ? "该分类暂时没有资料" : "暂无文字提示词"}
+                </div>
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="result-count">
+            共 ${documents.length} 份资料
+        </div>
+
+        <div class="doc-grid">
+            ${documents.map(docCard).join("")}
+        </div>
+    `;
+}
+
+
+/* =========================================================
+   十一、分类页面
+========================================================= */
+
+function openCategoryPage(category) {
+    if (category === "text") {
+        currentCategory = "";
+        showPage("text");
+        renderTextDocuments("");
+        return;
+    }
+
+    if (category === "image") {
+        showPage("image");
+        return;
+    }
+
+    const documents = ALL_DOCUMENTS.filter(
+        item => item.section === category
+    );
+
+    document.getElementById("categoryTitle").textContent =
+        SECTION_NAMES[category] || category;
+
+    document.getElementById("categoryDescription").textContent =
+        "浏览此分类下的全部资料。";
+
+    document.getElementById("categoryCount").textContent =
+        `共 ${documents.length} 份资料`;
+
+    renderDocumentList(
+        "categoryDocuments",
+        documents,
+        "该分类暂时没有资料"
+    );
+
+    showPage("category");
+}
+
+
+/* =========================================================
+   十二、详情页
+========================================================= */
+
+function openDocument(id) {
+    const item = getDocument(id);
+
+    if (!item) {
+        showToast("找不到这份资料");
+        return;
+    }
+
+    const container = document.getElementById("detailContainer");
+
+    const buttons = [];
+
+    buttons.push(`
+        <button class="action-btn primary"
+            onclick="copyDocumentById('${escapeHTML(item.id)}')">
+            复制正文
+        </button>
+    `);
+
+    buttons.push(`
+        <button class="action-btn"
+            onclick="downloadMarkdownById('${escapeHTML(item.id)}')">
+            下载 Markdown
+        </button>
+    `);
+
+    buttons.push(`
+        <button class="action-btn"
+            onclick="downloadTxtById('${escapeHTML(item.id)}')">
+            下载 TXT
+        </button>
+    `);
+
+    if (item.json_attachment) {
+        buttons.push(`
+            <button class="action-btn"
+                onclick="downloadAttachmentById('${escapeHTML(item.id)}','json')">
+                下载 JSON
+            </button>
+        `);
+    }
+
+    if (item.docx_attachment) {
+        buttons.push(`
+            <button class="action-btn"
+                onclick="downloadAttachmentById('${escapeHTML(item.id)}','docx')">
+                下载 DOCX
+            </button>
+        `);
+    }
+
+    if (item.doc_attachment) {
+        buttons.push(`
+            <button class="action-btn"
+                onclick="downloadAttachmentById('${escapeHTML(item.id)}','doc')">
+                下载 DOC
+            </button>
+        `);
+    }
+
+    let videoHTML = "";
+
+    if (item.video_data) {
+        const videoUrl = escapeHTML(item.video_data);
+
+        videoHTML = `
+            <div class="video-box">
+                <video controls preload="metadata">
+                    <source src="${videoUrl}">
+                    当前浏览器不支持播放此视频。
+                </video>
+            </div>
+        `;
+    }
+
+    const markdownBody = getMarkdownBody(item.content || "");
+
+    const markdownHTML = renderMarkdown(markdownBody);
+
+    /*
+       DOCX 内容显示条件：
+
+       1. 必须是教程栏目
+       2. MD 正文必须含有指定提示语
+       3. 必须成功提取 DOCX 内容
+    */
+
+    let docxHTML = "";
+
+    if (
+        item.section === "tutorials" &&
+        markdownBody.includes("具体教程请下载 DOCX 查看") &&
+        item.docx_content_html
+    ) {
+        docxHTML = `
+            <div class="docx-section">
+                <h2 class="docx-heading">Word 文档补充内容</h2>
+                <div class="docx-content">
+                    ${item.docx_content_html}
+                </div>
+            </div>
+        `;
+    }
+
+    container.innerHTML = `
+        <div class="detail-header">
+
+            <button class="detail-back" onclick="goBack()">
+                ← 返回上一页
+            </button>
+
+            <h1 class="detail-title">
+                ${escapeHTML(item.title)}
+            </h1>
+
+            <div class="detail-description">
+                ${escapeHTML(item.description || "")}
+            </div>
+
+            <div class="detail-meta">
+                <span>分类：${escapeHTML(item.category)}</span>
+                <span>作者：${escapeHTML(item.author)}</span>
+                <span>更新时间：${escapeHTML(item.updated || "未注明")}</span>
+            </div>
+
+            <div class="detail-actions">
+                ${buttons.join("")}
+            </div>
+
+        </div>
+
+        <article class="article">
+            ${videoHTML}
+            ${markdownHTML}
+            ${docxHTML}
+        </article>
+    `;
+
+    window.currentDocumentId = item.id;
+
+    showPage("detail");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+function copyDocumentById(id) {
+    const item = getDocument(id);
+    if (item) copyDocument(item);
+}
+
+
+function downloadMarkdownById(id) {
+    const item = getDocument(id);
+    if (item) downloadMarkdown(item);
+}
+
+
+function downloadTxtById(id) {
+    const item = getDocument(id);
+    if (item) downloadTxt(item);
+}
+
+
+function downloadAttachmentById(id, type) {
+    const item = getDocument(id);
+    if (!item) return;
+
+    const attachmentMap = {
+        json: item.json_attachment,
+        docx: item.docx_attachment,
+        doc: item.doc_attachment
+    };
+
+    downloadAttachment(attachmentMap[type]);
+}
+
+
+/* =========================================================
+   十三、搜索
+========================================================= */
+
+function searchDocuments(keyword, section) {
+    const query = String(keyword || "").trim().toLowerCase();
+
+    return ALL_DOCUMENTS.filter(item => {
+
+        if (section && item.section !== section) {
+            return false;
+        }
+
+        if (!query) {
+            return true;
+        }
+
+        const searchable = [
+            item.title,
+            item.description,
+            item.author,
+            item.category,
+            item.content
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query);
+    });
+}
+
+
+function runSearch() {
+    const keyword = document.getElementById("searchInput").value;
+    const section = document.getElementById("searchSection").value;
+
+    const results = searchDocuments(keyword, section);
+
+    document.getElementById("searchCount").textContent =
+        `找到 ${results.length} 份资料`;
+
+    renderDocumentList(
+        "searchResults",
+        results,
+        "没有找到匹配的资料"
+    );
+}
+
+
+/* =========================================================
+   十四、页面切换
+========================================================= */
+
+const PAGE_NAMES = {
+    home: "首页",
+    search: "搜索资料",
+    config: "基础配置",
+    text: "文字提示词",
+    image: "生图提示词",
+    worldbook: "世界书",
+    others: "其他资料",
+    tutorials: "使用教程",
+    category: "分类详情",
+    detail: "资料详情"
+};
+
+
+function showPage(pageName) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    const page = document.getElementById("page-" + pageName);
+
+    if (page) {
+        page.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.page === pageName
+        );
+    });
+
+    document.getElementById("breadcrumb").textContent =
+        "首页 / " + (PAGE_NAMES[pageName] || pageName);
+
+    document.getElementById("sidebar").classList.remove("open");
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+
+function goBack() {
+    const activePage = document.querySelector(".page.active");
+
+    if (!activePage) {
+        showPage("home");
+        return;
+    }
+
+    const id = activePage.id.replace("page-", "");
+
+    if (id === "detail") {
+        const item = getDocument(window.currentDocumentId);
+
+        if (item) {
+            if (item.section === "prompts" && item.type === "text") {
+                showPage("text");
+                return;
+            }
+
+            if (item.section === "prompts" && item.type === "image") {
+                showPage("image");
+                return;
+            }
+
+            showPage(item.section);
+            return;
+        }
+    }
+
+    showPage("home");
+}
+
+
+/* =========================================================
+   十五、初始化
+========================================================= */
+
+function init() {
+
+    // 导航事件
+    document.querySelectorAll(".nav-item").forEach(button => {
+        button.addEventListener("click", () => {
+            showPage(button.dataset.page);
+        });
+    });
+
+    // 首页搜索
+    document.getElementById("homeSearchBtn").addEventListener("click", () => {
+        const keyword = document.getElementById("homeSearch").value;
+
+        document.getElementById("searchInput").value = keyword;
+
+        showPage("search");
+        runSearch();
+    });
+
+    document.getElementById("homeSearch").addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            document.getElementById("homeSearchBtn").click();
+        }
+    });
+
+    // 搜索页面
+    document.getElementById("searchInput").addEventListener("input", runSearch);
+
+    document.getElementById("searchSection").addEventListener("change", runSearch);
+
+    // 手机导航
+    document.getElementById("mobileMenu").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+    });
+
+    // 初始化页面
+    renderHome();
+    renderSectionPages();
+    runSearch();
+
+    console.log("SomniaCraft 使用指南已加载");
+    console.log("资料数量：", ALL_DOCUMENTS.length);
+}
+
+
+document.addEventListener("DOMContentLoaded", init);
+
+</script>
+
+</body>
+</html>
