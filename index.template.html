@@ -1080,7 +1080,7 @@ a:hover {
 
             <section class="page" id="page-text">
                 <h1 class="page-title">文字提示词</h1>
-                <p class="page-description">按照功能分类浏览文字提示词。</p>
+                <p class="page-description">工坊设置→Prompt设置，每个分类只能选中一个prompt使用</p>
 
                 <div class="toolbar" id="textCategoryFilters"></div>
                 <div id="textList"></div>
@@ -1091,7 +1091,7 @@ a:hover {
 
             <section class="page" id="page-image">
                 <h1 class="page-title">生图提示词</h1>
-                <p class="page-description">人物、场景、摄影与其他图像生成提示词。</p>
+                <p class="page-description">工坊设置→图片设置→生图api，不同风格的生图提示词</p>
                 <div id="imageList"></div>
             </section>
 
@@ -1100,7 +1100,7 @@ a:hover {
 
             <section class="page" id="page-worldbook">
                 <h1 class="page-title">世界书</h1>
-                <p class="page-description">世界观、剧情规则与故事设定。</p>
+                <p class="page-description">织造工坊→世界书</p>
                 <div id="worldbookList"></div>
             </section>
 
@@ -1197,17 +1197,18 @@ const TEXT_CATEGORIES = [
     "事件生成",
     "梦境私语",
     "听TA说话",
-    "织梦廣場",
+    "织梦广场",
     "截图对话",
-    "寵物心声",
+    "宠物心声",
     "SOBU",
     "织梦剧情",
     "自动气泡",
     "织梦墙",
     "线下互动",
-    "自訂對話",
+    "自订对话",
     "自主织梦墙",
-    "醒觉SOBU"
+    "醒觉SOBU",
+    "醒觉梦境设置"
 ];
 
 const SECTION_NAMES = {
@@ -1383,7 +1384,7 @@ function renderMarkdown(source) {
 
     let html = "";
     let paragraph = [];
-    let listType = "";
+    let listStack = [];
     let inCode = false;
     let codeLines = [];
     let inQuote = false;
@@ -1392,22 +1393,81 @@ function renderMarkdown(source) {
 
     function flushParagraph() {
         if (paragraph.length) {
-            html += `<p>${inlineMarkdown(paragraph.join("<br>"))}</p>`;
+            // 先用 \n 保留换行做行内解析（解析内部会转义 HTML），
+            // 解析完成后再把换行替换成 <br>，否则 <br> 会被转义成文字。
+            html += `<p>${inlineMarkdown(paragraph.join("\n")).replace(/\n/g, "<br>")}</p>`;
             paragraph = [];
         }
     }
 
+    // 列表节点结构：{ type, indent, items: [{ text, children: [] }] }
+    // 嵌套列表挂在上一级列表项的 children 上，序列化时嵌在 <li> 内部。
+    function serializeList(node) {
+        let result = `<${node.type}>`;
+
+        for (const item of node.items) {
+            result += `<li>${inlineMarkdown(item.text)}`;
+
+            for (const child of item.children) {
+                result += serializeList(child);
+            }
+
+            result += "</li>";
+        }
+
+        return result + `</${node.type}>`;
+    }
+
     function flushList() {
-        if (!listType) return;
+        if (!listStack.length) return;
 
-        const tag = listType === "ol" ? "ol" : "ul";
+        html += serializeList(listStack[0]);
+        listStack = [];
+    }
 
-        html += `<${tag}>`;
-        html += paragraph.map(line => `<li>${inlineMarkdown(line)}</li>`).join("");
-        html += `</${tag}>`;
+    function openList(indent, type, text) {
+        const node = { type, indent, items: [] };
 
-        paragraph = [];
-        listType = "";
+        // 有父列表时，新列表挂到父级最后一个列表项下面
+        if (listStack.length) {
+            const parent = listStack[listStack.length - 1];
+            const lastItem = parent.items[parent.items.length - 1];
+
+            if (lastItem) {
+                lastItem.children.push(node);
+            }
+        }
+
+        listStack.push(node);
+        node.items.push({ text, children: [] });
+    }
+
+    function addListItem(indent, type, text) {
+        // 容许 1 个空格的缩进误差，避免 "   -" 和 "    -" 被当成两级
+        while (listStack.length) {
+            const top = listStack[listStack.length - 1];
+
+            // 缩进明显更深：开启子列表
+            if (indent > top.indent + 1) {
+                break;
+            }
+
+            // 缩进相近且类型相同：作为当前列表的新项
+            if (indent >= top.indent - 1 && top.type === type) {
+                top.items.push({ text, children: [] });
+                return;
+            }
+
+            // 缩进更浅，或同缩进但类型不同：关闭当前层，继续向上找
+            const closed = listStack.pop();
+
+            // 关掉的是顶层列表时立即输出（嵌套列表已经挂在父项里）
+            if (!listStack.length) {
+                html += serializeList(closed);
+            }
+        }
+
+        openList(indent, type, text);
     }
 
     function flushQuote() {
@@ -1460,6 +1520,8 @@ function renderMarkdown(source) {
 
     for (const line of lines) {
         const trimmed = line.trim();
+        // 缩进宽度（Tab 按 4 个空格算），用于识别列表层级
+        const indent = line.replace(/\t/g, "    ").match(/^ */)[0].length;
 
         // 代码块
         if (trimmed.startsWith("```")) {
@@ -1497,8 +1559,10 @@ function renderMarkdown(source) {
         // 空行
         if (!trimmed) {
             flushParagraph();
-            flushList();
             flushQuote();
+
+            // 空行不关闭列表：列表项之间空一行时仍属于同一个列表，
+            // 遇到段落、标题、代码等块时它们的处理分支会调用 flushList()。
             continue;
         }
 
@@ -1547,12 +1611,7 @@ function renderMarkdown(source) {
             flushParagraph();
             flushQuote();
 
-            if (listType !== "ul") {
-                flushList();
-                listType = "ul";
-            }
-
-            paragraph.push(unordered[1]);
+            addListItem(indent, "ul", unordered[1]);
             continue;
         }
 
@@ -1563,12 +1622,7 @@ function renderMarkdown(source) {
             flushParagraph();
             flushQuote();
 
-            if (listType !== "ol") {
-                flushList();
-                listType = "ol";
-            }
-
-            paragraph.push(ordered[1]);
+            addListItem(indent, "ol", ordered[1]);
             continue;
         }
 
@@ -1679,7 +1733,9 @@ function downloadTxt(item) {
 ========================================================= */
 
 async function copyDocument(item) {
-    const text = markdownToText(item.content || "");
+    // 复制 Markdown 原文：保留标题、加粗、列表等标记，便于直接粘贴到提示词里。
+    // item.content 已由 build.py 去掉 frontmatter，直接用正文即可。
+    const text = String(item.content || "").trim();
 
     try {
         if (navigator.clipboard && window.isSecureContext) {
