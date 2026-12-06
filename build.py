@@ -26,7 +26,10 @@ ASSET_DIR = ROOT / "assets"
 IMAGE_DIR = ASSET_DIR / "images"
 VIDEO_DIR = ASSET_DIR / "videos"
 
-OUTPUT_FILE = ROOT / "SomniaCraft使用指南.html"
+OUTPUT_FILES = [
+    ROOT / "SomniaCraft使用指南.html",   # 本地双击打开用
+    ROOT / "docs" / "index.html",        # GitHub Pages 发布目录
+]
 
 
 # ============================================================
@@ -829,16 +832,24 @@ def main():
         data_json
     )
 
-    OUTPUT_FILE.write_text(
-        output_html,
-        encoding="utf-8"
-    )
+    for output_file in OUTPUT_FILES:
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+        output_file.write_text(
+            output_html,
+            encoding="utf-8"
+        )
+
+    # 关闭 GitHub Pages 的 Jekyll 处理，
+    # 否则提示词里的 {{...}} 等写法可能被 Liquid 当成模板解析。
+    (ROOT / "docs" / ".nojekyll").touch()
 
     print("\n" + "=" * 60)
     print("构建完成！")
     print(f"文档数量：{len(documents)}")
-    print(f"输出文件：{OUTPUT_FILE}")
-    print(f"文件大小：{OUTPUT_FILE.stat().st_size / 1024 / 1024:.2f} MB")
+    for output_file in OUTPUT_FILES:
+        size_mb = output_file.stat().st_size / 1024 / 1024
+        print(f"输出文件：{output_file}")
+        print(f"文件大小：{size_mb:.2f} MB")
 
     if warnings:
         print("\n构建提醒：")
