@@ -193,7 +193,7 @@ a:hover {
 
 .page-description {
     color: var(--text-light);
-    margin: 0;
+    margin: 5px;
 }
 
 .content-area {
@@ -1080,7 +1080,7 @@ a:hover {
 
             <section class="page" id="page-text">
                 <h1 class="page-title">文字提示词</h1>
-                <p class="page-description">工坊设置→Prompt设置，每个分类只能选中一个prompt使用</p>
+                <p class="page-description">工坊设置→Prompt设置，每个分类只能选择一个prompt使用</p>
 
                 <div class="toolbar" id="textCategoryFilters"></div>
                 <div id="textList"></div>
@@ -1101,6 +1101,7 @@ a:hover {
             <section class="page" id="page-worldbook">
                 <h1 class="page-title">世界书</h1>
                 <p class="page-description">织造工坊→世界书</p>
+                <p class="page-description">如果直接导入，下载JSON导入到SomniaCraft世界书即可；如果要修改，可复制正文\下载Markdown\下载TXT自行修改。然后通过“使用教程→如何自己写世界书”中的工具转换成SomniaCraft世界书格式导入。</p>
                 <div id="worldbookList"></div>
             </section>
 
@@ -1361,11 +1362,16 @@ function inlineMarkdown(source) {
         }
     );
 
-    // 链接
+    // 链接：支持 http/https 外部链接，同时支持 .html 本地相对文件跳转
+    text = text.replace(
+        /\[([^\]]+)\]\(([^)]+\.html(?:#[^)]*)?)\)/g,
+        '<a href="$2" target="_blank">$1</a>'
+    );
     text = text.replace(
         /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
         '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
     );
+
 
     text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
     text = text.replace(/__(.*?)__/g, "<strong>$1</strong>");
