@@ -1,0 +1,14 @@
+# 忽略批处理文件和文档
+生成网页.bat
+生成网页并上传 GitHub.bat
+手机连线设置.md
+
+# 忽略本地 HTML 网页
+somniacraft-world-book.html
+SomniaCraft使用指南.html
+StoryJSONtoTXT.html
+
+# 忽略系统或编辑器自动生成的隐藏文件
+.vscode/
+.idea/
+.DS_Store
