@@ -1,5 +1,5 @@
 ---
-title: CCD
+title: 大疆
 type: image
 preview: ..\..\..\assets\images\DJI Osmo Pocket.png
 author: uhui.t 
