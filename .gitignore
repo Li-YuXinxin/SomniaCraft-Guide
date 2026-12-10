@@ -9,7 +9,7 @@ SomniaCraft使用指南.html
 StoryJSONtoTXT.html
 
 # 忽略视频
-assets/videos
+assets/videos/*.mp4
 
 # 忽略系统或编辑器自动生成的隐藏文件
 .vscode/
