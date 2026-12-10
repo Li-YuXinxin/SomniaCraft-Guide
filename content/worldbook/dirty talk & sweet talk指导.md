@@ -1,6 +1,6 @@
 ---
 title: Dirty Talk / Sweet Talk 指导
-description: 这是小红书作者一颗苹果痣老师的世界书。
+description: 这是小红书作者一颗苹果痣老师的世界书。仅推荐！需要自己去小红书下载！
 author: 一颗苹果痣（小红书号：LoeX_June13）
 ---
 
