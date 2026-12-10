@@ -6,6 +6,8 @@ Sims 4 AI 指南
 
 双击 Sims4_AI指南.html 即可打开网站。
 
+在线网址：https://li-yuxinxin.github.io/SomniaCraft-Guide/
+
 二、如何添加资料
 
 1. 将资料整理为 Markdown（.md）格式。
