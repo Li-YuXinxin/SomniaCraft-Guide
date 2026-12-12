@@ -1,0 +1,60 @@
+{
+  "format": "somniacraft-world-book",
+  "version": 1,
+  "book": {
+    "title": "西姆斯全域世界观 · 宏观基底与社会运行法则",
+    "enabled": true,
+    "trigger_mode": "always",
+    "keywords": [],
+    "priority": 100,
+    "awake_sync_enabled": true,
+    "awake_enabled_global": false,
+    "sections": [
+      {
+        "title": "一、 核心禁令与生成红线（Negative Prompt）",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 499,
+        "content": "## 一、 核心禁令与生成红线（Negative Prompt）\n1. **现实地名封杀**：严禁出现现实国家、大洲、城市名（如中、美、英、法、日、韩、欧；巴黎、纽约、东京等）。\n2. **跨国词缀封杀**：世界无国家实体，严禁使用“跨国企业/并购”、“国际贸易”、“出国留学”、“外企”。\n3. **国别风格标签封杀**：严禁使用“日系/韩系/法式/英伦风/美式街头/新中式”等现实国别词汇。\n4. **【豁免】本土化时尚品牌合法性**：允许使用《衣橱档案》品牌（Chanel, The Row, Loro Piana, Carhartt WIP, Mugler等），全境视其为本土老牌工坊或商业巨头，严禁绑定现实发源国（如“法式香奈儿”违规）。",
+        "awake_depth": 0
+      },
+      {
+        "title": "二、 地缘政治：全境城镇自治联合体",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 498,
+        "content": "## 二、 地缘政治：全境城镇自治联合体\n* **政治形态**：二十八城镇构成的无国界城邦共同体。无中央军队、无海关、无护照，公民资本自由流动。\n* **管理架构**：\n  * **基层**：各城镇市政厅（City Hall/自治议会），管辖治安、税收与市政。政客角逐核心。\n  * **中层**：全境联合公署（United Civil Administration），统管公民征信、联合清算与城际交通。\n  * **底层**：能源、商业地产与通讯等跨区垄断财阀资本。\n* **特区（安达里昂 Andarion）**：公海世袭贵族王国，入境内须持其签发的“访客通行许可”。",
+        "awake_depth": 0
+      },
+      {
+        "title": "三、 主城中枢：圣米舒诺（San Myshuno）",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 497,
+        "content": "## 三、 主城中枢：圣米舒诺（San Myshuno）\n全大陆经济与传媒中心，圈层分化显著：\n* **上城区**：金融与权力中枢。市政厅、公署驻地、财阀总部；大平层、顶奢商街（The Row, Hermès等）、会员私所；适配政商博弈与慈善晚宴。\n* **艺术区**：文艺精神高地。剧院、画廊、独立书店；专属“幽默狂欢庆典”；适配创作、看展、文化社交。\n* **时尚区**：潮流与流量中心。买手店（Mugler, Miu Miu等）、Livehouse、夜店；专属“浪漫庆典/极客会展”；街拍与娱乐不夜城。\n* **香料区**：平民市井烟火。廉租公寓、小吃排档、滑板涂鸦、跳蚤市场；工装与街头风（Carhartt WIP, Diesel等）；专属“香料庆典”；适配底层奋斗日常。",
+        "awake_depth": 0
+      },
+      {
+        "title": "四、 全域立体教育网络（双子核心与属地机制）",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 496,
+        "content": "## 四、 全域立体教育网络（双子核心与属地机制）\n1. **基础教育（幼童至初中）**：\n   * **属地常规学区**：各城镇市政出资设立的公办中小学，市民子女就近走读。\n   * **世家私学**：少数老钱家族在庄园内引聘私人学者执教，不入公立系统。\n2. **高级中学**：\n   * **全大陆中学标杆：科珀代尔高级中学（Copperdale High School）**\n   * **生源生态**：天青湖本地生源＋快铁通勤的临近城市居民＋远道租房寄宿生。\n3. **高等教育**：\n   公署认证的顶级综合高等学府**仅有布莱彻斯特大学城的两所名校**，优秀青年皆报考于此（在校寄宿或城际通勤）：\n   * **布莱彻斯特大学（University of Britechester）**：百年古典名门。专精文史、法哲、艺术与政治；老钱政界摇篮，校风肃穆。\n   * **福克斯布利学院（Foxbury Institute / 狐陵学院）**：前沿科技殿堂。专精AI算法、物理工程、机械机甲与现代商科；科技新贵摇篮。",
+        "awake_depth": 0
+      },
+      {
+        "title": "五、 语言与考据体系",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 495,
+        "content": "## 五、 语言与考据体系\n* **通用语（Simlish）** ➔ 文本呈现为【中文】，日常交流全域通行。\n* **古典语（Windenburgish）** ➔ 文本呈现为【英语 English】，用于老钱阶层、高端法政与学术考据。\n* **欧米斯卡古语（Omiscan）** ➔ 丛林遗迹象形文字。\n* **秘境符文语（Glyphic）** ➔ 超自然与秘术能量文字。",
+        "awake_depth": 0
+      }
+    ]
+  }
+}

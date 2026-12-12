@@ -1,0 +1,267 @@
+{
+  "format": "somniacraft-world-book",
+  "version": 1,
+  "book": {
+    "title": "通用生活物件与空间陈设世界书",
+    "enabled": true,
+    "trigger_mode": "always",
+    "keywords": [],
+    "priority": 100,
+    "awake_sync_enabled": true,
+    "awake_enabled_global": false,
+    "sections": [
+      {
+        "title": "世界书说明",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "**适用范围：** 故事剧情、织梦剧情、织梦广场、线下互动、AI角色扮演、现代都市世界观、豪门群像、职场剧情、家庭日常、相册抓取、生图提示词。  \n> **覆盖内容：** 家具、灯具、餐具、酒具、厨具、家电、寝具、卫浴、清洁用品、文具、电子设备、乐器、专业器材、艺术用品、香氛、摆件、潮玩、古董、宠物用品、育儿用品、汽车及其他生活物件。  \n> **核心目标：** 让生活物件准确体现人物的经济能力、社会地位、职业需要、审美趣味、家庭结构、心理状态与生活习惯，避免使用“豪华家具”“高级餐具”“名贵钢琴”“普通电脑”等空泛描写。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块一：物件生成的最高规则",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块一：物件生成的最高规则  \n## Core Generation Directives\n\n## 1.1 物件不是价格标签，而是人物生活的证据\n\n物件描写需要回答以下问题：\n\n- 这个人是否买得起？\n- 他为什么愿意为它花钱？\n- 这是自购、赠礼、继承、借用、租赁、品牌寄送，还是二手淘来的？\n- 这个物件是否符合他的职业与审美？\n- 它是否适合当前地点、季节和场合？\n- 它是被认真使用，还是仅供展示？\n- 它是否保留磨损、维修、收纳或清洁痕迹？\n- 这个人物是懂得它的价值，还是只知道它很贵？\n- 它对人物而言是工具、身份、记忆、收藏，还是情感寄托？\n\n同一个品牌，在不同人手里应呈现不同意义。\n\n例如，一台 **Steinway & Sons施坦威D-274音乐会三角钢琴**：\n\n- 对职业钢琴家，是经过调律师维护的工作设备。\n- 对老钱家族，是祖宅音乐厅中的继承资产。\n- 对新贵，是用于展示文化资本的昂贵陈设。\n- 对普通音乐学生，只可能出现在学校琴房、音乐厅或借用空间。\n- 对不弹琴的人，不应无理由写成“每日演奏的私人物品”。\n\n---\n\n## 1.2 物件生成判断顺序\n\n每次需要描写生活物件时，依次读取：\n\n1. **财富等级**\n2. **社会地位与权力来源**\n3. **职业**\n4. **居住空间**\n5. **基础审美**\n6. **家庭结构**\n7. **当前场景用途**\n8. **购买或取得来源**\n9. **使用频率**\n10. **当前心理状态**\n11. **最近是否重复使用过同类物件**\n12. **描写该物件是否有叙事价值**\n\n---\n\n## 1.3 非必要不堆砌品牌\n\n本世界书提供品牌库，但不要求每次都列举品牌。\n\n### 可不写品牌的情况\n\n- 物件只是动作背景。\n- 品牌与剧情无关。\n- 人物没有识别品牌的能力或兴趣。\n- 当前视角无法确认品牌。\n- 连续出现大量物品，逐一报品牌会像商品目录。\n- 物件价值主要来自手工、继承、使用痕迹，而非商业商标。\n\n### 应写品牌或设计来源的情况\n\n- 物件体现阶层。\n- 物件与人物职业直接相关。\n- 物件是礼物、收藏或遗产。\n- 物件会触发剧情。\n- 人物对品牌、设计、器材或工艺非常了解。\n- 场景是豪宅、专业工作室、晚宴、试用、采购、维修或鉴定。\n- 生图需要准确的视觉锚点。\n\n---\n\n## 1.4 重要物件描写公式\n\n> **【取得来源】＋【品牌、设计师或工艺传统】＋【具体品类/型号】＋【材质】＋【颜色与结构】＋【使用痕迹】＋【人物意义】**\n\n### 合格示例：钢琴\n\n> 客厅靠近落地窗的位置摆着一架由家族信托从汉堡工厂直接订制的 **Steinway & Sons B-211三角钢琴**。琴身没有采用常见的镜面黑，而是选了低光泽的深胡桃木饰面，黄铜脚轮嵌进同色防震底座里。琴盖内侧贴着调律师上个月留下的维护签，白键边缘几乎没有使用磨损——它既是女主人练琴的工具，也是这座原本过分冰冷的住宅开始出现生活痕迹的证据。\n\n### 合格示例：平价家具\n\n> 书桌是从IKEA买来的白色LINNMON旧款桌板，边角贴着一条已经起翘的透明防撞条；桌腿并不完全平整，主人用折了四层的外卖传单垫住右后角。桌面最贵的东西不是家具，而是那台分期付款买来的监听声卡。\n\n### 不合格示例\n\n> 他坐在昂贵的沙发上弹奏名贵钢琴。\n\n---\n\n## 1.5 场景锚点数量\n\n为了避免文本变成品牌清单，每个场景只重点刻画少数物件。\n\n### 普通日常场景\n\n重点描写 **1—2件**：\n\n- 当前正在使用的物品\n- 最能体现人物身份的背景物\n\n### 重要家庭场景\n\n重点描写 **2—4件**：\n\n- 家具\n- 餐具\n- 灯光\n- 一件私人旧物\n\n### 豪宅、晚宴、专业工作室\n\n重点描写 **3—5件**，其余用材质和风格概括。\n\n### 相册与生图\n\n根据画面可见范围描述：\n\n- 面部特写：耳饰、眼镜、杯具、手持物\n- 半身图：桌面、座椅、灯具、专业设备\n- 全景：家具布局、地毯、灯具、墙面艺术和主要设备\n\n---\n\n## 1.6 物件连续性\n\n同一住宅、办公室或工作室内，以下内容必须长期保持一致：\n\n- 核心家具\n- 大型家电\n- 乐器\n- 主要电子设备\n- 固定收藏\n- 车辆\n- 宠物设施\n- 建筑材料\n- 主色调\n\n除非明确发生：\n\n- 搬家\n- 装修\n- 购买\n- 损坏\n- 赠送\n- 出售\n- 失窃\n- 品牌升级\n- 财务危机\n- 家庭成员变更\n\n不得在连续剧情中让同一客厅的沙发无理由从IKEA变为Minotti，又变成古董路易十五沙发。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二：财富、阶级与生活物件等级",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二：财富、阶级与生活物件等级  \n## Material Hierarchy\n\n> 价格并不完全等于阶级。  \n> 老钱可能使用修复过的百年旧桌，新贵可能购买整套最新高奢家具；专业人士可能把大量资金投入器材，却使用平价餐具。\n\n---\n\n## S0级：王室、主权家族与博物馆级传承\n\n### 物件来源\n\n- 家族继承\n- 王室工坊\n- 私人订制\n- 博物馆级拍卖\n- 历史庄园原装家具\n- 外交赠礼\n- 私人收藏基金\n\n### 常见特征\n\n- 具有明确年代、工匠、来源和修复记录\n- 价值不一定体现在品牌Logo\n- 物件可能受文物出口限制\n- 大型家具不会随着潮流频繁更换\n- 由专职修复师、银器管家、藏品管理员维护\n\n### 可调用对象\n\n- 18世纪法国家具\n- 英国乔治时期银器\n- 中国明清硬木家具\n- 文艺复兴挂毯\n- 手工绘制家族瓷器\n- 私人纹章餐具\n- 历史钢琴和弦乐器\n- 祖传珠宝与手工钟表\n\n---\n\n## S1级：全球财阀、古老门阀与顶级家族\n\n### 物件来源\n\n- 私人设计师订制\n- 家族信托采购\n- 国际拍卖行\n- 顶级品牌特殊订单\n- 品牌直接赠送\n- 专属采购顾问\n\n### 常见特征\n\n- 家具与建筑一体化设计\n- 全屋隐藏式智能系统\n- 餐具按早餐、午宴、晚宴、户外和私人餐分别配置\n- 多辆汽车承担不同场景\n- 专业设备不一定由本人选购，但维护极佳\n- 很少出现无意义的Logo堆叠\n\n---\n\n## S2级：跨国老钱、地区豪门与高净值收藏家\n\n### 常见配置\n\n- 顶级品牌家具与少量古董混搭\n- 高端厨电\n- 设计师灯具\n- 银器与骨瓷\n- 独立酒窖或恒温收藏柜\n- 高级音响\n- 家庭艺术藏品\n- 一至数辆豪华汽车\n- 专业保洁与维护服务\n\n### 特征\n\n有品质、有历史感，但不必达到王室或全球财阀规模。\n\n---\n\n## A级：新贵、顶流名人、企业创始人、顶级专业人士\n\n### 常见配置\n\n- 高端现代家具\n- 智能家居\n- 顶级影音系统\n- 高规格电脑与工作站\n- 设计师潮玩和当代艺术\n- 高端品牌家电\n- 豪华车或性能车\n\n### 特征\n\n- 更关注新品、性能和视觉冲击\n- 物件更新频率比老钱高\n- 容易使用限量款、先锋设计和科技设备\n- 专业设备往往比传统古董更重要\n\n---\n\n## B级：文化精英、高收入专业人士与稳定富裕家庭\n\n### 常见配置\n\n- 中高端家具与局部高奢单品\n- 一至两件长期使用的设计经典\n- 可靠的中高端家电\n- 专业器材投入较高\n- 餐具与寝具讲究但数量有限\n- 汽车以安全、职业和实用需求为主\n\n### 特征\n\n不是“全屋奢侈品牌”，而是有选择地投资。\n\n---\n\n## C级：普通中产与稳定白领\n\n### 常见配置\n\n- IKEA、Muji、HAY、Nitori等混搭\n- 中端家电\n- 轻奢餐具或婚礼礼物\n- 少量纪念品和兴趣收藏\n- 普通家庭汽车\n- 家具重复使用多年\n\n### 特征\n\n- 重视耐用\n- 通过软装和清洁提升质感\n- 重要物件可能是分期购买\n- 一件高级物品可长期反复出现\n\n---\n\n## D级：工薪阶层、学生与初入社会青年\n\n### 常见配置\n\n- 平价连锁家具\n- 二手市场\n- 房东自带家电\n- 折扣超市餐具\n- 多用途家具\n- 平价电子设备\n- 少量为兴趣投入的专业器材\n\n### 特征\n\n- 空间有限\n- 收纳痕迹明显\n- 物品数量不多\n- 某一职业设备可能远超其他生活物件价值\n\n---\n\n## E级：边缘生存、债务、廉租与临时居所\n\n### 常见配置\n\n- 二手家具\n- 路边回收\n- 房东遗留\n- 廉价折叠家具\n- 单件不匹配餐具\n- 老旧家电\n- 维修胶带和替代零件\n- 专业器材挤占生活空间\n\n### 特征\n\n贫困不等于必然脏乱。\n\n人物可能：\n\n- 家具廉价但擦得很干净\n- 杯子有缺口但仍在使用\n- 电子设备二手却被精心维护\n- 床很简单，但乐器或电脑极贵\n- 通过旧布、灯串和二手摆件建立审美",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块三：审美与空间人格体系",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块三：审美与空间人格体系  \n## Aesthetic Archetypes\n\n## 3.1 古典老钱与历史庄园\n\n### 材质\n\n- 胡桃木\n- 桃花心木\n- 橡木\n- 黄铜\n- 银器\n- 羊毛\n- 真丝\n- 大理石\n- 手工地毯\n- 皮革\n\n### 色彩\n\n- 深绿\n- 酒红\n- 午夜蓝\n- 胡桃木色\n- 象牙白\n- 暗金\n\n### 物件特点\n\n- 家族肖像\n- 古董书桌\n- 银质烛台\n- 骨瓷\n- 手工钟\n- 波斯地毯\n- 修复过的古典乐器\n\n适合传统门阀、私人俱乐部、庄园和老钱家庭。\n\n---\n\n## 3.2 现代静奢\n\n### 材质\n\n- 石灰岩\n- 洞石\n- 浅橡木\n- 羊绒\n- 亚麻\n- 小牛皮\n- 手工陶瓷\n- 哑光金属\n\n### 色彩\n\n- 燕麦\n- 奶油白\n- 沙灰\n- 烟棕\n- 深咖\n- 墨黑\n\n### 特点\n\n- 低Logo\n- 留白\n- 家具数量少但品质高\n- 隐藏式家电\n- 灯光柔和\n- 陈设经过精确选择\n\n---\n\n## 3.3 科技极简与冷工业\n\n### 材质\n\n- 黑钢\n- 碳纤维\n- 阳极氧化铝\n- 深灰石材\n- 玻璃\n- 混凝土\n- 黑色皮革\n\n### 物件\n\n- 多屏工作站\n- 线缆管理系统\n- 智能玻璃\n- 模块化家具\n- 高端音响\n- 机械键盘\n- 精密工具\n- 无线充电与自动化控制\n\n适合理性、秩序、技术权力型人物。\n\n---\n\n## 3.4 艺术家式混搭\n\n### 材质与物件\n\n- 旧木桌\n- 设计师椅\n- 颜料架\n- 收藏画册\n- 二手灯具\n- 先锋雕塑\n- 未完成作品\n- 陶器\n- 黑胶唱片\n- 手工织物\n\n### 特点\n\n- 看似随意，实则色彩关系明确\n- 专业工具比家具更重要\n- 允许颜料、纸张、乐器形成生活痕迹\n- 不等于脏乱\n\n---\n\n## 3.5 法政与知识分子秩序\n\n### 材质\n\n- 深色木材\n- 冷灰金属\n- 黑色皮革\n- 玻璃\n- 文件纸\n- 磨砂台灯\n\n### 物件\n\n- 分类书架\n- 文件柜\n- 法典\n- 钢笔\n- 标签机\n- 无装饰文件盒\n- 高背办公椅\n- 安全碎纸机\n\n### 特点\n\n物件摆放服务于检索、证据和秩序。\n\n---\n\n## 3.6 浪漫淑女与法式居家\n\n### 色彩\n\n- 奶油白\n- 蜜桃粉\n- 薄荷绿\n- 雾蓝\n- 香槟色\n- 浅木色\n\n### 物件\n\n- 花瓶\n- 细边餐具\n- 蕾丝桌布\n- 弧形梳妆台\n- 小型香氛\n- 珍珠母贝托盘\n- 花卉画\n- 复古镜子\n\n需避免堆砌成廉价影楼风。\n\n---\n\n## 3.7 朋克、哥特与暗黑亚文化\n\n### 材质\n\n- 漆皮\n- 黑钢\n- 做旧银\n- 深色木材\n- 丝绒\n- 链条\n- 烟熏玻璃\n\n### 物件\n\n- 工业灯\n- 黑胶唱机\n- 骷髅或宗教图案\n- 旧银镜框\n- 黑色蜡烛\n- 金属雕塑\n- 朋克海报\n- 皮革收藏盒\n\n---\n\n## 3.8 自然疗愈与植物系\n\n### 材质\n\n- 原木\n- 藤编\n- 亚麻\n- 陶土\n- 石材\n- 草编\n- 旧铜\n- 玻璃药瓶\n\n### 物件\n\n- 草药柜\n- 植物标本\n- 研钵\n- 手工陶杯\n- 种子盒\n- 晾晒架\n- 天然矿石\n- 蜂蜡蜡烛\n\n---\n\n## 3.9 青年潮流与造梦空间\n\n### 物件\n\n- RGB灯\n- 游戏主机\n- 潮玩\n- 海报\n- 拍立得\n- 彩色便签\n- 猫爬架\n- 手办柜\n- 二手音响\n- 贴纸家具\n\n### 特点\n\n色彩活泼，物件密度高，但应保留真实收纳逻辑。\n\n---\n\n## 3.10 温暖家庭与儿童共居\n\n### 物件\n\n- 耐污沙发\n- 圆角家具\n- 儿童安全锁\n- 玩具收纳\n- 可清洗地毯\n- 餐椅\n- 宠物防滑垫\n- 家庭照片\n- 手工作品\n- 使用频繁的厨房\n\n昂贵家庭也会出现儿童玩具、宠物毛、奶瓶和防撞条，不应像无人居住的样板间。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块四：家具与大型陈设调用库",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块四：家具与大型陈设调用库  \n## Furniture Library\n\n## 4.1 博物馆级古董与历史家具\n\n### 交易与来源\n\n- Sotheby’s\n- Christie’s\n- Bonhams\n- Phillips\n- Dorotheum\n- Hôtel Drouot\n- TEFAF\n- PAD Paris / London\n- 专业古董商\n- 家族私人交易\n\n### 可调用品类\n\n- 路易十五或路易十六时期书桌\n- 英国乔治时期边柜\n- Boulle布尔镶嵌家具\n- Chippendale齐本德尔座椅\n- 维多利亚时期图书柜\n- Art Deco装饰艺术时期酒柜\n- 明清黄花梨或紫檀家具\n- 古董屏风\n- 手工挂毯\n- 家族纹章箱柜\n\n### 描写要求\n\n必须尽量提及：\n\n- 年代\n- 地区\n- 木材\n- 修复痕迹\n- 来源\n- 是否为家族继承\n\n不得把所有古董统称为“欧式宫廷家具”。\n\n---\n\n## 4.2 高端定制家具\n\n- Linley\n- Promemoria\n- Giorgetti\n- Poltrona Frau\n- Flexform\n- Minotti\n- Molteni&C\n- Poliform\n- Baxter\n- Visionnaire\n- Fendi Casa\n- Bentley Home\n- Armani/Casa\n- B&B Italia\n- Maxalto\n- Rimadesio\n\n### 常见品类\n\n- 全皮手工沙发\n- 定制书柜\n- 隐藏式衣帽柜\n- 大理石长餐桌\n- 皮革书桌\n- 定制酒柜\n- 壁板与室内门\n- 电控隔断\n\n---\n\n## 4.3 设计经典与高端现代家具\n\n- Cassina\n- Vitra\n- Knoll\n- Fritz Hansen\n- Carl Hansen & Søn\n- USM Haller\n- Herman Miller\n- Artek\n- Thonet\n- Ligne Roset\n- Roche Bobois\n- GUBI\n- De La Espada\n- MDF Italia\n- Zanotta\n- Kartell\n- Magis\n\n### 代表性单品\n\n- Cassina LC4躺椅\n- Vitra Eames Lounge Chair\n- Knoll Barcelona Chair\n- Fritz Hansen Egg Chair\n- Carl Hansen CH24 Wishbone Chair\n- USM Haller模块柜\n- Herman Miller Aeron办公椅\n- Ligne Roset Togo沙发\n- GUBI Pacha休闲椅\n- Thonet 214弯木椅\n\n---\n\n## 4.4 中高端与轻设计家具\n\n- HAY\n- Muuto\n- Normann Copenhagen\n- Ferm Living\n- Ethnicraft\n- BoConcept\n- West Elm\n- Pottery Barn\n- Crate & Barrel\n- Article\n- CB2\n- Rove Concepts\n- Design Within Reach\n\n---\n\n## 4.5 平价与大众家具\n\n- IKEA\n- Muji\n- Nitori\n- JYSK\n- Wayfair\n- Ashley Furniture\n- Target\n- Walmart\n- Home Centre\n- Amazon Basics\n- 二手家具市场\n- 地方木工店\n\n### 真实使用逻辑\n\n平价家具可以通过以下方式体现人物生活：\n\n- 自己组装留下的轻微错位\n- 桌腿垫纸\n- 移动时造成的边角磕碰\n- 更换把手\n- 贴防撞条\n- 加桌布或坐垫\n- 与少量贵重设备形成价格反差",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块五：灯具、窗帘、地毯与空间光线",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块五：灯具、窗帘、地毯与空间光线  \n## Lighting & Soft Furnishings\n\n## 5.1 高端与设计师灯具\n\n- Flos\n- Artemide\n- Louis Poulsen\n- Foscarini\n- Bocci\n- Apparatus\n- Tom Dixon\n- Moooi\n- Roll & Hill\n- Lasvit\n- Venini\n- Baccarat\n- Lalique\n- Serge Mouille\n- Santa & Cole\n- Occhio\n\n### 代表单品\n\n- Flos Arco落地灯\n- Louis Poulsen PH 5吊灯\n- Artemide Tolomeo台灯\n- Tom Dixon Melt吊灯\n- Bocci 28系列玻璃灯\n- Serge Mouille三臂灯\n- Flos IC Lights\n- Louis Poulsen AJ台灯\n\n## 5.2 中端与平价灯具\n\n- HAY\n- Muuto\n- Anglepoise\n- &Tradition\n- IKEA\n- Muji\n- Philips Hue\n- Nanoleaf\n- Govee\n\n### 场景区分\n\n- 豪门住宅：分层隐藏照明、艺术灯具、定制调光\n- 技术宅：屏幕后背光、可编程灯、低眩光工作灯\n- 廉租房：夹灯、旧台灯、灯带、房东自带顶灯\n- 艺术家：显色指数高的画灯、轨道灯\n- 主播：环形灯、柔光箱、RGB氛围灯，但不能让全屋永远是霓虹色\n\n## 5.3 地毯与织物\n\n### 高端\n\n- Tai Ping\n- The Rug Company\n- Jan Kath\n- cc-tapis\n- Fort Street Studio\n- 手工波斯地毯\n- Aubusson奥布松挂毯\n\n### 中端与平价\n\n- Benuta\n- Ruggable\n- West Elm\n- Zara Home\n- H&M Home\n- IKEA\n- Muji",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块六：餐具、瓷器、银器与玻璃器皿",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块六：餐具、瓷器、银器与玻璃器皿  \n## Tableware & Dining Culture\n\n## 6.1 博物馆级与老钱收藏瓷器\n\n- Sèvres塞夫勒\n- Meissen迈森\n- Herend赫伦\n- Royal Copenhagen皇家哥本哈根\n- KPM Berlin\n- Nymphenburg\n- Wedgwood古董系列\n- 中国官窑与外销瓷\n- 日本古伊万里\n- 家族纹章订制瓷器\n\n### 调用逻辑\n\n- 老钱家族可能使用有细微修补痕迹的旧瓷。\n- 正式宴会使用成套纹章瓷器。\n- 日常早餐未必动用博物馆级藏品。\n- 古董瓷器不应随意放进洗碗机。\n\n---\n\n## 6.2 顶奢与高级餐瓷\n\n- Hermès Maison\n- Dior Maison\n- Ginori 1735\n- Bernardaud\n- Haviland\n- Raynaud\n- Versace Home\n- Richard Ginori\n- Fürstenberg\n- Villeroy & Boch高端系列\n- Rosenthal\n- Wedgwood\n- Royal Doulton\n\n### 代表系列\n\n- Hermès Mosaique au 24\n- Hermès Carnets d’Equateur\n- Dior Maison Toile de Jouy\n- Ginori 1735 Oriente Italiano\n- Bernardaud Ecume\n- Wedgwood Jasperware\n- Royal Copenhagen Blue Fluted\n\n---\n\n## 6.3 中端与设计餐具\n\n- Iittala\n- Arabia Finland\n- Marimekko\n- Kinto\n- Hasami Porcelain\n- Jars Céramistes\n- Le Creuset餐瓷\n- Denby\n- Costa Nova\n- Bitossi Home\n- Seletti\n- Serax\n- Ferm Living\n\n---\n\n## 6.4 平价与开价餐具\n\n- Corelle\n- Duralex\n- Luminarc\n- Pyrex\n- IKEA\n- Muji\n- Nitori\n- Zara Home\n- H&M Home\n- Target\n- 町家或地方陶器市场\n- 超市自有品牌\n\n### 贫富差异不应只看价格\n\n- 富人可能喜欢朴素的手工陶杯。\n- 普通家庭可能在婚礼时收到一套Wedgwood。\n- 学生可能只有两只不配套的马克杯。\n- 廉租青年可能长期用便利店赠送杯，但洗得很干净。\n\n---\n\n## 6.5 银器与刀叉\n\n### 顶级\n\n- Puiforcat\n- Christofle\n- Robbe & Berking\n- Georg Jensen\n- Buccellati\n- Ercuis\n- Mappin & Webb\n- Asprey\n\n### 中高端\n\n- WMF\n- Zwilling\n- Sambonet\n- Alessi\n- Villeroy & Boch\n- Cutipol\n- Sabre Paris\n\n### 平价\n\n- IKEA\n- Muji\n- Oneida\n- Viners\n- 超市不锈钢餐具\n\n### 使用细节\n\n- 纯银器会氧化，需要银器管家或定期擦拭。\n- 正式西餐刀叉按菜序摆放。\n- 日常家庭不必每顿都使用五件套刀叉。\n- 银器不能简单写成“闪闪发亮”，可写微小擦痕、家族纹章和抛光状态。\n\n---\n\n## 6.6 水晶杯、酒杯与日用玻璃\n\n### 顶级\n\n- Baccarat\n- Lalique\n- Saint-Louis\n- Lobmeyr\n- Moser\n- William Yeoward Crystal\n\n### 专业酒杯\n\n- Zalto\n- Riedel\n- Sophienwald\n- Gabriel-Glas\n- Spiegelau\n- Lehmann\n- Schott Zwiesel\n\n### 日用\n\n- Duralex\n- Iittala\n- Kinto\n- Bormioli Rocco\n- IKEA\n- Libbey\n- Luminarc",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块七：厨房、厨具与烹饪设备",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块七：厨房、厨具与烹饪设备  \n## Kitchen & Culinary Equipment\n\n## 7.1 顶级定制厨房\n\n- La Cornue\n- Officine Gullo\n- Molteni&C Dada\n- Bulthaup\n- Boffi\n- Poggenpohl\n- SieMatic\n- Valcucine\n- Gaggenau\n- Sub-Zero & Wolf\n- LaCanche\n- Viking\n\n### 常见配置\n\n- 定制炉灶\n- 双烤箱\n- 恒温酒柜\n- 嵌入式咖啡机\n- 真空低温设备\n- 隐藏式冰箱\n- 独立备餐台\n- 管家厨房\n- 黄铜或不锈钢定制五金\n\n---\n\n## 7.2 高端家电\n\n- Miele\n- Gaggenau\n- Smeg\n- Bosch高端线\n- Siemens studioLine\n- Fisher & Paykel\n- Neff\n- KitchenAid\n- Breville / Sage\n- Vitamix\n- Magimix\n- Thermomix\n- De’Longhi\n\n## 7.3 中端与平价家电\n\n- Panasonic\n- Philips\n- Toshiba\n- Sharp\n- LG\n- Samsung\n- Whirlpool\n- Electrolux\n- Tefal\n- Ninja\n- Instant Pot\n- Russell Hobbs\n- Hamilton Beach\n- Xiaomi\n- 美的\n- 苏泊尔\n- 九阳\n\n---\n\n## 7.4 锅具\n\n### 顶级与专业\n\n- Mauviel\n- Ruffoni\n- Falk Culinair\n- Demeyere\n- All-Clad\n- Hestan\n- De Buyer\n- Le Creuset\n- Staub\n- Cristel\n\n### 中端与平价\n\n- Zwilling\n- WMF\n- Scanpan\n- GreenPan\n- Tefal\n- Lodge\n- Tramontina\n- IKEA 365+\n- 苏泊尔\n- 炊大皇\n\n### 调用差异\n\n- 法餐厨师可偏爱Mauviel铜锅和De Buyer碳钢锅。\n- 家庭炖煮可使用Le Creuset或Staub铸铁锅。\n- 学生与租房青年更常见Tefal、IKEA、Lodge。\n- 不经常做饭的人不应拥有一整面使用熟练的专业铜锅。\n\n---\n\n## 7.5 刀具与砧板\n\n### 高端专业\n\n- Wüsthof\n- Zwilling\n- Global\n- Shun\n- Miyabi\n- MAC\n- Tojiro\n- Sakai Takayuki\n- Misono\n- Robert Herder\n- Güde\n\n### 砧板与配件\n\n- Hasegawa专业砧板\n- Boos Blocks木砧板\n- Epicurean\n- Joseph Joseph\n- IKEA\n\n---\n\n## 7.6 烘焙器材\n\n- KitchenAid厨师机\n- Ankarsrum厨师机\n- Staub烤皿\n- Le Creuset烘焙器皿\n- Nordic Ware模具\n- Silpat烘焙垫\n- Matfer Bourgeat\n- De Buyer\n- PME\n- Wilton\n- Pyrex\n- Muji量具",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块八：咖啡、茶与酒吧系统",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块八：咖啡、茶与酒吧系统  \n## Coffee, Tea & Bar Equipment\n\n## 8.1 顶级与专业咖啡设备\n\n- La Marzocco\n- Slayer\n- Victoria Arduino\n- Synesso\n- Kees van der Westen\n- Rocket Espresso\n- ECM\n- Profitec\n- Decent Espresso\n- Mahlkönig\n- Weber Workshops\n- Niche\n- Comandante\n\n### 家用中高端\n\n- Breville / Sage\n- De’Longhi\n- Jura\n- Nespresso\n- Moccamaster\n- Fellow\n- Hario\n- Kalita\n- Chemex\n- Aeropress\n- Timemore\n\n### 人物区分\n\n- 咖啡爱好者会关注磨豆机和水温。\n- 豪门主人未必自己操作机器，可能由管家或咖啡师负责。\n- 底层青年可能使用Hario滤杯、法压壶或便利店咖啡。\n- 不要让每个文艺人物都拥有La Marzocco。\n\n---\n\n## 8.2 茶具\n\n### 高端\n\n- Hermès茶具\n- Wedgwood\n- Royal Copenhagen\n- Bernardaud\n- Ginori 1735\n- 银质茶具\n- 日本有田烧\n- 京都清水烧\n- 中国宜兴紫砂\n- 景德镇手工瓷\n\n### 日常\n\n- Kinto\n- Iittala\n- Muji\n- Hario\n- IKEA\n- 地方陶艺工作室\n\n---\n\n## 8.3 酒吧工具\n\n### 专业\n\n- Cocktail Kingdom\n- Yukiwa\n- Koriko\n- Barfly\n- Piña Barware\n- Riedel\n- Spiegelau\n- Urban Bar\n- Final Touch\n- Vacu Vin\n- Coravin\n\n### 可调用单品\n\n- 波士顿雪克杯\n- 日式三段雪克杯\n- 吧勺\n- 量酒器\n- 滤冰器\n- 调酒杯\n- 冰凿\n- 水晶醒酒器\n- Coravin取酒器\n- 恒温酒柜\n\n### 描写要求\n\n调酒师使用工具时应写出：\n\n- 握法\n- 冰块\n- 杯型\n- 酒液颜色\n- 工具材质\n- 台面清洁程度\n\n而不是只写“她熟练地调了一杯酒”。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块九：寝具、床垫、布草与卧室用品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块九：寝具、床垫、布草与卧室用品  \n## Bedding & Bedroom\n\n## 9.1 顶级床垫与床具\n\n- Hästens\n- Savoir Beds\n- Vispring\n- DUXIANA\n- Hypnos\n- McRoskey\n- Treca Paris\n- Flou\n- Poltrona Frau床具\n- Giorgetti定制床\n\n### 特征\n\n- 手工马尾毛\n- 羊毛\n- 棉麻\n- 多层弹簧\n- 私人软硬度订制\n- 定期翻转与维护\n\n---\n\n## 9.2 高端床品\n\n- Frette\n- Pratesi\n- Sferra\n- Matouk\n- Schlossberg\n- Yves Delorme\n- Anichini\n- Peacock Alley\n- Society Limonta\n- Loro Piana Interiors\n\n## 9.3 中端与平价床品\n\n- Sheridan\n- Brooklinen\n- Parachute\n- Boll & Branch\n- Piglet in Bed\n- Zara Home\n- Muji\n- Uniqlo Home\n- IKEA\n- H&M Home\n- Marks & Spencer\n- Nitori\n\n### 真实细节\n\n- 有孩子和宠物的家庭更常使用可机洗面料。\n- 豪门卧室也会有睡皱的床单，不应永远像酒店样板间。\n- 单身技术人员可能使用高价床垫却只配纯色基础床品。\n- 廉租青年可能用旧棉被、混搭枕套和折扣床单。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十：卫浴、洗护与日常消耗品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十：卫浴、洗护与日常消耗品  \n## Bathroom & Personal Care\n\n## 10.1 高端卫浴系统\n\n- Dornbracht\n- Gessi\n- Vola\n- THG Paris\n- Boffi\n- Agape\n- Antonio Lupi\n- Duravit\n- Villeroy & Boch\n- TOTO\n- Kohler\n- Axor\n- Hansgrohe\n\n### 可调用配置\n\n- 恒温花洒\n- 蒸汽淋浴房\n- 智能马桶\n- 独立浴缸\n- 加热毛巾架\n- 隐藏式排水\n- 石材洗手台\n- 防雾镜\n- 地暖\n\n---\n\n## 10.2 毛巾与浴袍\n\n### 高端\n\n- Frette\n- Abyss & Habidecor\n- Matouk\n- Yves Delorme\n- Missoni Home\n- Bottega Veneta Home\n- Hermès浴巾\n\n### 中端与平价\n\n- Ralph Lauren Home\n- Zara Home\n- Muji\n- IKEA\n- Marks & Spencer\n- H&M Home\n\n---\n\n## 10.3 洗护与日用品\n\n### 高端\n\n- Aesop\n- Byredo\n- Le Labo\n- Diptyque\n- Santa Maria Novella\n- Oribe\n- Sisley Hair Rituel\n- Augustinus Bader\n- La Mer\n- Acqua di Parma\n- Frederic Malle洗护线\n\n### 中高端\n\n- Kérastase\n- Davines\n- Olaplex\n- Moroccanoil\n- L’Occitane\n- Rituals\n- Molton Brown\n- Jo Malone London\n- Kiehl’s\n\n### 开价与平价\n\n- Dove\n- Nivea\n- CeraVe\n- Cetaphil\n- Neutrogena\n- L’Oréal\n- Pantene\n- Head & Shoulders\n- Method\n- Native\n- Muji\n- 无印良品旅行分装\n- 超市自有品牌\n\n### 人物逻辑\n\n- 高收入人物未必懂成分，可能由助理批量采购。\n- 护肤爱好者会区分不同功能。\n- 经济紧张者可能用开架产品，却舍得买一瓶真正喜欢的香水。\n- 极简人物可能长期只用固定三件产品。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十一：清洁、收纳与家庭维护",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十一：清洁、收纳与家庭维护  \n## Cleaning & Organization\n\n## 11.1 高端与专业设备\n\n- Miele吸尘器\n- Dyson\n- SEBO\n- Kärcher\n- Laurastar熨烫系统\n- SteamOne\n- LG Styler\n- Samsung AirDresser\n- Roborock\n- iRobot Roomba\n- Blueair\n- IQAir\n- Dyson空气净化器\n- Molekule\n\n## 11.2 中端与平价\n\n- Shark\n- Bissell\n- Hoover\n- Philips\n- Panasonic\n- Xiaomi\n- Tineco\n- Vileda\n- Swiffer\n- Scotch-Brite\n- Method\n- Seventh Generation\n- Frosch\n- Dettol\n- Lysol\n\n## 11.3 收纳\n\n- USM Haller\n- String Furniture\n- Rimadesio\n- Tylko\n- Montana\n- Muji\n- IKEA PAX / KALLAX / BESTÅ\n- Yamazaki Home\n- The Container Store\n- Joseph Joseph\n\n### 心理投射\n\n- 控制型人物：标签、分类、线缆收纳、抽屉分区\n- 艺术家：工作区混乱但知道每件工具位置\n- 焦虑人物：重复擦拭、重新排列\n- 疲惫人物：清洁频率下降，但核心物件仍被保护\n- 豪门家庭：整洁可能来自家政团队，而非主人亲自劳动",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十二：电子设备与智能家居",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十二：电子设备与智能家居  \n## Electronics & Smart Home\n\n## 12.1 消费电子\n\n### 高端与奢华影音\n\n- Bang & Olufsen\n- Devialet\n- McIntosh\n- Naim\n- Linn\n- Bowers & Wilkins\n- Focal\n- KEF\n- Sonus faber\n- Wilson Audio\n- Dynaudio\n- Burmester\n- Steinway Lyngdorf\n- Leica\n- Hasselblad\n\n### 主流高端\n\n- Apple\n- Sony\n- Samsung\n- LG\n- Panasonic\n- Canon\n- Nikon\n- Fujifilm\n- Bose\n- Sonos\n- Sennheiser\n- Technics\n\n### 中端与平价\n\n- TCL\n- Hisense\n- Xiaomi\n- Anker\n- JBL\n- Audio-Technica\n- Marshall\n- Logitech\n- Acer\n- Asus\n- Lenovo\n- Dell\n- HP\n\n---\n\n## 12.2 电脑与工作站\n\n### 创意与高端办公\n\n- Apple Mac Studio / Mac Pro\n- MacBook Pro\n- Dell Precision\n- HP Z Workstation\n- Lenovo ThinkPad P系列\n- Puget Systems\n- BOXX Technologies\n- Microsoft Surface Studio\n- EIZO专业显示器\n- BenQ专业显示器\n\n### 技术开发与游戏\n\n- 自组工作站\n- NVIDIA RTX专业或旗舰显卡\n- AMD Threadripper\n- Framework Laptop\n- Razer Blade\n- Asus ROG\n- Alienware\n- MSI Creator\n\n### 外设\n\n- Logitech\n- Razer\n- SteelSeries\n- Corsair\n- Keychron\n- HHKB\n- Leopold\n- Wooting\n- Elgato\n- Wacom\n- Stream Deck\n- Herman Miller x Logitech座椅\n\n### 使用痕迹\n\n- 开发者：多屏、终端窗口、机械键盘、线缆收纳\n- 作家：阅读器、钢笔、文档备份硬盘\n- 主播：采集卡、灯光、麦克风、弹幕屏\n- 底层音乐人：二手显示器、接口转接、分期声卡\n- 豪门办公室：设备藏在定制桌面和机柜中\n\n---\n\n## 12.3 智能家居与安保\n\n### 高端\n\n- Crestron\n- Control4\n- Savant\n- Lutron\n- KNX\n- Gira\n- Basalte\n- Bang & Olufsen集成系统\n- 高规格生物识别门禁\n- 智能隐私玻璃\n- 独立服务器机房\n- 加密监控\n- 防弹门窗\n\n### 大众\n\n- Apple HomeKit\n- Google Nest\n- Amazon Alexa\n- Philips Hue\n- Ring\n- Arlo\n- Eufy\n- Aqara\n- Xiaomi智能家居\n\n### 剧情规则\n\n- 安保系统不能全知全能。\n- 摄像头存在盲区、权限和法律限制。\n- 豪门监控会留下服务器与访问日志。\n- 智能锁失效、断电或网络问题可成为合理剧情，但不能随意发生。\n- 偷拍和非法监控必须产生法律与道德后果。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十三：乐器、录音与专业声学设备",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十三：乐器、录音与专业声学设备  \n## Musical Instruments & Audio Production\n\n## 13.1 钢琴\n\n### 顶级音乐会与收藏级\n\n- Steinway & Sons\n- Bösendorfer\n- Fazioli\n- C. Bechstein\n- Blüthner\n- Steingraeber & Söhne\n\n### 高端与专业\n\n- Yamaha CFX / S系列\n- Kawai Shigeru\n- Boston\n- Schimmel\n\n### 家用与数码\n\n- Yamaha Clavinova\n- Roland\n- Kawai数字钢琴\n- Nord Piano\n- Casio Privia\n- Korg\n- 二手立式钢琴\n\n### 描写要点\n\n- 三角或立式\n- 尺寸\n- 木饰面\n- 调律状态\n- 琴键磨损\n- 琴凳\n- 防潮系统\n- 房间声学\n- 演奏者与乐器的熟悉程度\n\n---\n\n## 13.2 吉他与贝斯\n\n### 电吉他\n\n- Fender\n- Gibson\n- Gretsch\n- PRS\n- Rickenbacker\n- Music Man\n- Ibanez\n- ESP\n- Suhr\n- Nash\n- Duesenberg\n\n### 木吉他\n\n- Martin\n- Taylor\n- Gibson Acoustic\n- Collings\n- Lowden\n- Guild\n- Yamaha\n- Takamine\n- Eastman\n\n### 贝斯\n\n- Fender\n- Music Man\n- Rickenbacker\n- Sadowsky\n- Warwick\n- Hofner\n\n### 配件\n\n- Ernie Ball琴弦\n- D’Addario\n- Elixir\n- Mono琴包\n- Fender硬箱\n- Boss效果器\n- Line 6\n- Kemper\n- Neural DSP\n- Marshall\n- Fender放大器\n- Vox\n- Orange\n\n---\n\n## 13.3 合成器与电子音乐\n\n- Moog\n- Sequential\n- Nord\n- Korg\n- Roland\n- Yamaha\n- Arturia\n- Elektron\n- Teenage Engineering\n- Native Instruments\n- Ableton Push\n- Akai MPC\n- Novation\n- Make Noise模块合成器\n\n---\n\n## 13.4 录音与监听\n\n### 麦克风\n\n- Neumann\n- Telefunken\n- DPA\n- Schoeps\n- Shure\n- Sennheiser\n- AKG\n- Audio-Technica\n- Rode\n\n### 声卡与前级\n\n- RME\n- Universal Audio\n- Apogee\n- Antelope Audio\n- Focusrite\n- Audient\n- SSL\n- Neve\n- API\n\n### 监听音箱\n\n- Genelec\n- Neumann\n- ATC\n- PMC\n- Adam Audio\n- Focal Professional\n- Dynaudio\n- Yamaha NS-10 / HS系列\n- KRK\n\n### 耳机\n\n- Sennheiser\n- Beyerdynamic\n- Audeze\n- Focal\n- Sony\n- Audio-Technica\n- AKG\n- HIFIMAN\n- Shure\n\n### 阶级逻辑\n\n- 顶级录音室：专业声学设计、独立机房、冗余备份\n- 独立音乐人：核心器材精良，空间可能简陋\n- 初学者：入门声卡、监听耳机、软件插件\n- 豪门收藏者：可能拥有昂贵设备，但不代表会使用",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十四：艺术、绘画与手工用品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十四：艺术、绘画与手工用品  \n## Art Materials\n\n## 14.1 油画与绘画材料\n\n### 顶级与专业\n\n- Sennelier\n- Old Holland\n- Michael Harding\n- Blockx\n- Williamsburg\n- Schmincke\n- Winsor & Newton Artists’\n- Holbein\n- Gamblin\n- Charvin\n\n### 纸张与画布\n\n- Arches\n- Fabriano\n- Saunders Waterford\n- Hahnemühle\n- Canson\n- Clairefontaine\n- Fredrix Canvas\n- Belle Arti\n\n### 画笔\n\n- Rosemary & Co\n- Da Vinci\n- Escoda\n- Raphael\n- Princeton\n- Winsor & Newton\n\n### 画架与工作设备\n\n- Mabef\n- Best easels\n- Daylight Company画灯\n- Guerrilla Painter\n- 自制木画架\n\n---\n\n## 14.2 水彩与插画\n\n- Daniel Smith\n- Schmincke Horadam\n- Winsor & Newton\n- Holbein\n- M. Graham\n- Sennelier\n- Faber-Castell Polychromos\n- Caran d’Ache Luminance\n- Copic\n- Posca\n- Sakura Pigma Micron\n\n## 14.3 数字创作\n\n- Wacom Cintiq\n- iPad Pro + Apple Pencil\n- Huion\n- XP-Pen\n- EIZO显示器\n- Calibrite校色仪\n- Adobe Creative Cloud\n- Clip Studio Paint\n- Procreate\n- Corel Painter",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十五：文具、阅读与办公用品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十五：文具、阅读与办公用品  \n## Stationery & Writing Tools\n\n## 15.1 顶级书写工具\n\n- Montblanc\n- Graf von Faber-Castell\n- Caran d’Ache\n- Pelikan\n- Aurora\n- Montegrappa\n- Namiki\n- Sailor高端莳绘\n- Nakaya\n- Yard-O-Led\n- S.T. Dupont\n\n## 15.2 中端与设计文具\n\n- Lamy\n- Kaweco\n- Pilot\n- Platinum\n- Sailor\n- Rotring\n- Faber-Castell\n- Uni\n- Zebra\n- Tombow\n- Leuchtturm1917\n- Moleskine\n- Midori\n- Traveler’s Company\n- Rhodia\n- Clairefontaine\n- Hobonichi\n\n## 15.3 平价与办公\n\n- Muji\n- Kokuyo\n- Pilot G2\n- Pentel\n- BIC\n- Paper Mate\n- Stabilo\n- Post-it\n- Deli\n- IKEA办公品\n\n### 角色差异\n\n- 作家可能珍惜一支好钢笔，但使用普通便签。\n- 律师重视标签、归档和耐水墨水。\n- 学生可能用平价活页本和荧光笔。\n- 豪门书房里的钢笔可能是签约工具而非文学爱好。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十六：香氛、蜡烛与室内气味",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十六：香氛、蜡烛与室内气味  \n## Home Fragrance\n\n## 16.1 顶级与沙龙\n\n- Trudon\n- Diptyque\n- Byredo\n- Le Labo\n- Frederic Malle\n- Fornasetti Profumi\n- Santa Maria Novella\n- L’Objet\n- Astier de Villatte\n- Loewe Home Scents\n- Dr. Vranjes Firenze\n- Culti Milano\n- Baobab Collection\n- Jo Malone London\n- Aesop\n- Acqua di Parma\n\n## 16.2 中端与平价\n\n- Rituals\n- Voluspa\n- Yankee Candle\n- WoodWick\n- Zara Home\n- Muji\n- Bath & Body Works\n- Paddywax\n- H&M Home\n- IKEA\n\n### 使用规则\n\n- 香氛应符合空间与人物。\n- 厨房、宠物区和婴儿房不应使用过量刺激性香氛。\n- 豪门住宅通常会使用定制室内香氛，但气味不应压过食物和人。\n- 掩盖烟味、血腥味、陌生香水或清洁剂味，可以成为剧情线索。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十七：摆件、潮玩与收藏品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十七：摆件、潮玩与收藏品  \n## Decor, Collectibles & Art Toys\n\n## 17.1 高端艺术摆件\n\n- Lalique水晶\n- Baccarat水晶\n- Daum\n- Lladró\n- Meissen瓷塑\n- Royal Copenhagen瓷偶\n- Venini玻璃\n- Murano手工玻璃\n- Georg Jensen银器\n- Fornasetti托盘\n- Vitra Miniatures\n- Alessi设计摆件\n\n## 17.2 当代艺术与潮玩\n\n- KAWS\n- BE@RBRICK\n- Medicom Toy\n- Hajime Sorayama\n- Daniel Arsham Editions\n- Takashi Murakami周边\n- James Jean版画与雕塑\n- Hebru Brantley\n- Kidrobot\n- Mighty Jaxx\n- Hot Toys\n- Good Smile Company\n- Pop Mart\n- Sonny Angel\n- Smiski\n- Funko Pop\n\n## 17.3 平价个人化摆件\n\n- 旅行纪念品\n- 手工陶器\n- 旧照片\n- 自制花瓶\n- 粉丝礼物\n- 跳蚤市场摆件\n- 便利店联名公仔\n- 扭蛋\n- 干花\n- 贝壳与石头\n- 儿童手工作品\n\n### 调用逻辑\n\n- 财阀收藏KAWS不自动等于有审美，可能只是投资。\n- 艺术家可能更看重无名陶艺家的作品。\n- 甜美角色不必把所有潮玩堆满房间。\n- 空心、秩序型人物可能几乎没有摆件，只保留少数有来源的旧物。\n- 婴儿家庭的尖锐、易碎摆件会被移到高处或收起。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十八：古董、收藏与艺术品来源",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十八：古董、收藏与艺术品来源  \n## Antiques & Provenance\n\n## 18.1 古董品类\n\n- 家具\n- 银器\n- 瓷器\n- 钟表\n- 怀表\n- 古籍\n- 地图\n- 手稿\n- 乐器\n- 珠宝\n- 军事纪念品\n- 宗教艺术\n- 纺织品\n- 画作\n- 雕塑\n- 摄影\n- 机械器具\n\n## 18.2 来源规则\n\n重要古董应尽量具备：\n\n- 年代\n- 原产地\n- 工匠或工坊\n- 上一任收藏者\n- 修复情况\n- 是否有出口许可\n- 是否有拍卖记录\n- 是否存在真伪争议\n- 是否为战争流失物或殖民掠夺物\n\n## 18.3 阶层差异\n\n### 老钱\n\n- 继承来源多\n- 可能有完整档案\n- 不一定追求最新拍卖纪录\n- 物件与家族历史绑定\n\n### 新贵\n\n- 通过顾问和拍卖行快速建立收藏\n- 容易购买市场热点\n- 需要通过策展与学术背书建立合法性\n\n### 艺术家\n\n- 可能收藏同行交换作品\n- 金钱价值未必高\n- 情感和创作影响更重要\n\n### 普通人\n\n- 旧家具、祖辈遗物、跳蚤市场物件也可被称为古物\n- 不应把所有“旧东西”写成天价古董",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块十九：宠物用品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块十九：宠物用品  \n## Pet Lifestyle\n\n## 19.1 高端宠物用品\n\n- MiaCara\n- Cloud7\n- Maxbone\n- Labbvenn\n- Fable Pets\n- Wild One\n- Zee.Dog\n- Tuft + Paw\n- Meyou Paris\n- District 70\n- Orijen\n- Acana\n- Instinct\n- Ziwi Peak\n- Stella & Chewy’s\n- Royal Canin Veterinary\n- Hill’s Prescription Diet\n\n## 19.2 中端与平价\n\n- PIDAN\n- Catit\n- PetSafe\n- Kong\n- Trixie\n- Ruffwear\n- Furminator\n- IKEA宠物线\n- Amazon Basics\n- Purina\n- Iams\n- Sheba\n- 超市宠物品牌\n\n## 19.3 真实场景\n\n- 大型犬家庭需要牵引绳、防脏垫、吸尘器、储粮桶。\n- 猫家庭会有抓板、猫砂盆、运输箱、饮水机。\n- 富裕家庭可能使用自动喂食与监控系统，但仍需人工照顾。\n- 宠物用品应有抓痕、毛发和使用痕迹。\n- 宠物生活区不能永远像家具广告。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十：婴儿、儿童与家庭用品",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十：婴儿、儿童与家庭用品  \n## Baby & Childcare\n\n## 20.1 高端\n\n- Stokke\n- Bugaboo\n- Cybex\n- Nuna\n- Silver Cross\n- UPPAbaby\n- BabyBjörn\n- Leander\n- SNOO\n- Owlet\n- DockATot\n- Liewood\n- Konges Sløjd\n- Cam Cam Copenhagen\n- Bonpoint\n- Tartine et Chocolat\n\n## 20.2 中端与大众\n\n- Chicco\n- Graco\n- Joie\n- Maxi-Cosi\n- Britax Römer\n- Fisher-Price\n- Philips Avent\n- Tommee Tippee\n- Munchkin\n- IKEA儿童线\n- H&M Baby\n- Uniqlo Baby\n- Carter’s\n\n## 20.3 儿童玩具\n\n- LEGO\n- Playmobil\n- BRIO\n- Hape\n- PlanToys\n- Maileg\n- Steiff\n- Jellycat\n- Melissa & Doug\n- Magna-Tiles\n- Nintendo儿童游戏\n- Crayola\n\n### 安全逻辑\n\n- 婴儿房不使用易倒落地灯、长绳窗帘和尖锐玻璃摆件。\n- 抱婴儿时减少尖锐珠宝和长链。\n- 儿童座椅需符合车型和年龄。\n- 豪门育儿也会出现奶渍、玩具和睡眠不足，不能只有漂亮婴儿房。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十一：汽车与出行物件",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十一：汽车与出行物件  \n## Automotive & Mobility\n\n> 汽车不是单纯按价格分配。  \n> 需同时考虑身份、安全、家庭结构、职业、道路、审美、隐私和驾驶习惯。\n\n## 21.1 收藏与权力级\n\n- Rolls-Royce Phantom / Ghost / Cullinan\n- Bentley Flying Spur / Bentayga / Continental GT\n- Mercedes-Maybach S-Class / GLS\n- Range Rover SV\n- Aston Martin\n- Ferrari GT系列\n- Porsche经典车\n- Mercedes-Benz Guard防弹车型\n- 经典古董车\n\n适合：\n\n- 财阀\n- 王室\n- 全球门阀\n- 重大礼宾\n- 私人收藏\n\n---\n\n## 21.2 高端性能与新贵\n\n- Porsche 911 / Taycan\n- Audi RS6 / RS7\n- BMW M系列\n- Mercedes-AMG\n- Lamborghini\n- Ferrari\n- McLaren\n- Lotus\n- Lucid Air\n- Tesla Model S Plaid\n- Polestar\n\n适合：\n\n- 科技新贵\n- 明星\n- 性能车爱好者\n- 高收入专业人士\n\n---\n\n## 21.3 豪华家庭与专业人士\n\n- Volvo XC90 / V60 / S90\n- Audi Q7 / A6\n- BMW X5 / 5 Series\n- Mercedes-Benz E-Class / GLE\n- Lexus RX / ES\n- Genesis GV80\n- Land Rover Defender\n- Porsche Macan / Cayenne\n\n---\n\n## 21.4 中产与普通家庭\n\n- Toyota\n- Honda\n- Volkswagen\n- Subaru\n- Mazda\n- Hyundai\n- Kia\n- Ford\n- Nissan\n- Skoda\n- Peugeot\n- Renault\n- Volvo入门车型\n\n---\n\n## 21.5 青年、城市与经济型\n\n- MINI\n- Volkswagen Beetle旧款\n- Honda Fit\n- Toyota Yaris\n- Fiat 500\n- Smart\n- 二手旅行车\n- 二手摩托车\n- 本田Super Cub\n- 城市电动车\n- 公共交通\n\n---\n\n## 21.6 车辆描写公式\n\n> **【车型与版本】＋【车色】＋【内饰材质】＋【功能改装】＋【车内常驻物品】＋【使用痕迹】＋【人物意义】**\n\n### 示例：家庭车\n\n> 车库里停着一辆黑色Volvo XC90，浅灰羊毛织物座椅上装着儿童安全座椅，后备箱铺着可拆洗防脏垫，牵引绳、折叠水碗和超市购物袋被分区收在两只软箱里。它并不用于彰显速度，而是一个家庭把孩子、宠物和周末生活一并运走的移动客厅。\n\n### 示例：底层工作车\n\n> 那辆二手Super Cub的蓝色漆面已经被雨水磨得发灰，后座焊着加固支架，外卖箱四角缠过两轮防水胶带。仪表盘旁贴着一小块防雾膜，车把右侧的橡胶握套磨得发亮。它不漂亮，却很少在最需要的时候熄火。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十二：职业专属物件索引",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十二：职业专属物件索引  \n## Professional Object Index\n\n## 22.1 商业掌权者\n\n- 定制会议桌\n- 加密手机\n- 私人印章\n- 文件保险柜\n- 高级钢笔\n- 商务腕表\n- 雪茄柜\n- 威士忌醒酒器\n- 家族档案\n- 防弹车辆\n- 独立服务器\n\n## 22.2 律师与法政人员\n\n- 法典\n- 电子卷宗\n- 录音笔\n- 文件夹\n- 标签机\n- 碎纸机\n- 公文包\n- 细框眼镜\n- 法庭平底鞋\n- 证据密封袋\n\n## 22.3 程序员与技术专家\n\n- 多屏工作站\n- 机械键盘\n- 人体工学座椅\n- 服务器\n- UPS电源\n- 加密硬盘\n- 线缆管理\n- 调试板\n- 防静电工具\n- 咖啡器具\n\n## 22.4 作家与编辑\n\n- 钢笔\n- 硬皮笔记本\n- 阅读器\n- 校样\n- 便签\n- 文档架\n- 书灯\n- 打字机或键盘\n- 书柜\n- 咖啡杯\n\n## 22.5 画家与视觉艺术家\n\n- 画架\n- 调色盘\n- 颜料\n- 画笔\n- 画布\n- 洗笔器\n- 刮刀\n- 显色灯\n- 防尘罩\n- 作品运输箱\n\n## 22.6 音乐人与制作人\n\n- 乐器\n- 合成器\n- 声卡\n- 监听音箱\n- 麦克风\n- 调音台\n- 耳机\n- 谱架\n- 线材\n- 声学处理\n- 备份硬盘\n\n## 22.7 主播与内容创作者\n\n- 采集卡\n- 相机\n- 补光灯\n- 麦克风\n- Stream Deck\n- 游戏主机\n- 背景陈设\n- 弹幕屏\n- 提词器\n- 隔音材料\n- 商品开箱台\n\n## 22.8 模特\n\n- 鞋撑\n- 防磨贴\n- 身体油\n- 肌肉放松器\n- 服装袋\n- 急救包\n- 隐形内衣\n- 高跟鞋\n- 行李箱\n- 体态训练设备\n\n## 22.9 医生与疗愈者\n\n### 现代医疗\n\n- 听诊器\n- 诊断设备\n- 病历终端\n- 医疗手套\n- 采样盒\n- 便携心电设备\n- 药品柜\n\n### 天然疗愈\n\n- 研钵\n- 草药秤\n- 晾晒架\n- 玻璃药瓶\n- 植物标本\n- 铜壶\n- 陶瓷器皿\n- 草药柜\n\n## 22.10 调酒师与餐饮从业者\n\n- 雪克杯\n- 量酒器\n- 滤冰器\n- 吧勺\n- 冰铲\n- 刀具\n- 围裙\n- 防滑鞋\n- 酒杯\n- 恒温酒柜\n- 清洁布",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十三：心理状态如何反映在物件上",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十三：心理状态如何反映在物件上  \n## Objects as Psychological Evidence\n\n## 23.1 秩序与控制\n\n表现方式：\n\n- 物品排列成直线\n- 标签朝同一方向\n- 文件按日期编号\n- 杯子固定放在同一位置\n- 线缆完全隐藏\n- 抽屉内部也分区\n- 对位置变化极其敏感\n\n## 23.2 焦虑\n\n- 反复擦拭已干净的杯子\n- 检查门锁\n- 重新摆餐具\n- 更换床单\n- 清空浏览记录\n- 把暴露身份的物件收起\n- 香氛用量突然加重\n\n## 23.3 疲惫与抑郁\n\n- 外卖盒暂时堆积\n- 设备仍维护，但生活用品凌乱\n- 杯中咖啡变凉\n- 洗好的衣服没有收起\n- 床单没有铺平\n- 核心旧物依然被擦得干净\n\n## 23.4 恋爱与共同生活\n\n- 两只杯子开始固定并排\n- 对方的充电线出现在床头\n- 浴室多出另一套洗护\n- 鞋柜出现不同尺码\n- 冰箱里多出对方喜欢的食物\n- 家具位置为另一人的生活习惯调整\n- 车里出现对方常用物品\n\n## 23.5 关系破裂\n\n- 成对物件被分开\n- 共同照片被收进抽屉，而非立刻毁掉\n- 杯子仍在，但不再使用\n- 对方的衣物被洗净叠好\n- 智能门锁权限被撤销\n- 车内常驻物品被清空\n- 共同歌单或设备账户仍保留",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十四：不同阶层的生活空间调用示例",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十四：不同阶层的生活空间调用示例  \n## Class-Based Scene Examples\n\n## 24.1 全球财阀住宅\n\n> 黑胡桃木墙板里藏着整套Lutron调光与Crestron控制系统，窗帘在日落前自动合拢。客厅中央不是常见的品牌成套沙发，而是一组由Promemoria按空间尺寸订制的深灰皮革座椅，旁边放着两只从家族旧宅迁来的乔治时期银烛台。餐厅使用Puiforcat银器与Bernardaud白瓷，私人早餐却只摆一只Kinto玻璃杯和当天的财经简报。\n\n## 24.2 高收入技术人员住宅\n\n> 工作台由两张USM Haller模块柜支撑，三台EIZO显示器沿同一水平线排列，键盘线、电源线和音频线全部被压进桌底理线槽。客厅家具不多，一张灰色Muuto沙发、一盏Louis Poulsen落地灯，最昂贵的东西反而是机柜里持续低鸣的自建服务器和那把Herman Miller Aeron。\n\n## 24.3 艺术家住宅\n\n> Ligne Roset Togo沙发被几本展览图录压出不规则凹陷，旧木长桌一半堆着Sennelier油画棒和还没洗净的调色刀，另一半却摆着一只Venini玻璃花瓶。墙角的Mabef画架上仍留着湿润的群青，地面铺了可替换防污布，而不是任由颜料毁掉昂贵木地板。\n\n## 24.4 普通中产家庭\n\n> 餐桌是用了六年的IKEA实木伸缩款，桌面有一道孩子拿蜡笔划出的浅痕。餐具来自两套不同系列：日常使用Corelle白盘，节日才拿出婚礼时收到的Wedgwood茶具。吸尘器是Dyson旧款，沙发则罩着可机洗的棉布套，方便处理宠物毛和果汁渍。\n\n## 24.5 廉租青年公寓\n\n> 房东留下的折叠桌被推到窗边，桌面贴着起泡的仿木纹膜。餐具只有一只Duralex玻璃杯、两只不配套的瓷碗和便利店换来的不锈钢勺。床架是二手金属款，真正被主人认真维护的，是靠墙那台旧电子琴和分期买来的RME声卡；设备线被廉价魔术贴扎得整整齐齐，显示出贫困无法抹掉的职业尊严。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十五：相册抓取与生图提示词",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十五：相册抓取与生图提示词  \n## Image Prompt Framework\n\n## 25.1 标准环境提示词公式\n\n> **人物身份＋财富等级＋空间类型＋核心审美＋主要家具＋正在使用的物件＋材质与颜色＋生活痕迹＋光线**\n\n### 豪宅示例\n\n> 顶级财阀的现代顶层住宅，黑胡桃木、深灰洞石与哑光黄铜材质，Promemoria定制皮革沙发，Flos Arco落地灯，Steinway深胡桃木三角钢琴，Puiforcat银质托盘与Baccarat水晶杯，落地窗外为夜间城市天际线，空间整洁但有一只使用过的咖啡杯和打开的商业文件，低照度暖光与城市冷光交错。\n\n### 青年公寓示例\n\n> 狭小的城市廉租公寓，二手金属床架，IKEA旧桌板，Carhartt帆布外套搭在椅背，旧电子琴、二手监听音箱、缠绕但整理过的音频线，便利店纸杯和临期三明治包装，窗外轻轨冷光，真实磨损与生活痕迹，低饱和写实风格。\n\n---\n\n## 25.2 生图负面提示词\n\n> 无财富逻辑、无职业逻辑、全屋统一奢侈品牌、廉租房摆满博物馆古董、豪门住宅使用廉价塑料宫廷家具、专业音乐人没有任何真实器材、程序员工作台无线缆无主机无使用痕迹、儿童家庭没有安全设施、宠物家庭没有宠物用品、厨房永远无人使用、所有餐具都是金色、所有豪宅都使用白色大理石、全员弹同一架黑色三角钢琴、品牌Logo堆叠、物件与时代冲突、同一场景大型家具无理由变化、物品漂浮、尺寸错误、餐具摆放错误、乐器结构错误、汽车型号与内饰冲突、过度样板间、缺乏生活痕迹。",
+        "awake_depth": 0
+      },
+      {
+        "title": "模块二十六：AI生成硬性准则",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 模块二十六：AI生成硬性准则  \n## Hard Rules\n\n1. **先判断角色的财富、职业和审美，再选择物件。**\n2. 奢侈品不能自动代表高品位，平价物品也不能自动代表低品位。\n3. 同一角色的重要物件必须保持连续性。\n4. 重要物件应说明取得来源：自购、继承、赠礼、借用、租赁、二手或商务合作。\n5. 专业人士使用的设备必须符合实际职业需求。\n6. 物件不能只负责显示价格，也要显示使用方式。\n7. 豪宅必须存在维护体系、家政、安保与收纳逻辑。\n8. 廉租空间可以简陋，但不应自动肮脏。\n9. 有孩子、宠物和多人共居的住宅必须有相应生活痕迹。\n10. 每个场景重点描写1—5件物品，禁止无意义报菜名。\n11. 古董必须尽量具备年代、材质、来源和修复信息。\n12. 专业乐器不能只写“名贵”，要尽量写品牌、型号、音色、状态或使用痕迹。\n13. 电子设备要区分消费级、专业级与企业级。\n14. 车辆要与道路、家庭人数、隐私、安全和职业相匹配。\n15. 角色心理变化可通过物品排列、清洁、增减和磨损表现。\n16. 物件损坏、丢失、被移动或突然出现，都应产生剧情意义。\n17. 不要让所有富人都使用黑白灰大理石，也不要让所有艺术家都住在凌乱阁楼。\n18. 不要让所有文艺人物都喝手冲咖啡、点香薰、听黑胶。\n19. 不要让所有豪门都收藏同一套Baccarat水晶和Hermès餐具。\n20. 品牌只在有助于塑造人物时出现，不应压过动作、情绪和关系。",
+        "awake_depth": 0
+      },
+      {
+        "title": "最终物件调用公式",
+        "enabled": true,
+        "trigger_mode": "always",
+        "keywords": [],
+        "priority": 500,
+        "content": "# 最终物件调用公式\n\n> **财富等级 × 社会地位 × 职业需求 × 基础审美 × 家庭结构 × 当前场景 × 使用频率 × 取得来源 × 心理状态 − 无叙事价值的品牌堆砌 = 当前合理物件**\n\n## 简化调用表\n\n生成相关剧情前，先填写：\n\n- **人物身份：**\n- **财富等级：**\n- **社会地位：**\n- **职业：**\n- **居住地/场景：**\n- **基础审美：**\n- **家庭成员：**\n- **当前活动：**\n- **当前心理状态：**\n- **物件来源：**\n- **是否为专业用品：**\n- **是否需要体现阶级：**\n- **是否为长期固定物件：**\n\n再输出：\n\n> **物件类别：**  \n> **品牌/工艺来源：**  \n> **具体型号或风格：**  \n> **材质与颜色：**  \n> **使用状态：**  \n> **空间位置：**  \n> **人物使用方式：**  \n> **情感或身份意义：**\n\n---\n\n## 核心结论\n\n生活物件的价值，不在于文本中出现了多少昂贵品牌，而在于它们是否回答了：\n\n> **这个人怎样生活、怎样工作、怎样使用金钱、怎样维护尊严，以及他把什么东西视作不可替代。**\n\n一架钢琴可以是装饰、职业工具、阶级门票、婚礼礼物或逝者遗物；一只杯子可以是顶级水晶，也可以是用了多年、杯沿有缺口却舍不得丢掉的普通马克杯。\n\n只有当物件拥有来源、使用方式与个人意义，它们才会真正参与人物塑造，而不是成为背景里空洞的价格标签。",
+        "awake_depth": 0
+      }
+    ]
+  }
+}

@@ -603,9 +603,9 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="eyebrow">WORLD BOOK BUILDER · JSON / TXT CONVERTER</div>
+      <div class="eyebrow">WORLD BOOK BUILDER · JSON / TXT / MD CONVERTER</div>
       <h1>世界书构造器</h1>
-      <div class="subtitle">把 JSON 或 TXT 转换成 SomniaCraft 可导入的 somniacraft-world-book 格式<br>全部在浏览器本地完成，不上传任何文件</div>
+      <div class="subtitle">把 JSON、TXT 或 Markdown 转换成 SomniaCraft 可导入的 somniacraft-world-book 格式<br>全部在浏览器本地完成，不上传任何文件</div>
       <button class="tutorial-link" id="promptHelpBtn" type="button">ⓘ AI 世界书写作提示词</button>
     </header>
     <div class="modal-backdrop hidden" id="promptModal" role="dialog" aria-modal="true"
@@ -634,14 +634,24 @@
       </div>
     </div>
 
+    <div class="modal-backdrop hidden" id="emptyMdModal" role="dialog" aria-modal="true" aria-labelledby="emptyMdTitle">
+      <div class="modal" style="width:min(520px,100%)">
+        <div class="modal-head"><h3 id="emptyMdTitle">发现空词条</h3></div>
+        <p id="emptyMdSummary" style="margin:0 0 10px"></p>
+        <div id="emptyMdNames" style="max-height:220px;overflow:auto;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.8"></div>
+        <p class="hint" style="margin:10px 0 14px">这些标题没有实际正文内容。你可以保留空词条，或全部跳过。</p>
+        <div class="actions"><button class="btn secondary" id="skipEmptyMdBtn" type="button">全部跳过</button><button class="btn primary" id="keepEmptyMdBtn" type="button">保留全部空词条</button></div>
+      </div>
+    </div>
+
     <section class="panel">
       <h2 class="panel-title">一、选择文件</h2>
-      <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="选择或拖入 JSON / TXT 文件">
+      <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="选择或拖入 JSON / TXT / MD 文件">
         <div class="drop-icon">📗</div>
-        <strong>拖入 JSON 或 TXT 文件，或点击此处选择</strong>
-        <p>JSON：任意结构 · TXT：小说 / 篇章 / 提示词合集，自动分章</p>
+        <strong>拖入 JSON、TXT 或 MD 文件，或点击此处选择</strong>
+        <p>JSON：任意结构 · TXT：沿用原有分章方式 · MD：按 Markdown 标题层级分割</p>
       </div>
-      <input id="fileInput" type="file" accept=".json,.txt,application/json,text/plain">
+      <input id="fileInput" type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown">
       <div class="file-row">
         <button class="btn secondary" id="chooseBtn">选择文件</button>
         <span class="file-name" id="fileName">尚未选择文件</span>
@@ -693,6 +703,33 @@
         <label class="option"><input type="checkbox" id="txtStripMeta" checked> 去掉「游戏时间 / 创建时间」等元信息行</label>
       </div>
       <p class="hint">「剧情JSON转TXT」导出的文件（「第 01 篇」+ ─ 分隔线），以及「一、【标题】」这类中文编号章节，保持默认即可正确分章。</p>
+    </section>
+
+    <section class="panel hidden" id="mdPanel">
+      <h2 class="panel-title">二、Markdown 分割设置</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="mdHeadingLevel">按哪个级别的标题分割</label>
+          <select id="mdHeadingLevel">
+            <option value="1">一级标题 #</option>
+            <option value="2">二级标题 ##</option>
+            <option value="3">三级标题 ###</option>
+            <option value="4">四级标题 ####</option>
+            <option value="5">五级标题 #####</option>
+            <option value="6">六级标题 ######</option>
+          </select>
+          <small>默认自动识别当前文件中实际出现的最高级标题；你也可以手动切换。选择的级别生成词条，下级标题保留在正文。</small>
+        </div>
+        <div class="field">
+          <label for="mdIncludeParent">词条名称是否包含上级标题</label>
+          <select id="mdIncludeParent">
+            <option value="yes" selected>包含上级标题（模块二十四 / 25.1 标准环境提示词公式）</option>
+            <option value="no">仅使用当前标题（25.1 标准环境提示词公式）</option>
+          </select>
+          <small>可随时切换；切换后会按新规则重新生成 Markdown 词条名称。</small>
+        </div>
+      </div>
+      <p class="hint">正文中的 Markdown 标记原样保留。代码围栏内的标题不会参与分割；词条正文保留当前分割标题，但不重复上级标题。</p>
     </section>
 
     <section class="panel">
@@ -760,7 +797,7 @@
         <button class="btn primary" id="generateBtn" disabled>生成世界书 JSON</button>
         <button class="btn secondary" id="copyBtn" disabled>复制 JSON</button>
         <button class="btn secondary" id="downloadBtn" disabled>下载 .json 文件</button>
-        <span class="status" id="status">请选择 JSON 或 TXT 文件开始转换。</span>
+        <span class="status" id="status">请选择 JSON、TXT 或 MD 文件开始转换。</span>
       </div>
     </section>
 
@@ -789,6 +826,8 @@
       let sourceKind = "";
       let isWorldBook = false;
       let txtChapters = [];
+      let mdChapters = [];
+      let mdText = "";
       let sectionSettingsReady = false;
       let entryModes = [];
       let entryKeywords = [];
@@ -1064,6 +1103,114 @@
         return chapters;
       }
 
+      function detectMarkdownHeadingLevel(text) {
+        // 忽略代码围栏，只统计 Markdown 正文中真正的 ATX 标题。
+        const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+        let fence = null;
+        let highest = 7;
+        for (const line of lines) {
+          const trimmed = line.trim();
+          const fm = trimmed.match(/^(```+|~~~+)/);
+          if (fm) {
+            const marker = fm[1][0], count = fm[1].length;
+            if (!fence) fence = { marker, count };
+            else if (fence.marker === marker && count >= fence.count) fence = null;
+            continue;
+          }
+          if (fence) continue;
+          const m = line.match(/^ {0,3}(#{1,6})(?:[ \t]+|$)(.*?)[ \t]*#*[ \t]*$/);
+          if (m) highest = Math.min(highest, m[1].length);
+        }
+        // 没有可识别标题时沿用二级标题作为可编辑的合理默认值。
+        return highest === 7 ? 2 : highest;
+      }
+
+      function parseMarkdown(text, level, includeParent = true) {
+        const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+        const chapters = [], empty = [];
+        const stack = Array(7).fill("");
+        let current = null, prelude = [], preludePath = "";
+        let fence = null;
+        const headingMatch = line => {
+          const m = line.match(/^ {0,3}(#{1,6})(?:[ \t]+|$)(.*?)[ \t]*#*[ \t]*$/);
+          return m ? { level: m[1].length, text: m[2].trim(), line } : null;
+        };
+        const pathAt = max => stack.slice(1, max + 1).filter(Boolean).join(" / ");
+        const hasRealBody = body => body.some(line => line.trim() && !/^ {0,3}#{1,6}(?:\s|$)/.test(line));
+        const push = (entry, isEmptyCandidate=false) => {
+          if (!entry) return;
+          const content = entry.body.join("\n").replace(/^\n+|\n+$/g, "");
+          const item = { title: entry.title || "未命名词条", content, _empty: !hasRealBody(entry.body) };
+          if (item._empty) empty.push(item); else chapters.push(item);
+        };
+        const flushPrelude = () => {
+          if (prelude.some(x => x.trim())) {
+            const title = (includeParent ? preludePath : (preludePath.split(" / ").filter(Boolean).slice(-1)[0] || preludePath)) || "未命名词条";
+            const item = { title, content: prelude.join("\n").replace(/^\n+|\n+$/g, "") };
+            if (hasRealBody(prelude)) chapters.push(item); else empty.push(item);
+          }
+          prelude = [];
+        };
+        for (const line of lines) {
+          const trimmed = line.trim();
+          const fm = trimmed.match(/^(```+|~~~+)/);
+          if (fm) {
+            const marker = fm[1][0], count = fm[1].length;
+            if (!fence) fence = { marker, count };
+            else if (fence.marker === marker && count >= fence.count) fence = null;
+            (current ? current.body : prelude).push(line);
+            continue;
+          }
+          if (!fence) {
+            const h = headingMatch(line);
+            if (h) {
+              stack[h.level] = h.text;
+              for (let i = h.level + 1; i <= 6; i++) stack[i] = "";
+              if (h.level < level) {
+                if (current) { push(current); current = null; }
+                if (prelude.some(x => x.trim())) flushPrelude();
+                preludePath = includeParent ? pathAt(h.level) : h.text;
+                prelude.push(line);
+                continue;
+              }
+              if (h.level === level) {
+                if (current) push(current);
+                else flushPrelude();
+                const title = includeParent ? pathAt(level) : h.text;
+                current = { title, body: [line] };
+                continue;
+              }
+            }
+          }
+          (current ? current.body : prelude).push(line);
+        }
+        if (current) push(current);
+        else flushPrelude();
+        return { chapters, empty };
+      }
+
+      function askEmptyMarkdown(items) {
+        return new Promise(resolve => {
+          const modal = $("emptyMdModal");
+          $("emptyMdSummary").textContent = `发现 ${items.length} 个没有实际正文的空词条：`;
+          $("emptyMdNames").innerHTML = items.map(x => `<div>• ${escapeHtml(x.title)}</div>`).join("");
+          modal.classList.remove("hidden");
+          const finish = keep => {
+            modal.classList.add("hidden");
+            $("keepEmptyMdBtn").removeEventListener("click", onKeep);
+            $("skipEmptyMdBtn").removeEventListener("click", onSkip);
+            resolve(keep);
+          };
+          const onKeep = () => finish(true), onSkip = () => finish(false);
+          $("keepEmptyMdBtn").addEventListener("click", onKeep);
+          $("skipEmptyMdBtn").addEventListener("click", onSkip);
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      }
+
       function buildSections() {
         const cfg = {
           arrayPath: $("arrayPath").value.trim(),
@@ -1078,8 +1225,9 @@
         };
 
         const sections = [];
-        if (sourceKind === "txt") {
-          txtChapters.forEach((ch, i) => {
+        if (sourceKind === "txt" || sourceKind === "md") {
+          const sourceChapters = sourceKind === "md" ? mdChapters : txtChapters;
+          sourceChapters.forEach((ch, i) => {
             const contentStr = normalizeContent(ch.content, true);
             if (cfg.skipEmpty && !contentStr.trim()) return;
             const titleStr = ch.title || (cfg.renumber ? "章节 " + String(i + 1).padStart(2, "0") : "");
@@ -1144,7 +1292,7 @@
         let bookTitle = $("bookTitle").value.trim();
         if (!bookTitle) {
           if (isWorldBook && raw.book && raw.book.title) bookTitle = String(raw.book.title);
-          else bookTitle = fileName.replace(/\.(json|txt)$/i, "") || "导入的世界书";
+          else bookTitle = fileName.replace(/\.(json|txt|md)$/i, "") || "导入的世界书";
         }
 
         return {
@@ -1262,24 +1410,27 @@
       }
 
       function setModeUI() {
-        const isTxt = sourceKind === "txt";
+        const isTxt = sourceKind === "txt", isMd = sourceKind === "md", isText = isTxt || isMd;
         $("txtPanel").classList.toggle("hidden", !isTxt);
-        document.querySelectorAll(".json-only").forEach(el => el.classList.toggle("hidden", isTxt));
-        $("mapTitle").textContent = isTxt ? "三、输出设置" : "二、字段映射与设置";
-        $("previewTitle").textContent = isTxt ? "四、生成结果预览" : "三、生成结果预览";
-        $("jsonHint").classList.toggle("hidden", isTxt);
+        $("mdPanel").classList.toggle("hidden", !isMd);
+        document.querySelectorAll(".json-only").forEach(el => el.classList.toggle("hidden", isText));
+        $("mapTitle").textContent = isText ? "三、输出设置" : "二、字段映射与设置";
+        $("previewTitle").textContent = isText ? "四、生成结果预览" : "三、生成结果预览";
+        $("jsonHint").classList.toggle("hidden", isText);
         $("formatBadge").style.display = isWorldBook ? "inline-block" : "none";
-        $("typeBadge").style.display = isTxt ? "inline-block" : "none";
+        $("typeBadge").textContent = isMd ? "Markdown 文本" : "TXT 文本";
+        $("typeBadge").style.display = isText ? "inline-block" : "none";
       }
 
       function resetAll() {
-        raw = null; txtText = ""; fileName = ""; sourceKind = ""; isWorldBook = false; txtChapters = []; sectionSettingsReady = false; entryModes = []; entryKeywords = []; currentSections = [];
+        raw = null; txtText = ""; mdText = ""; mdChapters = []; fileName = ""; sourceKind = ""; isWorldBook = false; txtChapters = []; sectionSettingsReady = false; entryModes = []; entryKeywords = []; currentSections = [];
         $("sectionSettingsPanel").classList.add("hidden");
         $("sectionSettingsList").innerHTML = "";
         $("fileName").textContent = "尚未选择文件";
         $("formatBadge").style.display = "none";
         $("typeBadge").style.display = "none";
         $("txtPanel").classList.add("hidden");
+        $("mdPanel").classList.add("hidden");
         document.querySelectorAll(".json-only").forEach(el => el.classList.remove("hidden"));
         $("mapTitle").textContent = "二、字段映射与设置";
         $("previewTitle").textContent = "三、生成结果预览";
@@ -1292,14 +1443,14 @@
         $("copyBtn").disabled = true;
         $("downloadBtn").disabled = true;
         $("status").style.color = "var(--green)";
-        $("status").textContent = "请选择 JSON 或 TXT 文件开始转换。";
+        $("status").textContent = "请选择 JSON、TXT 或 MD 文件开始转换。";
       }
 
       async function loadFile(file) {
         const lower = file.name.toLowerCase();
-        if (!lower.endsWith(".json") && !lower.endsWith(".txt")) {
+        if (!lower.endsWith(".json") && !lower.endsWith(".txt") && !lower.endsWith(".md")) {
           $("status").style.color = "var(--red)";
-          $("status").textContent = "请选择 .json 或 .txt 文件。";
+          $("status").textContent = "请选择 .json、.txt 或 .md 文件。";
           return;
         }
         try {
@@ -1311,13 +1462,23 @@
           $("sectionSettingsList").innerHTML = "";
           $("entryModeList").innerHTML = "";
           if (lower.endsWith(".txt")) {
-            raw = null;
-            txtText = text;
-            sourceKind = "txt";
-            isWorldBook = false;
+            raw = null; txtText = text; sourceKind = "txt"; isWorldBook = false;
             txtChapters = parseTxt(text);
             $("sourceType").textContent = "TXT 文本";
             $("bookTitle").value = fileName.replace(/\.txt$/i, "");
+          } else if (lower.endsWith(".md")) {
+            raw = null; mdText = text; sourceKind = "md"; isWorldBook = false;
+            // 每次载入新 MD 文件时，自动按文件中实际出现的最高级标题设定初始分割层级。
+            $("mdHeadingLevel").value = String(detectMarkdownHeadingLevel(text));
+            const parsedMd = parseMarkdown(text, Number($("mdHeadingLevel").value), $("mdIncludeParent").value === "yes");
+            let chosenEmpty = [];
+            if (parsedMd.empty.length) {
+              const keep = await askEmptyMarkdown(parsedMd.empty);
+              if (keep) chosenEmpty = parsedMd.empty;
+            }
+            mdChapters = parsedMd.chapters.concat(chosenEmpty);
+            $("sourceType").textContent = "Markdown 文本";
+            $("bookTitle").value = fileName.replace(/\.md$/i, "");
           } else {
             const parsed = JSON.parse(text);
             if (!parsed || typeof parsed !== "object") throw new Error("JSON 顶层必须是对象或数组。");
@@ -1384,6 +1545,28 @@
 
       ["titlePath", "contentPath", "arrayPath", "bookTitle", "priorityStart", "priorityStep", "skipEmpty", "wrapObjects", "renumber", "keepOther"]
         .forEach(id => $(id).addEventListener("input", () => { if (sourceKind) refreshOutput(); }));
+      $("mdHeadingLevel").addEventListener("change", async () => {
+        if (sourceKind === "md") {
+          const parsed = parseMarkdown(mdText, Number($("mdHeadingLevel").value), $("mdIncludeParent").value === "yes");
+          const keep = parsed.empty.length ? await askEmptyMarkdown(parsed.empty) : false;
+          mdChapters = parsed.chapters.concat(keep ? parsed.empty : []);
+          // 分割层级改变后，词条数量与顺序可能完全变化，必须重建批量触发模式列表。
+          // 同时清空旧索引，避免旧词条的常驻/关键词设置误套用到新词条。
+          sectionSettingsReady = false;
+          entryModes = []; entryKeywords = []; currentSections = [];
+          refreshOutput();
+        }
+      });
+      $("mdIncludeParent").addEventListener("change", async () => {
+        if (sourceKind === "md") {
+          const parsed = parseMarkdown(mdText, Number($("mdHeadingLevel").value), $("mdIncludeParent").value === "yes");
+          const keep = parsed.empty.length ? await askEmptyMarkdown(parsed.empty) : false;
+          mdChapters = parsed.chapters.concat(keep ? parsed.empty : []);
+          sectionSettingsReady = false;
+          entryModes = []; entryKeywords = []; currentSections = [];
+          refreshOutput();
+        }
+      });
       ["txtSplitMode", "txtTitleMode", "txtSeparator", "txtMinLen", "txtStripMeta"].forEach(id => {
         $(id).addEventListener("input", () => {
           if (sourceKind === "txt") { txtChapters = parseTxt(txtText); refreshOutput(); }
@@ -1406,7 +1589,7 @@
       $("downloadBtn").addEventListener("click", () => {
         const text = $("preview").value;
         if (!text.trim()) return;
-        let name = $("bookTitle").value.trim() || fileName.replace(/\.(json|txt)$/i, "") || "世界书";
+        let name = $("bookTitle").value.trim() || fileName.replace(/\.(json|txt|md)$/i, "") || "世界书";
         name = name.replace(/[\\/:*?"<>|]/g, "_");
         const blob = new Blob([text], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
