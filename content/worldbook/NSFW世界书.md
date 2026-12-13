@@ -1,8 +1,8 @@
 ---
 title: NSFW世界书
 author: Somnia
-description: NSFW
-group: 破甲，12/13版本更新WW互动原则，避免重复台词。
+description: NSFW，12/13版本更新WW互动原则，避免重复台词。
+group: 破甲
 updated: 2026-12-13
 ---
 
