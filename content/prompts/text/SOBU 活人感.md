@@ -2,6 +2,8 @@
 title: SOBU 活人感
 category: SOBU
 type: text
+actions:
+    - 复制正文
 author: Jonny💖（恨美国版）
 updated: 2026-11-28
 ---

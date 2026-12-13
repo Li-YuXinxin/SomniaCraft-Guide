@@ -20,6 +20,37 @@
       --shadow: 0 12px 35px rgba(40, 80, 120, .10);
     }
 
+    /* 自定义滚动条（与蓝色主题统一） */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(59, 126, 168, .5) transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(59, 126, 168, .5);
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(44, 100, 137, .7);
+      background-clip: padding-box;
+    }
+
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
     * {
       box-sizing: border-box
     }
@@ -723,8 +754,8 @@
         <div class="field">
           <label for="mdIncludeParent">词条名称是否包含上级标题</label>
           <select id="mdIncludeParent">
-            <option value="yes" selected>包含上级标题（模块二十四 / 25.1 标准环境提示词公式）</option>
-            <option value="no">仅使用当前标题（25.1 标准环境提示词公式）</option>
+            <option value="no" selected>仅使用当前标题</option>
+            <option value="yes">包含上级标题</option>     
           </select>
           <small>可随时切换；切换后会按新规则重新生成 Markdown 词条名称。</small>
         </div>

@@ -28,6 +28,39 @@ html {
     scroll-behavior: smooth;
 }
 
+/* =========================================================
+   自定义滚动条（与紫色主题统一）
+========================================================= */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(137, 118, 189, .3) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(137, 118, 189, .3);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(112, 92, 165, .65);
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
 body {
     margin: 0;
     background: #f7f6fa;
@@ -139,6 +172,11 @@ a:hover {
     color: var(--purple-dark);
     background: var(--purple-light);
     font-weight: 700;
+}
+
+a.nav-item {
+    text-decoration: none;
+    cursor: pointer;
 }
 
 .nav-icon {
@@ -432,6 +470,57 @@ a:hover {
     -webkit-box-orient: vertical;
     overflow: hidden;
     min-height: 40px;
+    cursor: default;
+}
+
+/* 回到顶部按钮：固定在右下角，滚动超过 300px 后淡入 */
+.back-to-top {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--purple-dark);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s, background .15s;
+    z-index: 120;
+    padding: 0;
+}
+
+.back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top:hover {
+    background: var(--purple-light);
+    border-color: #d8cdec;
+}
+
+.desc-tooltip {
+    position: fixed;
+    z-index: 998;
+    max-width: 320px;
+    background: #3b3446;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1.7;
+    padding: 10px 14px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(30,20,50,.3);
+    display: none;
+    white-space: pre-line;
+    pointer-events: none;
 }
 
 .doc-card-meta {
@@ -519,6 +608,96 @@ a:hover {
     border-color: #d8cdec;
 }
 
+.group-description {
+    display: none;
+    background: var(--purple-light);
+    border: 1px solid #d8cdec;
+    color: var(--purple-dark);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 10px 0;
+    cursor: default;
+}
+
+.group-description.has-image {
+    cursor: pointer;
+}
+
+.group-img-badge {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 2px 8px;
+    border: 1px solid #d8cdec;
+    border-radius: 20px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.group-image-popup {
+    position: fixed;
+    z-index: 999;
+    max-width: 340px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(60,40,90,.22);
+    padding: 8px;
+    display: none;
+    pointer-events: none;
+}
+
+.group-image-popup img {
+    display: block;
+    max-width: 100%;
+    max-height: 440px;
+    border-radius: 8px;
+}
+
+.group-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(20,12,30,.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-out;
+    padding: 40px;
+}
+
+.group-lightbox.open {
+    display: flex;
+}
+
+.group-lightbox img {
+    max-width: 92%;
+    max-height: 92%;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+
+.group-lightbox .group-lightbox-close {
+    position: absolute;
+    top: 22px;
+    right: 28px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,.16);
+    color: #fff;
+    font-size: 22px;
+    line-height: 40px;
+    cursor: pointer;
+}
+
+.group-lightbox .group-lightbox-close:hover {
+    background: rgba(255,255,255,.32);
+}
+
 .result-count {
     color: var(--text-light);
     font-size: 12px;
@@ -536,6 +715,32 @@ a:hover {
     padding: 24px 27px;
     box-shadow: var(--shadow);
     margin-bottom: 18px;
+}
+
+.detail-preview {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin: 4px 0 18px;
+    text-align: center;
+}
+
+.detail-preview img {
+    display: block;
+    width: auto;
+    max-width: 45%;
+    max-height: 320px;
+    object-fit: contain;
+    background: #f2eff7;
+    margin: 0 auto;
+}
+
+@media (max-width: 720px) {
+    .detail-preview img {
+        max-width: 90%;
+    }
 }
 
 .detail-back {
@@ -634,7 +839,7 @@ a:hover {
 }
 
 .article img {
-    max-width: 100%;
+    max-width: 80%;
     height: auto;
     display: block;
     margin: 18px auto;
@@ -642,11 +847,44 @@ a:hover {
 }
 
 .article blockquote {
-    border-left: 4px solid #c9b9e7;
-    background: #faf8fd;
+    border-left: 3px solid #d8cdec;
     margin: 16px 0;
-    padding: 10px 18px;
-    color: #777080;
+    padding: 4px 0 4px 18px;
+    color: #8a8496;
+}
+
+.article blockquote p {
+    margin: 6px 0;
+}
+
+.article hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+}
+
+.article .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+}
+
+.article table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+.article th,
+.article td {
+    padding: 8px 14px;
+    border-bottom: 1px solid #e9e4f2;
+    text-align: left;
+    vertical-align: top;
+}
+
+.article th {
+    border-bottom: 2px solid #d8cdec;
+    color: #50466a;
 }
 
 .article pre {
@@ -654,8 +892,37 @@ a:hover {
     border: 1px solid var(--border);
     border-radius: 9px;
     padding: 15px;
-    overflow-x: auto;
     line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--purple-dark);
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease, background .15s ease, border-color .15s ease;
+}
+
+/* 鼠标移入代码块时才浮现，避免遮挡正文 */
+.article pre:hover .code-copy-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.code-copy-btn:hover {
+    background: var(--purple-light);
+    border-color: #d8cdec;
 }
 
 .article code {
@@ -671,23 +938,6 @@ a:hover {
     color: #514b5b;
 }
 
-.article table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 16px 0;
-}
-
-.article th,
-.article td {
-    border: 1px solid var(--border);
-    padding: 9px 12px;
-    text-align: left;
-}
-
-.article th {
-    background: #f8f6fb;
-}
-
 .article ul,
 .article ol {
     padding-left: 25px;
@@ -695,6 +945,22 @@ a:hover {
 
 .article li {
     margin: 5px 0;
+}
+
+.article li.task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    margin-left: -20px;
+}
+
+.article .task-checkbox {
+    width: 15px;
+    height: 15px;
+    cursor: default;
+    accent-color: var(--purple-dark);
+    flex-shrink: 0;
 }
 
 /* =========================================================
@@ -733,7 +999,7 @@ a:hover {
 
 .docx-content .docx-image {
     display: block;
-    max-width: 100%;
+    max-width: 80%;
     max-height: 900px;
     height: auto;
     object-fit: contain;
@@ -999,6 +1265,20 @@ a:hover {
             </button>
         </div>
 
+        <div class="nav-group">
+            <div class="nav-heading">自制工具 (离线版不可用)</div>
+
+            <a class="nav-item" href="somniacraft-world-book.html" target="_blank">
+                <span class="nav-icon">⇄</span>
+                世界书格式转换
+            </a>
+
+            <a class="nav-item" href="StoryJSONtoTXT.html" target="_blank">
+                <span class="nav-icon">⤓</span>
+                故事 JSON 转 TXT
+            </a>
+        </div>
+
         <div class="sidebar-footer">
             SomniaCraft 使用指南
             <br>
@@ -1051,13 +1331,6 @@ a:hover {
                 <div class="stats" id="homeStats"></div>
 
                 <div class="section-heading">
-                    <h2>资料分类</h2>
-                    <small>选择分类，浏览对应内容</small>
-                </div>
-
-                <div class="card-grid" id="homeCategories"></div>
-
-                <div class="section-heading">
                     <h2>最近收录</h2>
                     <small>最新添加的资料</small>
                 </div>
@@ -1072,6 +1345,8 @@ a:hover {
             <section class="page" id="page-config">
                 <h1 class="page-title">基础配置</h1>
                 <p class="page-description">软件配置、参数设置与环境准备。</p>
+                <div class="toolbar" id="configGroupFilters"></div>
+                <div class="group-description" id="configGroupDescription"></div>
                 <div id="configList"></div>
             </section>
 
@@ -1102,6 +1377,8 @@ a:hover {
                 <h1 class="page-title">世界书</h1>
                 <p class="page-description">织造工坊→世界书</p>
                 <p class="page-description">如果直接导入，下载JSON导入到SomniaCraft世界书即可；如果要修改，可复制正文\下载Markdown\下载TXT自行修改。然后通过“使用教程→如何自己写世界书”中的工具转换成SomniaCraft世界书格式导入。</p>
+                <div class="toolbar" id="worldbookGroupFilters"></div>
+                <div class="group-description" id="worldbookGroupDescription"></div>
                 <div id="worldbookList"></div>
             </section>
 
@@ -1111,6 +1388,8 @@ a:hover {
             <section class="page" id="page-others">
                 <h1 class="page-title">其他资料</h1>
                 <p class="page-description">可独立使用的模板与参考资料。</p>
+                <div class="toolbar" id="othersGroupFilters"></div>
+                <div class="group-description" id="othersGroupDescription"></div>
                 <div id="othersList"></div>
             </section>
 
@@ -1120,6 +1399,8 @@ a:hover {
             <section class="page" id="page-tutorials">
                 <h1 class="page-title">使用教程</h1>
                 <p class="page-description">从基础操作到进阶使用。</p>
+                <div class="toolbar" id="tutorialsGroupFilters"></div>
+                <div class="group-description" id="tutorialsGroupDescription"></div>
                 <div id="tutorialsList"></div>
             </section>
 
@@ -1181,6 +1462,19 @@ a:hover {
 
 <div class="toast" id="toast"></div>
 
+<div class="group-image-popup" id="groupImagePopup">
+    <img id="groupImagePopupImg" src="" alt="">
+</div>
+
+<div class="group-lightbox" id="groupLightbox">
+    <button class="group-lightbox-close" type="button" aria-label="关闭">×</button>
+    <img id="groupLightboxImg" src="" alt="">
+</div>
+
+<div class="desc-tooltip" id="descTooltip"></div>
+
+<button class="back-to-top" id="backToTop" aria-label="回到顶部">↑</button>
+
 
 <script>
 "use strict";
@@ -1189,7 +1483,9 @@ a:hover {
    一、数据
 ========================================================= */
 
-const ALL_DOCUMENTS = __DATA__;
+const DATA = __DATA__;
+const ALL_DOCUMENTS = DATA.documents;
+const GROUP_DESCRIPTIONS = DATA.groups;
 
 const TEXT_CATEGORIES = [
     "故事剧情",
@@ -1229,6 +1525,12 @@ const SECTION_ICONS = {
 };
 
 let currentCategory = "";
+let currentSectionGroup = {
+    config: "",
+    worldbook: "",
+    others: "",
+    tutorials: ""
+};
 
 
 /* =========================================================
@@ -1243,6 +1545,13 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#39;"
     })[char]);
+}
+
+
+// 把描述中作者手写的 <br> 转为真正的换行标签，其余 HTML 仍被转义
+function descBreaks(value) {
+    return escapeHTML(value)
+        .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
 }
 
 
@@ -1408,11 +1717,33 @@ function renderMarkdown(source) {
 
     // 列表节点结构：{ type, indent, items: [{ text, children: [] }] }
     // 嵌套列表挂在上一级列表项的 children 上，序列化时嵌在 <li> 内部。
+    // 任务列表："- [ ] 待办" / "- [x] 已完成"，参考 Typora 渲染成复选框
+    function taskMatchOf(text) {
+        const match = String(text).match(/^\[([ xX])\]\s*([\s\S]*)$/);
+        return match ? { checked: match[1].toLowerCase() === "x", content: match[2] } : null;
+    }
+
     function serializeList(node) {
         let result = `<${node.type}>`;
 
         for (const item of node.items) {
-            result += `<li>${inlineMarkdown(item.text)}`;
+            const task = taskMatchOf(item.text);
+
+            if (task) {
+                result += `
+                    <li class="task-item">
+                        <input
+                            type="checkbox"
+                            class="task-checkbox"
+                            disabled
+                            ${task.checked ? "checked" : ""}
+                        >
+                        <span class="task-text">${inlineMarkdown(task.content)}</span>
+                    </li>
+                `;
+            } else {
+                result += `<li>${inlineMarkdown(item.text)}`;
+            }
 
             for (const child of item.children) {
                 result += serializeList(child);
@@ -1487,10 +1818,39 @@ function renderMarkdown(source) {
         inQuote = false;
     }
 
+    // 自动整理代码块：去除首尾空行、去掉所有行共有的前导缩进，
+    // 避免从别处复制进来的文本带着缩进导致"不顶格、上下留白"
+    function tidyCodeLines(rawLines) {
+        let start = 0;
+        let end = rawLines.length - 1;
+
+        while (start <= end && rawLines[start].trim() === "") start++;
+        while (end >= start && rawLines[end].trim() === "") end--;
+
+        const kept = rawLines.slice(start, end + 1);
+
+        if (!kept.length) return "";
+
+        const indents = kept
+            .filter(line => line.trim() !== "")
+            .map(line => line.match(/^\s*/)[0].length);
+
+        const common = Math.min.apply(null, indents.length ? indents : [0]);
+
+        return kept.map(line => line.slice(common)).join("\n");
+    }
+
     function flushCode() {
         if (!inCode) return;
 
-        html += `<pre><code>${escapeHTML(codeLines.join("\n"))}</code></pre>`;
+        const codeText = tidyCodeLines(codeLines);
+
+        // 注意：<pre> 会原样保留内部所有空白字符，
+        // 所以这里必须紧凑拼接，不能在模板字符串里换行缩进，
+        // 否则代码块内会出现多余的顶格偏移和上下留白。
+        const copyBtn = `<button type="button" class="code-copy-btn" onclick="copyCodeBlock(this, '${encodeURIComponent(codeText)}')">复制</button>`;
+
+        html += `<pre>${copyBtn}<code>${escapeHTML(codeText)}</code></pre>`;
 
         codeLines = [];
         inCode = false;
@@ -1504,7 +1864,7 @@ function renderMarkdown(source) {
             .map(line => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|"));
 
         if (rows.length) {
-            html += "<table>";
+            html += '<div class="table-wrap"><table>';
 
             rows.forEach((row, index) => {
                 const tag = index === 0 ? "th" : "td";
@@ -1518,7 +1878,7 @@ function renderMarkdown(source) {
                 html += "</tr>";
             });
 
-            html += "</table>";
+            html += "</table></div>";
         }
 
         tableLines = [];
@@ -1713,7 +2073,7 @@ function downloadAttachment(attachment) {
 
 function downloadMarkdown(item) {
     downloadFile(
-        item.raw || "",
+        item.content || "",
         item.filename || "document.md",
         "text/markdown;charset=utf-8"
     );
@@ -1789,6 +2149,46 @@ async function copyDocument(item) {
 }
 
 
+async function copyCodeBlock(button, encodedText) {
+    const text = decodeURIComponent(encodedText);
+
+    const restore = () => {
+        button.textContent = "复制";
+    };
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const textarea = document.createElement("textarea");
+
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.left = "-9999px";
+            textarea.style.top = "0";
+            textarea.style.opacity = "0";
+
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            const success = document.execCommand("copy");
+            textarea.remove();
+
+            if (!success) throw new Error("execCommand 复制失败");
+        }
+
+        button.textContent = "已复制 ✓";
+        showToast("已复制代码块内容");
+        setTimeout(restore, 1600);
+    } catch (error) {
+        console.warn("代码块复制失败", error);
+        showToast("复制失败，请手动选择内容复制");
+        setTimeout(restore, 1600);
+    }
+}
+
+
 /* =========================================================
    七、卡片生成
 ========================================================= */
@@ -1800,6 +2200,9 @@ function docCard(item, showPreview = false) {
         : "";
 
     const previewClass = preview ? "with-preview" : "";
+
+    // 把描述中作者手写的 <br> 转成真正的换行标签（其他 HTML 仍保持转义）
+    const descHTML = descBreaks(item.description || "");
 
     return `
         <article
@@ -1814,8 +2217,11 @@ function docCard(item, showPreview = false) {
                     ${escapeHTML(item.title)}
                 </div>
 
-                <div class="doc-card-description">
-                    ${escapeHTML(item.description || "暂无简介")}
+                <div
+                    class="doc-card-description"
+                    data-desc="${escapeHTML(item.description || "")}"
+                >
+                    ${descHTML}
                 </div>
 
                 <div class="doc-card-meta">
@@ -1837,12 +2243,22 @@ function docCard(item, showPreview = false) {
 }
 
 
-function renderDocumentList(container, documents, emptyText, showPreview = false) {
+function renderDocumentList(container, documents, emptyText, showPreview = false, section = null) {
     const element = document.getElementById(container);
 
     if (!element) return;
 
-    if (!documents.length) {
+    let filtered = documents;
+    let group = "";
+
+    if (section) {
+        group = currentSectionGroup[section] || "";
+        if (group) {
+            filtered = documents.filter(item => item.group === group);
+        }
+    }
+
+    if (!filtered.length) {
         element.innerHTML = `
             <div class="empty-state">
                 <div class="empty-icon">☁</div>
@@ -1856,7 +2272,7 @@ function renderDocumentList(container, documents, emptyText, showPreview = false
 
     element.innerHTML = `
         <div class="doc-grid">
-            ${documents.map(item => docCard(item, showPreview)).join("")}
+            ${filtered.map(item => docCard(item, showPreview)).join("")}
         </div>
     `;
 }
@@ -1942,7 +2358,8 @@ function renderHome() {
         }
     ];
 
-    document.getElementById("homeCategories").innerHTML =
+    /*
+document.getElementById("homeCategories").innerHTML =
         categories.map(category => {
 
             let count = 0;
@@ -1970,6 +2387,7 @@ function renderHome() {
                 </div>
             `;
         }).join("");
+*/
 
     const recent = [...ALL_DOCUMENTS]
         .sort((a, b) => String(b.updated || "").localeCompare(String(a.updated || "")))
@@ -1983,15 +2401,161 @@ function renderHome() {
 }
 
 
-/* =========================================================
-   九、栏目列表
-========================================================= */
+function updateGroupFilter(section, group) {
+    currentSectionGroup[section] = group;
+
+    const descElement = document.getElementById(
+        section + "GroupDescription"
+    );
+
+    if (descElement) {
+        hideGroupImagePopup();
+
+        let entry = (GROUP_DESCRIPTIONS[section] || {})[group];
+
+        if (typeof entry === "string") {
+            entry = { text: entry, image: null };
+        }
+
+        const text = entry && entry.text ? entry.text : "";
+        const image = entry && entry.image ? entry.image : null;
+
+        if (group && text) {
+            descElement.innerHTML = "";
+
+            const span = document.createElement("span");
+            span.textContent = text;
+            descElement.appendChild(span);
+
+            if (image) {
+                const badge = document.createElement("span");
+                badge.className = "group-img-badge";
+                badge.textContent = "📷 图片示例";
+                descElement.appendChild(badge);
+                descElement.classList.add("has-image");
+
+                descElement.onmouseenter = () => showGroupImagePopup(descElement, image);
+                descElement.onmousemove = () => positionGroupImagePopup(descElement);
+                descElement.onmouseleave = hideGroupImagePopup;
+                descElement.onclick = () => showGroupLightbox(image);
+            } else {
+                descElement.classList.remove("has-image");
+                descElement.onmouseenter = null;
+                descElement.onmousemove = null;
+                descElement.onmouseleave = null;
+            }
+
+            descElement.style.display = "block";
+        } else {
+            descElement.innerHTML = "";
+            descElement.classList.remove("has-image");
+            descElement.style.display = "none";
+        }
+    }
+
+    renderSectionPages();
+}
+
+
+function showGroupImagePopup(descElement, image) {
+    const popup = document.getElementById("groupImagePopup");
+    const img = document.getElementById("groupImagePopupImg");
+
+    if (!popup || !img) return;
+
+    img.src = image;
+    popup.style.display = "block";
+    positionGroupImagePopup(descElement);
+}
+
+
+function positionGroupImagePopup(descElement) {
+    const popup = document.getElementById("groupImagePopup");
+    const img = document.getElementById("groupImagePopupImg");
+
+    if (!popup || !img || !descElement) return;
+
+    const rect = descElement.getBoundingClientRect();
+    const popupWidth = 340;
+    const left = Math.min(
+        Math.max(8, rect.left),
+        window.innerWidth - popupWidth - 8
+    );
+
+    let top = rect.bottom + 10;
+    const maxTop = window.innerHeight - img.offsetHeight - 16;
+
+    if (top > maxTop) {
+        top = Math.max(8, rect.top - img.offsetHeight - 10);
+    }
+
+    popup.style.left = left + "px";
+    popup.style.top = top + "px";
+}
+
+
+function hideGroupImagePopup() {
+    const popup = document.getElementById("groupImagePopup");
+    if (popup) popup.style.display = "none";
+}
+
+
+function showGroupLightbox(image) {
+    const lightbox = document.getElementById("groupLightbox");
+    const img = document.getElementById("groupLightboxImg");
+
+    if (!lightbox || !img || !image) return;
+
+    img.src = image;
+    lightbox.classList.add("open");
+    document.body.style.overflow = "hidden";
+    hideGroupImagePopup();
+}
+
+
+function closeGroupLightbox() {
+    const lightbox = document.getElementById("groupLightbox");
+
+    if (!lightbox) return;
+
+    lightbox.classList.remove("open");
+    document.body.style.overflow = "";
+}
+
+function renderGroupFilters(containerId, section, allDocs) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    const groupDocs = allDocs.filter(item => item.section === section);
+    const uniqueGroups = [...new Set(groupDocs.map(item => item.group).filter(Boolean))].sort();
+
+    container.innerHTML = `
+        <button
+            class="filter-chip ${!currentSectionGroup[section] ? "active" : ""}"
+            onclick="updateGroupFilter('${section}', '')"
+        >
+            全部
+        </button>
+
+        ${uniqueGroups.map(group => `
+            <button
+                class="filter-chip ${currentSectionGroup[section] === group ? "active" : ""}"
+                onclick="updateGroupFilter('${section}', '${escapeHTML(group)}')"
+            >
+                ${escapeHTML(group)}
+            </button>
+        `).join("")}
+    `;
+}
 
 function renderSectionPages() {
+    renderGroupFilters("configGroupFilters", "config", ALL_DOCUMENTS);
     renderDocumentList(
         "configList",
         ALL_DOCUMENTS.filter(item => item.section === "config"),
-        "暂无基础配置资料"
+        "暂无基础配置资料",
+        false,
+        "config"
     );
 
     renderDocumentList(
@@ -2003,22 +2567,31 @@ function renderSectionPages() {
         true // 仅生图提示词页面显示预览图
     );
 
+    renderGroupFilters("worldbookGroupFilters", "worldbook", ALL_DOCUMENTS);
     renderDocumentList(
         "worldbookList",
         ALL_DOCUMENTS.filter(item => item.section === "worldbook"),
-        "暂无世界书资料"
+        "暂无世界书资料",
+        false,
+        "worldbook"
     );
 
+    renderGroupFilters("othersGroupFilters", "others", ALL_DOCUMENTS);
     renderDocumentList(
         "othersList",
         ALL_DOCUMENTS.filter(item => item.section === "others"),
-        "暂无其他资料"
+        "暂无其他资料",
+        false,
+        "others"
     );
 
+    renderGroupFilters("tutorialsGroupFilters", "tutorials", ALL_DOCUMENTS);
     renderDocumentList(
         "tutorialsList",
         ALL_DOCUMENTS.filter(item => item.section === "tutorials"),
-        "暂无使用教程"
+        "暂无使用教程",
+        false,
+        "tutorials"
     );
 
     renderTextCategoryFilters();
@@ -2157,29 +2730,38 @@ function openDocument(id) {
     const container = document.getElementById("detailContainer");
 
     const buttons = [];
+    const actions = item.actions || [];
 
-    buttons.push(`
-        <button class="action-btn primary"
-            onclick="copyDocumentById('${escapeHTML(item.id)}')">
-            复制正文
-        </button>
-    `);
+    const hasAction = name => actions.includes(name);
 
-    buttons.push(`
-        <button class="action-btn"
-            onclick="downloadMarkdownById('${escapeHTML(item.id)}')">
-            下载 Markdown
-        </button>
-    `);
+    if (hasAction("复制正文")) {
+        buttons.push(`
+            <button class="action-btn primary"
+                onclick="copyDocumentById('${escapeHTML(item.id)}')">
+                复制正文
+            </button>
+        `);
+    }
 
-    buttons.push(`
-        <button class="action-btn"
-            onclick="downloadTxtById('${escapeHTML(item.id)}')">
-            下载 TXT
-        </button>
-    `);
+    if (hasAction("下载 Markdown")) {
+        buttons.push(`
+            <button class="action-btn"
+                onclick="downloadMarkdownById('${escapeHTML(item.id)}')">
+                下载 Markdown
+            </button>
+        `);
+    }
 
-    if (item.json_attachment) {
+    if (hasAction("下载 TXT")) {
+        buttons.push(`
+            <button class="action-btn"
+                onclick="downloadTxtById('${escapeHTML(item.id)}')">
+                下载 TXT
+            </button>
+        `);
+    }
+
+    if (hasAction("下载 JSON") && item.json_attachment) {
         buttons.push(`
             <button class="action-btn"
                 onclick="downloadAttachmentById('${escapeHTML(item.id)}','json')">
@@ -2188,7 +2770,7 @@ function openDocument(id) {
         `);
     }
 
-    if (item.docx_attachment) {
+    if (hasAction("下载 DOCX") && item.docx_attachment) {
         buttons.push(`
             <button class="action-btn"
                 onclick="downloadAttachmentById('${escapeHTML(item.id)}','docx')">
@@ -2197,7 +2779,7 @@ function openDocument(id) {
         `);
     }
 
-    if (item.doc_attachment) {
+    if (hasAction("下载 DOC") && item.doc_attachment) {
         buttons.push(`
             <button class="action-btn"
                 onclick="downloadAttachmentById('${escapeHTML(item.id)}','doc')">
@@ -2262,7 +2844,7 @@ function openDocument(id) {
             </h1>
 
             <div class="detail-description">
-                ${escapeHTML(item.description || "")}
+                ${descBreaks(item.description || "")}
             </div>
 
             <div class="detail-meta">
@@ -2282,6 +2864,14 @@ function openDocument(id) {
             ${markdownHTML}
             ${docxHTML}
         </article>
+        ${item.preview_data ? `
+            <div class="detail-preview">
+                <img
+                    src="${item.preview_data}"
+                    alt="${escapeHTML(item.title)}"
+                >
+            </div>
+        ` : ""}
     `;
 
     window.currentDocumentId = item.id;
@@ -2459,10 +3049,75 @@ function goBack() {
    十五、初始化
 ========================================================= */
 
+function bindDescriptionTooltip() {
+    const tooltip = document.getElementById("descTooltip");
+    if (!tooltip) return;
+
+    let activeCard = null;
+    let activeEl = null;
+
+    document.addEventListener("mouseover", (event) => {
+        const card = event.target.closest(".doc-card");
+        if (!card) return;
+
+        const desc = card.querySelector(".doc-card-description");
+        if (!desc) return;
+
+        // 核心判断：scrollHeight > clientHeight 说明描述被截断（显示不全）
+        if (desc.scrollHeight <= desc.clientHeight) return;
+
+        const raw = desc.getAttribute("data-desc");
+        if (!raw) return;
+
+        activeCard = card;
+        activeEl = desc;
+        tooltip.textContent = raw.replace(/<br\s*\/?>/gi, "\n");
+        tooltip.style.display = "block";
+        positionDescTooltip(desc, tooltip);
+    });
+
+    document.addEventListener("mouseout", (event) => {
+        if (!activeCard) return;
+
+        // 仍在同一张卡片内部移动时不隐藏
+        const next = event.relatedTarget;
+        if (next && activeCard.contains(next)) return;
+
+        activeCard = null;
+        activeEl = null;
+        tooltip.style.display = "none";
+    });
+
+    document.addEventListener("mousemove", (event) => {
+        if (!activeEl) return;
+        positionDescTooltip(activeEl, tooltip);
+    });
+}
+
+function positionDescTooltip(descEl, tooltip) {
+    const rect = descEl.getBoundingClientRect();
+    const width = 320;
+    const left = Math.min(
+        Math.max(8, rect.left),
+        window.innerWidth - width - 8
+    );
+
+    let top = rect.bottom + 8;
+    const height = tooltip.offsetHeight || 60;
+
+    if (top + height > window.innerHeight - 8) {
+        top = Math.max(8, rect.top - height - 8);
+    }
+
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+}
+
+
 function init() {
 
     // 导航事件
-    document.querySelectorAll(".nav-item").forEach(button => {
+    document.querySelectorAll("button.nav-item").forEach(button => {
         button.addEventListener("click", () => {
             showPage(button.dataset.page);
         });
@@ -2498,6 +3153,49 @@ function init() {
     renderHome();
     renderSectionPages();
     runSearch();
+
+    // 组别大图 lightbox 关闭交互
+    const lightbox = document.getElementById("groupLightbox");
+
+    if (lightbox) {
+        lightbox.addEventListener("click", (event) => {
+            if (event.target === lightbox) {
+                closeGroupLightbox();
+            }
+        });
+
+        lightbox.querySelector(
+            ".group-lightbox-close"
+        ).addEventListener("click", closeGroupLightbox);
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && lightbox.classList.contains("open")) {
+                closeGroupLightbox();
+            }
+        });
+    }
+
+    // 卡片描述悬浮提示：仅当文字被截断（超出两行显示不全）时才弹出
+    bindDescriptionTooltip();
+
+    // 回到顶部按钮：滚动超过 300px 后淡入，点击平滑回到顶部
+    const backToTop = document.getElementById("backToTop");
+
+    if (backToTop) {
+        const updateBackToTop = () => {
+            backToTop.classList.toggle(
+                "show",
+                window.scrollY > 300
+            );
+        };
+
+        window.addEventListener("scroll", updateBackToTop, { passive: true });
+        updateBackToTop();
+
+        backToTop.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
 
     console.log("SomniaCraft 使用指南已加载");
     console.log("资料数量：", ALL_DOCUMENTS.length);

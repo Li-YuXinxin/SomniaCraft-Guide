@@ -1,6 +1,8 @@
 ---
 title: 大疆
 type: image
+actions:
+    - 复制正文
 preview: ..\..\..\assets\images\DJI Osmo Pocket.png
 author: uhui.t 
 updated: 2026-11-28

@@ -1,6 +1,8 @@
 ---
 title: CCD
 type: image
+actions:
+    - 复制正文
 preview: ..\..\..\assets\refer\CCD.png
 author: 莫妮卡
 updated: 2026-11-28

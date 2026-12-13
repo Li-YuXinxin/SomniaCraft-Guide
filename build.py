@@ -67,6 +67,19 @@ SECTION_NAMES = {
 }
 
 
+# 详情页支持的操作按钮白名单
+# md 文件 frontmatter 中 actions 列表只能写这些名称，
+# 未列出的按钮默认隐藏。
+ALLOWED_ACTIONS = {
+    "复制正文",
+    "下载 Markdown",
+    "下载 TXT",
+    "下载 JSON",
+    "下载 DOCX",
+    "下载 DOC",
+}
+
+
 # ============================================================
 # 三、通用工具
 # ============================================================
@@ -297,6 +310,45 @@ def detect_category(metadata, section, doc_type):
         return category or "生图提示词"
 
     return category or SECTION_NAMES.get(section, "其他资料")
+
+
+def parse_actions(metadata):
+    """
+    解析 frontmatter 的 actions 列表，返回详情页要显示的按钮名集合。
+
+    支持写法（frontmatter）：
+        actions:
+          - 复制正文
+          - 下载 JSON
+
+    未写 actions 时返回空集合，即所有按钮默认隐藏。
+    白名单外的条目会被忽略并提醒。
+    """
+
+    raw = metadata.get("actions", [])
+
+    if isinstance(raw, str):
+        raw = [raw]
+
+    if not isinstance(raw, list):
+        return []
+
+    result = []
+
+    for action in raw:
+        name = str(action).strip()
+
+        if not name:
+            continue
+
+        if name not in ALLOWED_ACTIONS:
+            log(f"[actions 提醒] 未知按钮名：{name}")
+            continue
+
+        if name not in result:
+            result.append(name)
+
+    return result
 
 
 # ============================================================
@@ -688,6 +740,10 @@ def parse_markdown(path, warnings):
         metadata.get("description") or ""
     ).strip()
 
+    group = str(
+        metadata.get("group") or ""
+    ).strip()
+
     updated = str(
         metadata.get("updated") or ""
     ).strip()
@@ -743,6 +799,8 @@ def parse_markdown(path, warnings):
         "id": relative_path.with_suffix("").as_posix(),
         "title": title,
         "category": category,
+        "group": group,
+        "actions": parse_actions(metadata),
         "author": author,
         "description": description,
         "updated": updated,
@@ -820,12 +878,49 @@ def main():
         if item["section"] == "prompts" and item["type"] == "text":
             print(f"  {item['category']}：{item['title']}")
 
+    # 加载组别描述配置
+    groups_config = {}
+    groups_file = ROOT / "groups.json"
+
+    if groups_file.exists():
+        try:
+            with open(groups_file, "r", encoding="utf-8") as f:
+                raw_groups = json.load(f)
+
+            for section, entries in raw_groups.items():
+                groups_config[section] = {}
+
+                for name, value in entries.items():
+                    entry = {"text": "", "image": None}
+
+                    if isinstance(value, dict):
+                        entry["text"] = str(value.get("text") or "").strip()
+                        image_ref = str(value.get("image") or "").strip()
+
+                        if image_ref:
+                            image_path = ROOT / image_ref
+
+                            if image_path.exists() and image_path.is_file():
+                                entry["image"] = file_to_data_uri(image_path)
+                            else:
+                                print(f"[警告] 组别图片不存在：{image_ref}")
+                    else:
+                        entry["text"] = str(value or "").strip()
+
+                    groups_config[section][name] = entry
+        except Exception as e:
+            print(f"[警告] 读取 groups.json 失败: {e}")
+
     # 注入 JSON 数据
     data_json = json.dumps(
-        documents,
+        {
+            "documents": documents,
+            "groups": groups_config
+        },
         ensure_ascii=False,
         separators=(",", ":")
     )
+
 
     output_html = template.replace(
         "__DATA__",

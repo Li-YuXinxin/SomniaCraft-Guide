@@ -2,6 +2,8 @@
 title: SOBU 活人感
 category: 醒觉SOBU
 type: text
+actions:
+    - 复制正文
 author: 
 updated: 
 ---

@@ -2,6 +2,7 @@
 title: NSFW世界书
 author: Somnia
 description: NSFW
+group: 破甲
 updated: 2026-11-10
 ---
 

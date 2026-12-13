@@ -1,55 +1,75 @@
-
-Sims 4 AI 指南
+SomniaCraft 使用指南与维护手册
 ==============================
 
-一、如何打开网站
-
-双击 Sims4_AI指南.html 即可打开网站。
-
-在线网址：https://li-yuxinxin.github.io/SomniaCraft-Guide/
-
-二、如何添加资料
-
-1. 将资料整理为 Markdown（.md）格式。
-2. 在文件开头填写资料信息。
-3. 将 MD 文件放进对应的 content 文件夹。
-4. 双击“生成网页.bat”。
-5. 重新打开 Sims4_AI指南.html。
-
-三、资料分类
-
-content/
-    prompts/       提示词
-    tutorials/     教程
-    worldbooks/    世界书、JSON
-    characters/    人物模板
-
-四、资料信息格式
+欢迎使用 **SomniaCraft** AI 知识库与指南项目！本项目用于收录和管理 Sims 4 相关的 AI 提示词、世界书、基础配置与使用教程。
 
 ---
-id: unique-id
-title: 资料标题
-category: 提示词
-author: 作者昵称
-updated: 2026-11-28
-tags: 标签1, 标签2
+
+### 一、 如何打开网站
+
+- **本地浏览**：双击运行 **`生成网页.bat`** 后，打开生成的 **`SomniaCraft使用指南.html`** 即可。
+- **在线预览**：[https://li-yuxinxin.github.io/SomniaCraft-Guide/](https://li-yuxinxin.github.io/SomniaCraft-Guide/)
+
 ---
 
-五、附件
+### 二、 如何添加与维护资料
 
-图片、JSON 等附件放入 attachments 文件夹。
+所有资料均以 Markdown (`.md`) 文件的形式存放在 `content/` 目录下。
 
-正文中可以使用相对路径链接，例如：
+1. **选择对应分类文件夹**：
+   - `content/config/` — 基础配置
+   - `content/prompts/text/` — 文字提示词
+   - `content/prompts/image/` — 生图提示词
+   - `content/worldbook/` — 世界书
+   - `content/others/` — 其他资料
+   - `content/tutorials/` — 使用教程
 
-[下载 JSON 附件](../../attachments/example.json)
+2. **编写 Frontmatter（头部元数据）**：
+   在 `.md` 文件最上方使用 YAML 格式定义资料信息：
+   ```yaml
+   ---
+   title: 资料标题
+   author: 作者昵称
+   description: 资料简介（用于卡片展示和搜索）
+   group: 组别名称 （可选，用于栏目内按组别筛选）
+   updated: 2026-12-13
+   actions:
+     - 复制正文
+     - 下载 Markdown
+     - 下载 TXT
+     - 下载 JSON
+   ---
+   ```
+   > **说明**：`actions` 属性用于控制详情页顶部的操作按钮显示。不写 `actions` 则默认隐藏所有按钮。
 
-六、重要说明
+3. **生成网页**：
+   - 双击运行根目录下的 **`生成网页.bat`**（或 `生成网页并上传 GitHub.bat`）。
+   - 脚本会自动解析 `content/` 下的所有文件、合并 `groups.json` 中的组别描述，并更新生成 `SomniaCraft使用指南.html` 以及 `docs/index.html`。
 
-1. index.template.html 是网页模板，不要把它改名为最终网页。
-2. Sims4_AI指南.html 是生成后的网页。
-3. 新增资料后需要重新运行生成网页.bat。
-4. 导入 MD 功能只保存到当前浏览器，不会自动修改原始 MD 文件。
-5. 收藏和导入资料保存在浏览器本地，建议定期备份。
-6. 分享网站时，建议将整个项目文件夹压缩发送。
-7. 生成网页需要电脑安装 Python 3。
-8. 访客只需要打开生成后的 HTML，不需要安装 Python。
+---
+
+### 三、 组别与描述配置 (`groups.json`)
+
+如果您希望为某个分类栏目添加**组别描述**以及**鼠标悬浮预览/点击查看大图**的图片教程，可以在项目根目录的 **`groups.json`** 中进行配置：
+
+```json
+{
+    "worldbook": {
+        "原版世界观设定": {
+            "text": "这里是组别的文字描述说明...",
+            "image": "assets/images/example.png"
+        }
+    }
+}
+```
+配置后，在网页对应的栏目中切换到该组别即可查看文字描述，鼠标悬浮可预览图片，单击可查看大图。
+
+---
+
+### 四、 重要注意事项
+
+1. **不要直接修改最终生成的 HTML**：`index.template.html` 是网页骨架模板，所有的样式和脚本逻辑都在此维护；最终网页由 Python 脚本编译生成。
+2. **环境要求**：生成网页需要电脑安装有 **Python 3**（构建脚本会自动处理 Markdown 解析、JSON 附件绑定等）。普通访客或用户只需直接双击打开生成的 `.html` 网页即可，无需任何环境。
+3. **附件支持**：
+   - 世界书通常会附带 `.json` 文件，直接放在同名 `.md` 文件旁边即可自动被识别并绑定。
+   - 导出的 Markdown 与 TXT 文件会自动剔除头部的 YAML 属性，只保留纯正文内容。
