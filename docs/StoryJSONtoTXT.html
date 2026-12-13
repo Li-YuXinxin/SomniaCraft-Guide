@@ -1,442 +1,2636 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>篇章导出工具 · JSON 转 TXT（番茄小说适配）</title>
-<style>
-:root{
-  --bg:#f5f1e9;--paper:#fffdf8;--ink:#3c342b;--muted:#8a7d6e;
-  --line:#e8dfd2;--gold:#a77b43;--gold2:#876033;--soft:#f4eadb;
-  --green:#55765e;--red:#a64d42;--shadow:0 12px 35px rgba(70,48,24,.08);
-}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#f3eee5,#faf8f3 55%,#eee5d8);color:var(--ink);
- font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;min-height:100vh;padding:32px 18px}
-.wrap{max-width:1050px;margin:auto}
-header{text-align:center;margin:12px 0 28px}
-.eyebrow{font-size:12px;letter-spacing:3px;color:var(--gold);font-weight:700}
-h1{font-family:"STSong","Songti SC","SimSun",serif;font-weight:500;font-size:clamp(28px,4vw,39px);margin:10px 0 8px;letter-spacing:3px}
-.subtitle{color:var(--muted);font-size:14px}
-.panel{background:var(--paper);border:1px solid rgba(167,123,67,.18);border-radius:18px;box-shadow:var(--shadow);padding:24px;margin-bottom:18px}
-.panel-title{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;margin:0 0 17px}
-.panel-title:before{content:"";width:4px;height:18px;border-radius:4px;background:var(--gold)}
-.drop{border:1.5px dashed #cbb99f;border-radius:14px;background:#fcf9f3;padding:27px 18px;text-align:center;transition:.2s;cursor:pointer}
-.drop.drag{background:#f5ead9;border-color:var(--gold);transform:translateY(-1px)}
-.drop-icon{font-size:30px;margin-bottom:7px}
-.drop strong{display:block;font-size:15px;margin-bottom:6px}
-.drop p{margin:0;color:var(--muted);font-size:12px}
-input[type=file]{display:none}
-.file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
-.file-name{font-size:13px;color:var(--muted);flex:1;min-width:180px;overflow-wrap:anywhere}
-.btn{border:0;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:.18s}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:var(--gold);color:white}.primary:hover:not(:disabled){background:var(--gold2);transform:translateY(-1px)}
-.secondary{background:var(--soft);color:#715331;border:1px solid #e8d8c1}.secondary:hover{background:#eee0cb}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.stat{background:#faf6ef;border:1px solid var(--line);border-radius:12px;padding:13px;text-align:center}
-.stat b{display:block;font-size:23px;color:var(--gold);font-weight:650}
-.stat span{font-size:12px;color:var(--muted)}
-.options{display:flex;gap:12px;flex-wrap:wrap}
-.option{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:10px;background:#faf7f1;border:1px solid var(--line);font-size:13px}
-.option input{accent-color:var(--gold);width:15px;height:15px}
-.hint{font-size:12px;color:var(--muted);line-height:1.7;margin:12px 0 0}
-.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
-.status{font-size:13px;color:var(--green);min-height:20px}
-.name-input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;background:#fcfaf6;padding:10px 12px;font-size:14px;color:var(--ink);outline:none}
-.name-input:focus{border-color:var(--gold)}
-.preview-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.preview{width:100%;min-height:300px;max-height:520px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#fcfaf6;padding:18px;
- color:#40382f;font:13px/1.85 "Microsoft YaHei","PingFang SC",sans-serif;white-space:pre-wrap;overflow:auto}
-.footer{text-align:center;color:#a19484;font-size:11px;padding:10px 0 24px}
-/* modal */
-.modal-mask{position:fixed;inset:0;background:rgba(40,30,18,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
-.modal-mask.show{display:flex}
-.modal{background:var(--paper);border-radius:16px;box-shadow:0 20px 60px rgba(40,28,14,.25);width:min(680px,100%);max-height:82vh;display:flex;flex-direction:column}
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
-.modal-head h3{margin:0;font-size:16px}
-.modal-close{border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--muted);line-height:1}
-.modal-body{padding:16px 20px;overflow:auto}
-.modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
-.name-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.name-row .idx{flex:0 0 64px;font-size:12px;color:var(--muted);text-align:right}
-.name-row input{flex:1;border:1px solid var(--line);border-radius:8px;background:#fcfaf6;padding:9px 11px;font-size:13px;outline:none}
-.name-row input:focus{border-color:var(--gold)}
-@media(max-width:600px){body{padding:20px 12px}.panel{padding:17px}.stats{gap:7px}.stat{padding:10px 5px}.stat b{font-size:20px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>剧情JSON转TXT</title>
+    <style>
+        /* ============ 1. 页面基础与全局变量 ============ */
+        :root {
+            --purple: #8976bd;
+            --purple-dark: #705ca5;
+            --purple-light: #f1edfa;
+            --purple-pale: #faf8fe;
+            --bg: #f7f6fa;
+            --text: #40394b;
+            --muted: #8b8497;
+            --border: #e8e2f0
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif
+        }
+
+        .shell {
+            max-width: 1440px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 22px 24px 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: visible
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px
+        }
+
+        .brand {
+            min-width: 230px
+        }
+
+        .brand h1 {
+            font-size: 23px;
+            line-height: 1.3;
+            margin: 0 0 5px;
+            font-weight: 750;
+            letter-spacing: .3px
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0
+        }
+
+        .tabs {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-left: auto
+        }
+
+        .tab {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: #655b75;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font: 700 14px inherit;
+            cursor: pointer;
+            transition: .18s;
+            box-shadow: 0 2px 8px rgba(60, 40, 90, .035)
+        }
+
+        .tab:hover {
+            border-color: #b9aad9;
+            color: var(--purple-dark);
+            transform: translateY(-1px)
+        }
+
+        .tab.active {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(137, 118, 189, .22)
+        }
+
+        /* 工具面板：正常文档流，无固定高度、无嵌套外框。
+           width:100% + max-width:1180px 保证两个工具恒定为同一宽度，
+           不随各自内容多少而收缩，避免双卡片宽度不一致。 */
+        .tool-panel {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            flex: 0 0 auto;
+            overflow: visible
+        }
+
+        .tool-panel[hidden] {
+            display: none
+        }
+
+        @media(max-width:700px) {
+            .shell {
+                padding: 12px;
+                min-height: 100vh
+            }
+
+            .topbar {
+                display: block
+            }
+
+            .brand {
+                margin-bottom: 14px
+            }
+
+            .tabs {
+                margin: 0;
+                display: grid;
+                grid-template-columns: 1fr 1fr
+            }
+
+            .tab {
+                padding: 11px 8px;
+                font-size: 13px
+            }
+        }
+
+        /* ============ 2. 故事剧情转换工具（.story-tool 作用域） ============ */
+        .story-tool {
+            --st-paper: #fff;
+            --st-ink: var(--text);
+            --st-muted: var(--muted);
+            --st-line: var(--border);
+            --st-gold: var(--purple);
+            --st-gold2: var(--purple-dark);
+            --st-soft: var(--purple-light);
+            --st-green: #55765e;
+            --st-red: #a64d67;
+            --st-shadow: 0 3px 14px rgba(60, 40, 90, .035);
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 12px 20px
+        }
+
+        .story-tool .wrap {
+            max-width: 100%;
+            margin: auto
+        }
+
+        .story-tool header {
+            text-align: center;
+            margin: 12px 0 28px
+        }
+
+        .story-tool .eyebrow {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: var(--st-gold);
+            font-weight: 700
+        }
+
+        .story-tool h1 {
+            font-family: "STSong", "Songti SC", "SimSun", serif;
+            font-weight: 500;
+            font-size: clamp(28px, 4vw, 39px);
+            margin: 10px 0 8px;
+            letter-spacing: 3px
+        }
+
+        .story-tool .subtitle {
+            color: var(--st-muted);
+            font-size: 14px
+        }
+
+        .story-tool .panel {
+            background: var(--st-paper);
+            border: 1px solid var(--st-line);
+            border-radius: 18px;
+            box-shadow: var(--st-shadow);
+            padding: 24px;
+            margin-bottom: 18px
+        }
+
+        .story-tool .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 17px
+        }
+
+        .story-tool .panel-title:before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            border-radius: 4px;
+            background: var(--st-gold)
+        }
+
+        .story-tool .drop {
+            border: 1.5px dashed #cfc5e5;
+            border-radius: 14px;
+            background: var(--purple-pale);
+            padding: 27px 18px;
+            text-align: center;
+            transition: .2s;
+            cursor: pointer
+        }
+
+        .story-tool .drop.drag {
+            background: var(--st-soft);
+            border-color: var(--st-gold);
+            transform: translateY(-1px)
+        }
+
+        .story-tool .drop-icon {
+            font-size: 30px;
+            margin-bottom: 7px
+        }
+
+        .story-tool .drop strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 6px
+        }
+
+        .story-tool .drop p {
+            margin: 0;
+            color: var(--st-muted);
+            font-size: 12px
+        }
+
+        .story-tool input[type=file] {
+            display: none
+        }
+
+        .story-tool .file-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px
+        }
+
+        .story-tool .file-name {
+            font-size: 13px;
+            color: var(--st-muted);
+            flex: 1;
+            min-width: 180px;
+            overflow-wrap: anywhere
+        }
+
+        .story-tool .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .18s
+        }
+
+        .story-tool .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        .story-tool .primary {
+            background: var(--st-gold);
+            color: white
+        }
+
+        .story-tool .primary:hover:not(:disabled) {
+            background: var(--st-gold2);
+            transform: translateY(-1px)
+        }
+
+        .story-tool .secondary {
+            background: var(--st-soft);
+            color: var(--st-gold2);
+            border: 1px solid var(--st-line)
+        }
+
+        .story-tool .secondary:hover:not(:disabled) {
+            background: #e9e2f5
+        }
+
+        .story-tool .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 18px
+        }
+
+        .story-tool .stat {
+            background: #fff;
+            border: 1px solid var(--st-line);
+            border-radius: 12px;
+            padding: 13px;
+            text-align: center
+        }
+
+        .story-tool .stat b {
+            display: block;
+            font-size: 23px;
+            color: var(--st-gold);
+            font-weight: 650
+        }
+
+        .story-tool .stat span {
+            font-size: 12px;
+            color: var(--st-muted)
+        }
+
+        .story-tool .options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .story-tool .option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            background: #fcfaff;
+            border: 1px solid var(--st-line);
+            font-size: 13px
+        }
+
+        .story-tool .option input {
+            accent-color: var(--st-gold);
+            width: 15px;
+            height: 15px
+        }
+
+        .story-tool .hint {
+            font-size: 12px;
+            color: var(--st-muted);
+            line-height: 1.7;
+            margin: 12px 0 0
+        }
+
+        .story-tool .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        .story-tool .status {
+            font-size: 13px;
+            min-height: 20px
+        }
+
+        .story-tool .status {
+            color: var(--st-green)
+        }
+
+        .story-tool .name-input {
+            flex: 1;
+            min-width: 200px;
+            border: 1px solid var(--st-line);
+            border-radius: 10px;
+            background: var(--purple-pale);
+            padding: 10px 12px;
+            font-size: 14px;
+            color: var(--st-ink);
+            outline: none
+        }
+
+        .story-tool .name-input:focus {
+            border-color: var(--st-gold)
+        }
+
+        .story-tool .preview-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px
+        }
+
+        .story-tool .preview {
+            width: 100%;
+            min-height: 300px;
+            max-height: 520px;
+            resize: vertical;
+            border: 1px solid var(--st-line);
+            border-radius: 12px;
+            background: var(--purple-pale);
+            padding: 18px;
+            color: var(--st-ink);
+            font: 13px/1.85 "Microsoft YaHei", "PingFang SC", sans-serif;
+            white-space: pre-wrap;
+            overflow: auto
+        }
+
+        .story-tool #story-preview .clickable-title {
+            cursor: pointer;
+            color: var(--st-gold2);
+            font-weight: 700;
+            border-radius: 6px;
+            padding: 1px 4px;
+            margin-left: -4px;
+            transition: background .15s
+        }
+
+        .story-tool #story-preview .clickable-title:hover {
+            background: var(--st-soft)
+        }
+
+        .story-tool .footer {
+            text-align: center;
+            color: #aaa2b3;
+            font-size: 11px;
+            padding: 10px 0 24px
+        }
+
+        /* 故事工具弹窗 */
+        .story-tool .modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(40, 30, 18, .45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50
+        }
+
+        .story-tool .modal-mask.show {
+            display: flex
+        }
+
+        .story-tool .modal {
+            background: var(--st-paper);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(40, 28, 14, .25);
+            width: min(680px, 100%);
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        .story-tool .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--st-line)
+        }
+
+        .story-tool .modal-head h3 {
+            margin: 0;
+            font-size: 16px
+        }
+
+        .story-tool .modal-close {
+            border: 0;
+            background: transparent;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--st-muted);
+            line-height: 1
+        }
+
+        .story-tool .modal-body {
+            padding: 16px 20px;
+            overflow: auto
+        }
+
+        .story-tool .modal-foot {
+            padding: 14px 20px;
+            border-top: 1px solid var(--st-line);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px
+        }
+
+        .story-tool .name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px
+        }
+
+        .story-tool .name-row .idx {
+            flex: 0 0 64px;
+            font-size: 12px;
+            color: var(--st-muted);
+            text-align: right
+        }
+
+        .story-tool .name-row input {
+            flex: 1;
+            border: 1px solid var(--st-line);
+            border-radius: 8px;
+            background: var(--purple-pale);
+            padding: 9px 11px;
+            font-size: 13px;
+            outline: none
+        }
+
+        .story-tool .name-row input:focus {
+            border-color: var(--st-gold)
+        }
+
+        @media(max-width:600px) {
+            .story-tool {
+                padding: 8px 12px
+            }
+
+            .story-tool .panel {
+                padding: 17px
+            }
+
+            .story-tool .stats {
+                gap: 7px
+            }
+
+            .story-tool .stat {
+                padding: 10px 5px
+            }
+
+            .story-tool .stat b {
+                font-size: 20px
+            }
+        }
+
+        /* ============ 3. 织梦/线下剧情转换工具（.dream-tool 作用域） ============ */
+        .dream-tool {
+            --dm-purple: var(--purple);
+            --dm-purple-dark: var(--purple-dark);
+            --dm-purple-light: var(--purple-light);
+            --dm-purple-pale: var(--purple-pale);
+            --dm-text: var(--text);
+            --dm-muted: var(--muted);
+            --dm-border: var(--border);
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 14px 20px 50px
+        }
+
+        .dream-tool button,
+        .dream-tool input {
+            font: inherit
+        }
+
+        .dream-tool button {
+            cursor: pointer
+        }
+
+        .dream-tool header {
+            margin-bottom: 24px
+        }
+
+        .dream-tool header h1 {
+            font-size: 25px;
+            margin: 0 0 8px
+        }
+
+        .dream-tool header p {
+            margin: 0;
+            color: var(--dm-muted);
+            line-height: 1.7
+        }
+
+        .dream-tool .panel {
+            background: #fff;
+            border: 1px solid var(--dm-border);
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 14px rgba(60, 40, 90, .035)
+        }
+
+        .dream-tool .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 17px;
+            font-size: 16px;
+            font-weight: 700
+        }
+
+        .dream-tool .section-no {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 27px;
+            height: 27px;
+            border-radius: 8px;
+            color: white;
+            background: var(--dm-purple);
+            font-size: 12px
+        }
+
+        .dream-tool .muted {
+            color: var(--dm-muted)
+        }
+
+        .dream-tool .small {
+            font-size: 12px
+        }
+
+        .dream-tool .file-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .dream-tool .file-input {
+            display: none
+        }
+
+        .dream-tool .btn {
+            border: 1px solid var(--dm-border);
+            background: white;
+            color: var(--dm-text);
+            border-radius: 8px;
+            padding: 8px 14px;
+            transition: .15s
+        }
+
+        .dream-tool .btn:hover {
+            border-color: var(--dm-purple);
+            color: var(--dm-purple-dark)
+        }
+
+        .dream-tool .btn.primary {
+            background: var(--dm-purple);
+            color: white;
+            border-color: var(--dm-purple)
+        }
+
+        .dream-tool .btn.primary:hover {
+            background: var(--dm-purple-dark)
+        }
+
+        .dream-tool .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .dream-tool .btn.small-btn {
+            padding: 5px 10px;
+            font-size: 12px
+        }
+
+        .dream-tool .status {
+            margin-top: 13px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: var(--dm-purple-pale);
+            color: var(--dm-muted);
+            line-height: 1.6;
+            word-break: break-word
+        }
+
+        .dream-tool .status.success {
+            background: #f0f8f3;
+            color: #438363
+        }
+
+        .dream-tool .status.error {
+            background: #fff2f2;
+            color: #b85d67
+        }
+
+        .dream-tool .selection-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px
+        }
+
+        .dream-tool .select-card {
+            border: 1px solid var(--dm-border);
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 0
+        }
+
+        .dream-tool .select-card h3 {
+            margin: 0 0 12px;
+            font-size: 15px
+        }
+
+        .dream-tool .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .dream-tool .card-head h3 {
+            margin: 0
+        }
+
+        .dream-tool .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap
+        }
+
+        .dream-tool .check-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .dream-tool .check-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 25px;
+            line-height: 1.5
+        }
+
+        .dream-tool .check-item input,
+        .dream-tool .person-item input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--dm-purple);
+            flex-shrink: 0
+        }
+
+        .dream-tool .people-area {
+            margin-top: 17px;
+            padding-top: 16px;
+            border-top: 1px solid var(--dm-border)
+        }
+
+        .dream-tool .people-area .card-head {
+            margin-bottom: 12px
+        }
+
+        .dream-tool .people-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px 15px;
+            max-height: 190px;
+            overflow: auto;
+            padding: 4px 3px
+        }
+
+        .dream-tool .person-item {
+            min-width: 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.5
+        }
+
+        .dream-tool .person-name {
+            overflow-wrap: anywhere
+        }
+
+        .dream-tool .person-id {
+            font-size: 11px;
+            color: #aaa2b3;
+            display: block
+        }
+
+        .dream-tool .format-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px
+        }
+
+        .dream-tool .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .dream-tool .radio-item input {
+            accent-color: var(--dm-purple)
+        }
+
+        .dream-tool .export-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 17px
+        }
+
+        .dream-tool .export-info {
+            color: var(--dm-muted);
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .dream-tool #dream-exportBtn {
+            min-width: 130px;
+            padding: 10px 25px
+        }
+
+        .dream-tool .preview-panel {
+            padding-bottom: 16px
+        }
+
+        .dream-tool .preview-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px
+        }
+
+        .dream-tool .preview-toolbar h3 {
+            margin: 0;
+            font-size: 15px
+        }
+
+        .dream-tool .preview-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px
+        }
+
+        .dream-tool .preview-layout.single {
+            grid-template-columns: 1fr
+        }
+
+        .dream-tool .tree-column {
+            min-width: 0;
+            border: 1px solid var(--dm-border);
+            border-radius: 9px;
+            overflow: hidden
+        }
+
+        .dream-tool .tree-heading {
+            background: var(--dm-purple-pale);
+            padding: 10px 13px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--dm-border)
+        }
+
+        .dream-tool .tree-content {
+            padding: 10px;
+            max-height: 245px;
+            overflow: auto
+        }
+
+        .dream-tool .tree-person {
+            margin-bottom: 5px
+        }
+
+        .dream-tool .tree-person summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 6px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            overflow-wrap: anywhere
+        }
+
+        .dream-tool .tree-person summary::-webkit-details-marker {
+            display: none
+        }
+
+        .dream-tool .tree-person summary::before {
+            content: "›";
+            color: var(--dm-purple);
+            font-size: 18px;
+            width: 12px;
+            text-align: center
+        }
+
+        .dream-tool .tree-person[open] summary::before {
+            content: "⌄"
+        }
+
+        .dream-tool .tree-files {
+            padding: 1px 0 5px 20px
+        }
+
+        .dream-tool .tree-file {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+            text-align: left;
+            padding: 7px 8px;
+            border: 0;
+            background: transparent;
+            color: var(--dm-text);
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+            line-height: 1.45
+        }
+
+        .dream-tool .tree-file:hover {
+            background: var(--dm-purple-pale)
+        }
+
+        .dream-tool .tree-file.active {
+            background: var(--dm-purple-light);
+            color: var(--dm-purple-dark);
+            font-weight: 600
+        }
+
+        .dream-tool .tree-file .file-icon {
+            color: var(--dm-purple);
+            flex-shrink: 0
+        }
+
+        .dream-tool .public-tree .tree-file {
+            padding-left: 8px
+        }
+
+        .dream-tool .preview-content {
+            margin-top: 14px;
+            border: 1px solid var(--dm-border);
+            border-radius: 9px;
+            overflow: hidden
+        }
+
+        .dream-tool .preview-title {
+            background: #fcfbfe;
+            border-bottom: 1px solid var(--dm-border);
+            padding: 11px 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere
+        }
+
+        .dream-tool .preview-body {
+            max-height: 350px;
+            overflow: auto;
+            padding: 17px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.8;
+            font-size: 13px;
+            font-family: "Microsoft YaHei", sans-serif
+        }
+
+        .dream-tool .preview-empty {
+            color: var(--dm-muted);
+            text-align: center;
+            padding: 35px 10px
+        }
+
+        .dream-tool .hidden {
+            display: none !important
+        }
+
+        .dream-tool .preview-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        /* 单文件导出是预览区的主要操作，强化视觉层级 */
+        .dream-tool .export-current-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 42px;
+            padding: 9px 18px;
+            border: 1px solid #705ca5;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #8976bd, #705ca5);
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: .2px;
+            box-shadow: 0 4px 11px rgba(112, 92, 165, .22);
+            transition: transform .15s, box-shadow .15s, background .15s
+        }
+
+        .dream-tool .export-current-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #7c68b2, #624d98);
+            box-shadow: 0 6px 15px rgba(112, 92, 165, .3);
+            transform: translateY(-1px)
+        }
+
+        .dream-tool .export-current-btn:active:not(:disabled) {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(112, 92, 165, .2)
+        }
+
+        .dream-tool .export-current-btn:disabled {
+            opacity: .42;
+            cursor: not-allowed;
+            box-shadow: none
+        }
+
+        .dream-tool .export-current-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, .18);
+            font-size: 16px;
+            line-height: 1
+        }
+
+        .dream-tool .export-current-label {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1px
+        }
+
+        .dream-tool .export-current-label small {
+            font-size: 10px;
+            font-weight: 400;
+            opacity: .82;
+            letter-spacing: 0
+        }
+
+        .dream-tool footer {
+            text-align: center;
+            color: #aaa2b3;
+            font-size: 12px;
+            margin-top: 24px
+        }
+
+        @media(max-width:760px) {
+            .dream-tool {
+                padding: 8px 10px 35px
+            }
+
+            .dream-tool .panel {
+                padding: 15px
+            }
+
+            .dream-tool .selection-top,
+            .dream-tool .preview-layout {
+                grid-template-columns: 1fr
+            }
+
+            .dream-tool .people-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .dream-tool .tree-content {
+                max-height: 210px
+            }
+        }
+    </style>
 </head>
+
 <body>
-<div class="wrap">
-<header>
-  <div class="eyebrow">STORY ARCHIVE · EXPORT TOOL</div>
-  <h1>篇章整理与导出</h1>
-  <div class="subtitle">将家庭故事 JSON 整理为番茄小说可识别章节的 TXT 文本</div>
-</header>
+    <div class="shell">
+        <div class="topbar">
+            <div class="brand">
+                <h1>故事剧情/织梦剧情/线下互动 JSON转TXT</h1>
+                <p>选择需要使用的转换工具</p>
+            </div>
+            <nav class="tabs" aria-label="转换工具切换">
+                <button class="tab active" type="button" data-target="storyTool" aria-selected="true">故事剧情转换</button>
+                <button class="tab" type="button" data-target="dreamTool" aria-selected="false">织梦/线下剧情转换</button>
+            </nav>
+        </div>
 
-<section class="panel">
-  <h2 class="panel-title">一、选择 JSON 文件</h2>
-  <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="选择或拖入 JSON 文件">
-    <div class="drop-icon">📜</div>
-    <strong>拖入 JSON 文件，或点击此处选择</strong>
-    <p>支持 somniacraft.household-stories 格式的篇章导出文件</p>
-  </div>
-  <input id="fileInput" type="file" accept=".json,application/json">
-  <div class="file-row">
-    <button class="btn secondary" id="chooseBtn">选择 JSON 文件</button>
-    <span class="file-name" id="fileName">尚未选择文件</span>
-  </div>
-  <div class="stats">
-    <div class="stat"><b id="storyCount">0</b><span>篇章数量</span></div>
-    <div class="stat"><b id="wordCount">—</b><span>正文字符数</span></div>
-    <div class="stat"><b id="household">—</b><span>家庭档案</span></div>
-  </div>
-</section>
+        <!-- ==================== 故事剧情转换工具 ==================== -->
+        <section id="storyTool" class="tool-panel story-tool">
+            <div class="wrap">
+                <section class="panel">
+                    <h2 class="panel-title">一、选择 JSON 文件</h2>
+                    <div class="drop" id="story-dropZone" role="button" tabindex="0" aria-label="选择或拖入 JSON 文件">
+                        <div class="drop-icon">📜</div>
+                        <strong>拖入 JSON 文件，或点击此处选择</strong>
+                        <p>支持 somniacraft.household-stories 格式的篇章导出文件</p>
+                    </div>
+                    <input id="story-fileInput" type="file" accept=".json,application/json">
+                    <div class="file-row">
+                        <button class="btn secondary" id="story-chooseBtn">选择 JSON 文件</button>
+                        <span class="file-name" id="story-fileName">尚未选择文件</span>
+                    </div>
+                    <div class="stats">
+                        <div class="stat"><b id="story-storyCount">0</b><span>篇章数量</span></div>
+                        <div class="stat"><b id="story-wordCount">—</b><span>正文字符数</span></div>
+                        <div class="stat"><b id="story-household">—</b><span>家庭档案</span></div>
+                    </div>
+                </section>
 
-<section class="panel">
-  <h2 class="panel-title">二、导出设置</h2>
-  <div class="file-row" style="margin-top:0">
-    <input class="name-input" id="exportName" type="text" placeholder="导出文件名（默认：家庭名 / JSON 文件名）">
-  </div>
-  <div class="options" style="margin-top:14px">
-    <label class="option"><input type="checkbox" id="includeDate" checked> 保留游戏日期与时间</label>
-    <label class="option"><input type="checkbox" id="includeCreated" checked> 保留创建时间</label>
-    <label class="option"><input type="checkbox" id="numberStories" checked> 为章节添加序号</label>
-  </div>
-  <p class="hint">导入 JSON 后将自动生成预览。章节标题采用“第01章 标题”格式，独占一行；标题、元信息、正文之间均以空行分隔。TXT 使用 UTF-8 + BOM 编码。</p>
-  <div class="actions">
-    <button class="btn primary" id="convertBtn" disabled style="display:none">生成 TXT 预览</button>
-    <button class="btn secondary" id="downloadBtn" disabled>下载 TXT 文件</button>
-    <button class="btn secondary" id="editNamesBtn" disabled>编辑章节名</button>
-    <span class="status" id="status">请选择 JSON 文件开始转换。</span>
-  </div>
-</section>
+                <section class="panel">
+                    <h2 class="panel-title">二、导出设置</h2>
+                    <div class="file-row" style="margin-top:0">
+                        <input class="name-input" id="story-exportName" type="text"
+                            placeholder="导出文件名（默认：家庭名 / JSON 文件名）">
+                    </div>
+                    <div class="options" style="margin-top:14px">
+                        <label class="option"><input type="checkbox" id="story-includeDate" checked> 保留游戏日期与时间</label>
+                        <label class="option"><input type="checkbox" id="story-includeCreated" checked> 保留创建时间</label>
+                        <label class="option"><input type="checkbox" id="story-numberStories" checked> 为章节添加序号</label>
+                    </div>
+                    <p class="hint">导入 JSON 后将自动生成预览。章节标题采用“第01章 标题”格式，独占一行；标题、元信息、正文之间均以空行分隔。TXT 使用 UTF-8 + BOM 编码。</p>
+                    <div class="actions">
+                        <button class="btn primary" id="story-convertBtn" disabled style="display:none">生成 TXT 预览</button>
+                        <button class="btn secondary" id="story-downloadBtn" disabled>下载 TXT 文件</button>
+                        <button class="btn secondary" id="story-editNamesBtn" disabled>编辑章节名</button>
+                        <span class="status" id="story-status">请选择 JSON 文件开始转换。</span>
+                    </div>
+                </section>
 
-<section class="panel">
-  <div class="preview-head">
-    <h2 class="panel-title" style="margin:0">三、TXT 内容预览</h2>
-    <span class="hint" style="margin:0">点击任意章节标题行可单独编辑该章名称</span>
-  </div>
-  <div class="preview" id="preview" contenteditable="false" tabindex="0"></div>
-</section>
-<div class="footer">本工具在浏览器本地运行 · 不会上传或发送你的 JSON 文件</div>
-</div>
+                <section class="panel">
+                    <div class="preview-head">
+                        <h2 class="panel-title" style="margin:0">三、TXT 内容预览</h2>
+                        <span class="hint" style="margin:0">点击任意章节标题行可单独编辑该章名称</span>
+                    </div>
+                    <div class="preview" id="story-preview" contenteditable="false" tabindex="0"></div>
+                </section>
+                <div class="footer">本工具在浏览器本地运行 · 不会上传或发送你的 JSON 文件</div>
+            </div>
 
-<!-- 批量编辑弹窗 -->
-<div class="modal-mask" id="modalMask">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-head">
-      <h3 id="modalTitle">编辑章节名</h3>
-      <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+            <!-- 批量编辑弹窗 -->
+            <div class="modal-mask" id="story-modalMask">
+                <div class="modal" role="dialog" aria-modal="true" aria-labelledby="story-modalTitle">
+                    <div class="modal-head">
+                        <h3 id="story-modalTitle">编辑章节名</h3>
+                        <button class="modal-close" id="story-modalClose" aria-label="关闭">✕</button>
+                    </div>
+                    <div class="modal-body" id="story-modalBody"></div>
+                    <div class="modal-foot">
+                        <button class="btn secondary" id="story-modalCancel">取消</button>
+                        <button class="btn primary" id="story-modalSave">保存</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 织梦/线下剧情转换工具 ==================== -->
+        <section id="dreamTool" class="tool-panel dream-tool" hidden>
+            <div class="app">
+                <section class="panel">
+                    <h2 class="section-title"><span class="section-no">01</span>导入 JSON</h2>
+                    <div class="file-row">
+                        <label for="dream-jsonFile" class="btn primary">选择 JSON 文件</label>
+                        <input class="file-input" id="dream-jsonFile" type="file" accept=".json,application/json">
+                        <span id="dream-fileName" class="muted">尚未导入文件</span>
+                    </div>
+                    <div id="dream-importStatus" class="status">请先选择织梦剧情 JSON 文件。</div>
+                </section>
+
+                <section class="panel">
+                    <h2 class="section-title"><span class="section-no">02</span>选择导出内容</h2>
+
+                    <div class="selection-top">
+                        <div class="select-card">
+                            <div class="card-head">
+                                <h3>织梦剧情</h3>
+                                <div class="actions">
+                                    <button class="btn small-btn" id="dream-storySelectAll" type="button">全部选中</button>
+                                    <button class="btn small-btn" id="dream-storyClearAll" type="button">全部取消</button>
+                                </div>
+                            </div>
+                            <div class="check-list">
+                                <label class="check-item"><input type="checkbox" class="story-kind" value="main" checked>主线</label>
+                                <label class="check-item"><input type="checkbox" class="story-kind" value="branch" checked>分支</label>
+                                <label class="check-item"><input type="checkbox" class="story-kind" value="theater" checked>番外</label>
+                            </div>
+                        </div>
+
+                        <div class="select-card">
+                            <div class="card-head">
+                                <h3>公共内容</h3>
+                                <div class="actions">
+                                    <button class="btn small-btn" id="dream-publicSelectAll" type="button">全部选中</button>
+                                    <button class="btn small-btn" id="dream-publicClearAll" type="button">全部取消</button>
+                                </div>
+                            </div>
+                            <div class="check-list">
+                                <label class="check-item"><input type="checkbox" class="public-kind" value="events">七日预演</label>
+                                <label class="check-item"><input type="checkbox" class="public-kind" value="news">世界时报</label>
+                                <label class="check-item"><input type="checkbox" class="public-kind" value="actions">行动预演</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="people-area">
+                        <div class="card-head">
+                            <h3>选择人物</h3>
+                            <div class="actions">
+                                <button class="btn small-btn" id="dream-peopleSelectAll" type="button">全部选中</button>
+                                <button class="btn small-btn" id="dream-peopleClearAll" type="button">全部取消</button>
+                            </div>
+                        </div>
+                        <div id="dream-peopleList" class="people-list">
+                            <span class="muted small">导入 JSON 后显示人物列表。</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2 class="section-title"><span class="section-no">03</span>导出格式</h2>
+                    <div class="format-row">
+                        <label class="radio-item"><input type="radio" name="format" value="txt" checked>仅 TXT</label>
+                        <label class="radio-item"><input type="radio" name="format" value="md">仅 MD</label>
+                        <label class="radio-item"><input type="radio" name="format" value="both">TXT + MD</label>
+                    </div>
+                    <div class="export-bar">
+                        <div class="export-info">
+                            默认仅导出 TXT。可在下方预览文件，或单独导出当前选中的文件。
+                        </div>
+                        <button class="btn primary" id="dream-exportBtn" type="button" disabled>全部导出</button>
+                    </div>
+                    <div id="dream-exportStatus" class="status">导入 JSON 后即可预览和导出。</div>
+                </section>
+
+                <section class="panel preview-panel">
+                    <div class="preview-toolbar">
+                        <h2 class="section-title" style="margin:0"><span class="section-no">04</span>导出文件预览</h2>
+                        <div class="preview-actions">
+                            <button class="export-current-btn" id="dream-singleExportBtn" type="button" disabled
+                                aria-label="导出当前预览文件">
+                                <span class="export-current-icon" aria-hidden="true">↓</span>
+                                <span class="export-current-label">导出当前预览文件</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="dream-previewLayout" class="preview-layout">
+                        <div class="tree-column">
+                            <div class="tree-heading">人物</div>
+                            <div id="dream-peopleTree" class="tree-content">
+                                <div class="preview-empty">导入 JSON 后显示人物文件结构。</div>
+                            </div>
+                        </div>
+
+                        <div id="dream-publicColumn" class="tree-column">
+                            <div class="tree-heading">公共内容</div>
+                            <div id="dream-publicTree" class="tree-content">
+                                <div class="preview-empty">选择公共内容后显示文件结构。</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="preview-content">
+                        <div id="dream-previewTitle" class="preview-title">文件内容预览</div>
+                        <div id="dream-previewBody" class="preview-body">
+                            <div class="preview-empty">请先导入 JSON，然后点击结构树中的文件。</div>
+                        </div>
+                    </div>
+                </section>
+
+                <footer>织梦剧情导出器 · 本地处理 · 不会上传任何数据</footer>
+            </div>
+        </section>
     </div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-foot">
-      <button class="btn secondary" id="modalCancel">取消</button>
-      <button class="btn primary" id="modalSave">保存</button>
-    </div>
-  </div>
-</div>
 
 <script>
-(() => {
-  "use strict";
-  const $ = id => document.getElementById(id);
-  let data = null;
-  let sourceName = "";
-  let outputText = "";
-  let customTitles = [];
-  let pendingTitles = null;
-  let singleEditIndex = -1;
+"use strict";
 
-  const RED = "var(--red)", GREEN = "var(--green)";
+/* ================================================================
+   1. 故事剧情转换模块
+   原有逻辑完整保留，仅将 DOM 查询限定在 #storyTool 作用域内。
+   ================================================================ */
+function initStoryTool() {
+    (function () {
+        const root = document.getElementById("storyTool");
+        const $ = id => root.querySelector("#" + id);
 
-  function setStatus(msg, ok = true) {
-    $("status").textContent = msg;
-    $("status").style.color = ok ? GREEN : RED;
-  }
+        let data = null;
+        let sourceName = "";
+        let outputText = "";
+        let customTitles = [];
+        let pendingTitles = null;
+        let singleEditIndex = -1;
 
-  function validateJson(obj) {
-    if (!obj || typeof obj !== "object" || !Array.isArray(obj.stories)) {
-      throw new Error("JSON 结构不正确：找不到 stories 篇章数组。");
-    }
-    if (obj.stories.some(s => !s || typeof s !== "object")) {
-      throw new Error("stories 中存在无效篇章，请检查 JSON 文件。");
-    }
-  }
+        const RED = "var(--st-red)", GREEN = "var(--st-green)";
 
-  function resetTitles() {
-    const stories = (data && data.stories) || [];
-    customTitles = stories.map(s => String(s.title || ""));
-  }
+        function setStatus(msg, ok = true) {
+            $("story-status").textContent = msg;
+            $("story-status").style.color = ok ? GREEN : RED;
+        }
 
-  function defaultExportName() {
-    if (data && data.household_name) return String(data.household_name).trim();
-    return (sourceName || "篇章导出").replace(/\.json$/i, "");
-  }
+        function validateJson(obj) {
+            if (!obj || typeof obj !== "object" || !Array.isArray(obj.stories)) {
+                throw new Error("JSON 结构不正确：找不到 stories 篇章数组。");
+            }
+            if (obj.stories.some(s => !s || typeof s !== "object")) {
+                throw new Error("stories 中存在无效篇章，请检查 JSON 文件。");
+            }
+        }
 
-  function refreshExportName() {
-    $("exportName").value = defaultExportName();
-  }
+        function resetTitles() {
+            const stories = (data && data.stories) || [];
+            customTitles = stories.map(s => String(s.title || ""));
+        }
 
-  function chapterTitleLine(index) {
-    const t = String(customTitles[index] || "").trim() || "未命名篇章";
-    if (!$("numberStories").checked) return t;
-    const n = String(index + 1).padStart(2, "0");
-    return `第${n}章 ${t}`;
-  }
+        function defaultExportName() {
+            if (data && data.household_name) return String(data.household_name).trim();
+            return (sourceName || "篇章导出").replace(/\.json$/i, "");
+        }
 
-  function buildText() {
-    if (!data) throw new Error("尚未载入 JSON 文件。");
-    const stories = data.stories || [];
-    const includeDate = $("includeDate").checked;
-    const includeCreated = $("includeCreated").checked;
-    const lines = [];
+        function refreshExportName() {
+            $("story-exportName").value = defaultExportName();
+        }
 
-    stories.forEach((story, index) => {
-      lines.push("");
-      lines.push(chapterTitleLine(index));
-      lines.push("");
-      if (includeDate && story.game_calendar_text) {
-        lines.push("游戏时间：" + story.game_calendar_text);
-      }
-      if (includeCreated && story.created_at) {
-        lines.push("创建时间：" + story.created_at);
-      }
-      lines.push("");
-      const body = String(story.text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
-      lines.push(body);
-      lines.push("");
-    });
+        function chapterTitleLine(index) {
+            const t = String(customTitles[index] || "").trim() || "未命名篇章";
+            if (!$("story-numberStories").checked) return t;
+            const n = String(index + 1).padStart(2, "0");
+            return `第${n}章 ${t}`;
+        }
 
-    while (lines.length && lines[0] === "") lines.shift();
-    return lines.join("\r\n").replace(/\r\n+$/, "") + "\r\n";
-  }
+        function buildText() {
+            if (!data) throw new Error("尚未载入 JSON 文件。");
+            const stories = data.stories || [];
+            const includeDate = $("story-includeDate").checked;
+            const includeCreated = $("story-includeCreated").checked;
+            const lines = [];
 
-  function renderPreview(text) {
-    const box = $("preview");
-    box.innerHTML = "";
-    if (!text) {
-      box.setAttribute("data-empty", "1");
-      box.textContent = "选择 JSON 文件并点击“生成 TXT 预览”后，转换结果会显示在这里……";
-      return;
-    }
-    box.removeAttribute("data-empty");
-    const lines = text.split("\r\n");
-    let storyIdx = 0;
-    const titleRe = /^第\d+章\s/;
-    lines.forEach(line => {
-      const div = document.createElement("div");
-      if ($("numberStories").checked && titleRe.test(line)) {
-        div.className = "clickable-title";
-        div.dataset.index = storyIdx++;
-        div.textContent = line;
-        div.title = "点击编辑该章名称";
-        div.addEventListener("click", () => openSingleEdit(parseInt(div.dataset.index, 10)));
-      } else if (!$("numberStories").checked && storyIdx < customTitles.length &&
-                 line === (String(customTitles[storyIdx] || "").trim() || "未命名篇章")) {
-        div.className = "clickable-title";
-        div.dataset.index = storyIdx++;
-        div.textContent = line;
-        div.title = "点击编辑该章名称";
-        div.addEventListener("click", () => openSingleEdit(parseInt(div.dataset.index, 10)));
-      } else {
-        div.textContent = line || "\u00A0";
-      }
-      box.appendChild(div);
-    });
-  }
+            stories.forEach((story, index) => {
+                lines.push("");
+                lines.push(chapterTitleLine(index));
+                lines.push("");
+                if (includeDate && story.game_calendar_text) {
+                    lines.push("游戏时间：" + story.game_calendar_text);
+                }
+                if (includeCreated && story.created_at) {
+                    lines.push("创建时间：" + story.created_at);
+                }
+                lines.push("");
+                const body = String(story.text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+                lines.push(body);
+                lines.push("");
+            });
 
-  // 核心：转换并刷新界面
-  function triggerConvert() {
-    if (!data) return;
-    try {
-      validateJson(data);
-      outputText = buildText();
-      renderPreview(outputText);
-      $("downloadBtn").disabled = false;
-      $("editNamesBtn").disabled = false;
-      const chars = data.stories.reduce((n,s) => n + String(s.text || "").length, 0);
-      setStatus(`已自动生成预览：共 ${data.stories.length} 章，正文 ${chars.toLocaleString("zh-CN")} 字符。`);
-    } catch (err) {
-      setStatus("生成失败：" + err.message, false);
-    }
-  }
+            while (lines.length && lines[0] === "") lines.shift();
+            return lines.join("\r\n").replace(/\r\n+$/, "") + "\r\n";
+        }
 
-  function updateStats() {
-    const stories = (data && data.stories) || [];
-    $("storyCount").textContent = stories.length;
-    $("wordCount").textContent = stories.reduce((n,s) => n + String(s.text || "").length, 0).toLocaleString("zh-CN");
-    $("household").textContent = (data && data.household_name) || "—";
-    $("fileName").textContent = sourceName ? "当前文件：" + sourceName : "尚未选择文件";
-  }
+        function renderPreview(text) {
+            const box = $("story-preview");
+            box.innerHTML = "";
+            if (!text) {
+                box.setAttribute("data-empty", "1");
+                box.textContent = "选择 JSON 文件并点击“生成 TXT 预览”后，转换结果会显示在这里……";
+                return;
+            }
+            box.removeAttribute("data-empty");
+            const lines = text.split("\r\n");
+            let storyIdx = 0;
+            const titleRe = /^第\d+章\s/;
+            lines.forEach(line => {
+                const div = document.createElement("div");
+                if ($("story-numberStories").checked && titleRe.test(line)) {
+                    div.className = "clickable-title";
+                    div.dataset.index = storyIdx++;
+                    div.textContent = line;
+                    div.title = "点击编辑该章名称";
+                    div.addEventListener("click", () => openSingleEdit(parseInt(div.dataset.index, 10)));
+                } else if (!$("story-numberStories").checked && storyIdx < customTitles.length &&
+                    line === (String(customTitles[storyIdx] || "").trim() || "未命名篇章")) {
+                    div.className = "clickable-title";
+                    div.dataset.index = storyIdx++;
+                    div.textContent = line;
+                    div.title = "点击编辑该章名称";
+                    div.addEventListener("click", () => openSingleEdit(parseInt(div.dataset.index, 10)));
+                } else {
+                    div.textContent = line || " ";
+                }
+                box.appendChild(div);
+            });
+        }
 
-  function resetToEmpty() {
-    data = null; sourceName = ""; outputText = ""; customTitles = [];
-    $("storyCount").textContent = "0";
-    $("wordCount").textContent = "—";
-    $("household").textContent = "—";
-    $("fileName").textContent = "尚未选择文件";
-    $("exportName").value = "";
-    renderPreview("");
-    $("downloadBtn").disabled = true;
-    $("editNamesBtn").disabled = true;
-    setStatus("请选择 JSON 文件开始转换。");
-  }
+        // 核心：转换并刷新界面
+        function triggerConvert() {
+            if (!data) return;
+            try {
+                validateJson(data);
+                outputText = buildText();
+                renderPreview(outputText);
+                $("story-downloadBtn").disabled = false;
+                $("story-editNamesBtn").disabled = false;
+                const chars = data.stories.reduce((n, s) => n + String(s.text || "").length, 0);
+                setStatus(`已自动生成预览：共 ${data.stories.length} 章，正文 ${chars.toLocaleString("zh-CN")} 字符。`);
+            } catch (err) {
+                setStatus("生成失败：" + err.message, false);
+            }
+        }
 
-  // 弹窗逻辑
-  function openBatchEdit() {
-    if (!data) return;
-    singleEditIndex = -1;
-    pendingTitles = customTitles.slice();
-    $("modalTitle").textContent = "编辑章节名（共 " + pendingTitles.length + " 章）";
-    buildNameRows();
-    $("modalMask").classList.add("show");
-  }
+        function updateStats() {
+            const stories = (data && data.stories) || [];
+            $("story-storyCount").textContent = stories.length;
+            $("story-wordCount").textContent = stories.reduce((n, s) => n + String(s.text || "").length, 0).toLocaleString("zh-CN");
+            $("story-household").textContent = (data && data.household_name) || "—";
+            $("story-fileName").textContent = sourceName ? "当前文件：" + sourceName : "尚未选择文件";
+        }
 
-  function openSingleEdit(index) {
-    if (!data || !(index >= 0 && index < customTitles.length)) return;
-    singleEditIndex = index;
-    pendingTitles = customTitles.slice();
-    $("modalTitle").textContent = "编辑第 " + (index + 1) + " 章名称";
-    buildNameRows(index);
-    $("modalMask").classList.add("show");
-  }
+        function resetToEmpty() {
+            data = null; sourceName = ""; outputText = ""; customTitles = [];
+            $("story-storyCount").textContent = "0";
+            $("story-wordCount").textContent = "—";
+            $("story-household").textContent = "—";
+            $("story-fileName").textContent = "尚未选择文件";
+            $("story-exportName").value = "";
+            renderPreview("");
+            $("story-downloadBtn").disabled = true;
+            $("story-editNamesBtn").disabled = true;
+            setStatus("请选择 JSON 文件开始转换。");
+        }
 
-  function buildNameRows(onlyIndex = -1) {
-    const body = $("modalBody");
-    body.innerHTML = "";
-    const start = onlyIndex >= 0 ? onlyIndex : 0;
-    const end = onlyIndex >= 0 ? onlyIndex + 1 : pendingTitles.length;
-    for (let i = start; i < end; i++) {
-      const row = document.createElement("div");
-      row.className = "name-row";
-      const idx = document.createElement("span");
-      idx.className = "idx";
-      idx.textContent = "第" + String(i + 1).padStart(2, "0") + "章";
-      const input = document.createElement("input");
-      input.type = "text";
-      input.value = pendingTitles[i] || "";
-      input.placeholder = "未命名篇章";
-      input.dataset.index = i;
-      input.addEventListener("input", () => {
-        pendingTitles[i] = input.value;
-      });
-      row.appendChild(idx);
-      row.appendChild(input);
-      body.appendChild(row);
-    }
-    const first = body.querySelector("input");
-    if (first) setTimeout(() => { first.focus(); first.select(); }, 30);
-  }
+        // 弹窗逻辑
+        function openBatchEdit() {
+            if (!data) return;
+            singleEditIndex = -1;
+            pendingTitles = customTitles.slice();
+            $("story-modalTitle").textContent = "编辑章节名（共 " + pendingTitles.length + " 章）";
+            buildNameRows();
+            $("story-modalMask").classList.add("show");
+        }
 
-  function closeModal() {
-    $("modalMask").classList.remove("show");
-    pendingTitles = null;
-    singleEditIndex = -1;
-  }
+        function openSingleEdit(index) {
+            if (!data || !(index >= 0 && index < customTitles.length)) return;
+            singleEditIndex = index;
+            pendingTitles = customTitles.slice();
+            $("story-modalTitle").textContent = "编辑第 " + (index + 1) + " 章名称";
+            buildNameRows(index);
+            $("story-modalMask").classList.add("show");
+        }
 
-  function saveModal() {
-    if (pendingTitles) {
-      if (singleEditIndex >= 0) {
-        customTitles[singleEditIndex] = pendingTitles[singleEditIndex] || "";
-      } else {
-        customTitles = pendingTitles.slice();
-      }
-    }
-    closeModal();
-    triggerConvert(); // 保存后自动更新预览
-  }
+        function buildNameRows(onlyIndex = -1) {
+            const body = $("story-modalBody");
+            body.innerHTML = "";
+            const start = onlyIndex >= 0 ? onlyIndex : 0;
+            const end = onlyIndex >= 0 ? onlyIndex + 1 : pendingTitles.length;
+            for (let i = start; i < end; i++) {
+                const row = document.createElement("div");
+                row.className = "name-row";
+                const idx = document.createElement("span");
+                idx.className = "idx";
+                idx.textContent = "第" + String(i + 1).padStart(2, "0") + "章";
+                const input = document.createElement("input");
+                input.type = "text";
+                input.value = pendingTitles[i] || "";
+                input.placeholder = "未命名篇章";
+                input.dataset.index = i;
+                input.addEventListener("input", () => {
+                    pendingTitles[i] = input.value;
+                });
+                row.appendChild(idx);
+                row.appendChild(input);
+                body.appendChild(row);
+            }
+            const first = body.querySelector("input");
+            if (first) setTimeout(() => { first.focus(); first.select(); }, 30);
+        }
 
-  // 文件载入
-  $("chooseBtn").addEventListener("click", () => $("fileInput").click());
-  $("dropZone").addEventListener("click", () => $("fileInput").click());
-  $("dropZone").addEventListener("keydown", e => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); }
-  });
+        function closeModal() {
+            $("story-modalMask").classList.remove("show");
+            pendingTitles = null;
+            singleEditIndex = -1;
+        }
 
-  async function loadJsonFile(file) {
-    if (!file.name.toLowerCase().endsWith(".json")) {
-      setStatus("请选择 .json 文件。", false);
-      return;
-    }
-    try {
-      const parsed = JSON.parse(await file.text());
-      validateJson(parsed);
-      data = parsed;
-      sourceName = file.name;
-      resetTitles();
-      refreshExportName();
-      updateStats();
-      
-      // 自动生成预览
-      triggerConvert();
-      
-    } catch (err) {
-      setStatus("载入失败：" + err.message, false);
-      resetToEmpty();
-    }
-  }
+        function saveModal() {
+            if (pendingTitles) {
+                if (singleEditIndex >= 0) {
+                    customTitles[singleEditIndex] = pendingTitles[singleEditIndex] || "";
+                } else {
+                    customTitles = pendingTitles.slice();
+                }
+            }
+            closeModal();
+            triggerConvert(); // 保存后自动更新预览
+        }
 
-  $("fileInput").addEventListener("change", async e => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    await loadJsonFile(file);
-    e.target.value = "";
-  });
+        // 文件载入
+        $("story-chooseBtn").addEventListener("click", () => $("story-fileInput").click());
+        $("story-dropZone").addEventListener("click", () => $("story-fileInput").click());
+        $("story-dropZone").addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("story-fileInput").click(); }
+        });
 
-  const dz = $("dropZone");
-  ["dragenter","dragover"].forEach(name => dz.addEventListener(name, e => { e.preventDefault(); dz.classList.add("drag"); }));
-  ["dragleave","drop"].forEach(name => dz.addEventListener(name, e => { e.preventDefault(); dz.classList.remove("drag"); }));
-  dz.addEventListener("drop", async e => {
-    const file = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!file) return;
-    await loadJsonFile(file);
-  });
+        async function loadJsonFile(file) {
+            if (!file.name.toLowerCase().endsWith(".json")) {
+                setStatus("请选择 .json 文件。", false);
+                return;
+            }
+            try {
+                const parsed = JSON.parse(await file.text());
+                validateJson(parsed);
+                data = parsed;
+                sourceName = file.name;
+                resetTitles();
+                refreshExportName();
+                updateStats();
 
-  // 选项变更时同步
-  ["includeDate","includeCreated","numberStories"].forEach(id => {
-    $(id).addEventListener("change", () => {
-      if (outputText && data) {
-        triggerConvert();
-      }
-    });
-  });
+                // 自动生成预览
+                triggerConvert();
 
-  // 下载
-  $("downloadBtn").addEventListener("click", () => {
-    if (!outputText || !data) return;
-    const blob = new Blob(["\uFEFF", outputText], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const raw = ($("exportName").value || "").trim() || defaultExportName();
-    const base = raw.replace(/[\\/:*?"<>|]/g, "_").replace(/\.txt$/i, "");
-    a.href = url;
-    a.download = base + ".txt";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus("TXT 文件已开始下载。");
-  });
+            } catch (err) {
+                setStatus("载入失败：" + err.message, false);
+                resetToEmpty();
+            }
+        }
 
-  // 弹窗按钮
-  $("editNamesBtn").addEventListener("click", openBatchEdit);
-  $("modalClose").addEventListener("click", closeModal);
-  $("modalCancel").addEventListener("click", closeModal);
-  $("modalSave").addEventListener("click", saveModal);
-  $("modalMask").addEventListener("click", e => { if (e.target === $("modalMask")) closeModal(); });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("modalMask").classList.contains("show")) closeModal();
-  });
+        $("story-fileInput").addEventListener("change", async e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            await loadJsonFile(file);
+            e.target.value = "";
+        });
 
-  resetToEmpty();
-})();
-</script>
+        const dz = $("story-dropZone");
+        ["dragenter", "dragover"].forEach(name => dz.addEventListener(name, e => { e.preventDefault(); dz.classList.add("drag"); }));
+        ["dragleave", "drop"].forEach(name => dz.addEventListener(name, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+        dz.addEventListener("drop", async e => {
+            const file = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (!file) return;
+            await loadJsonFile(file);
+        });
 
-<style>
-#preview .clickable-title{
-  cursor:pointer; color:var(--gold2); font-weight:700;
-  border-radius:6px; padding:1px 4px; margin-left:-4px;
-  transition:background .15s;
+        // 选项变更时同步
+        ["story-includeDate", "story-includeCreated", "story-numberStories"].forEach(id => {
+            $(id).addEventListener("change", () => {
+                if (outputText && data) {
+                    triggerConvert();
+                }
+            });
+        });
+
+        // 下载
+        $("story-downloadBtn").addEventListener("click", () => {
+            if (!outputText || !data) return;
+            const blob = new Blob(["﻿", outputText], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const raw = ($("story-exportName").value || "").trim() || defaultExportName();
+            const base = raw.replace(/[\\/:*?"<>|]/g, "_").replace(/\.txt$/i, "");
+            a.href = url;
+            a.download = base + ".txt";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setStatus("TXT 文件已开始下载。");
+        });
+
+        // 弹窗按钮
+        $("story-editNamesBtn").addEventListener("click", openBatchEdit);
+        $("story-modalClose").addEventListener("click", closeModal);
+        $("story-modalCancel").addEventListener("click", closeModal);
+        $("story-modalSave").addEventListener("click", saveModal);
+        $("story-modalMask").addEventListener("click", e => { if (e.target === $("story-modalMask")) closeModal(); });
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && $("story-modalMask").classList.contains("show")) closeModal();
+        });
+
+        resetToEmpty();
+    })();
 }
-#preview .clickable-title:hover{background:#f4eadb}
-</style>
+
+/* ================================================================
+   2. 织梦/线下剧情转换模块
+   原有业务逻辑、ZIP 实现、排序/分类/命名规则完整保留，
+   DOM 查询限定在 #dreamTool 作用域内。
+   ================================================================ */
+function initDreamTool() {
+    (function () {
+        const root = document.getElementById("dreamTool");
+        const $ = id => root.querySelector("#" + id);
+        const q = sel => root.querySelector(sel);
+        const qa = sel => root.querySelectorAll(sel);
+
+        const asArray = value => Array.isArray(value) ? value : [];
+        const nonEmpty = value => value !== null && value !== undefined && String(value).trim() !== "";
+
+        function cleanText(value) {
+            if (value === null || value === undefined) return "";
+            if (typeof value === "object") return JSON.stringify(value, null, 2);
+            return String(value)
+                .replace(/\\r\\n/g, "\n")
+                .replace(/\\n/g, "\n")
+                .replace(/\\r/g, "\n")
+                .replace(/\r\n/g, "\n")
+                .replace(/\r/g, "\n");
+        }
+        function setStatus(id, message, type = "") {
+            const el = $(id);
+            el.textContent = message;
+            el.className = "status" + (type ? " " + type : "");
+        }
+        function safeName(name) {
+            let value = String(name || "未命名人物").trim();
+            value = value.replace(/[\\/:*?"<>|]/g, "_").replace(/[. ]+$/g, "");
+            return value || "未命名人物";
+        }
+        function uniqueNames(items) {
+            const used = new Map();
+            return items.map(name => {
+                const base = safeName(name);
+                const count = (used.get(base) || 0) + 1;
+                used.set(base, count);
+                return count === 1 ? base : `${base}_${count}`;
+            });
+        }
+
+        let rootData = null;
+        let people = [];
+        let stories = [];
+        let publicItems = [];
+        let previewFiles = new Map();
+        let selectedPreviewPath = "";
+
+        const KIND_LABEL = { main: "主线", branch: "分支", theater: "番外" };
+
+        function addPersonName(map, id, name) {
+            if (!nonEmpty(id) || !nonEmpty(name)) return;
+            const key = String(id);
+            if (!map.has(key)) map.set(key, new Map());
+            const candidates = map.get(key);
+            const label = String(name).trim();
+            candidates.set(label, (candidates.get(label) || 0) + 1);
+        }
+        function choosePersonName(candidates) {
+            if (candidates && candidates.size) {
+                return [...candidates.entries()].sort((a, b) => b[1] - a[1])[0][0];
+            }
+            return "未识别人物";
+        }
+        function makeActionTitle(edition, index) {
+            const choices = asArray(edition.choices);
+            const chapter = edition.source_chapter ? `第${edition.source_chapter}章` : "";
+            const firstTitle = choices.find(x => nonEmpty(x?.title))?.title || "";
+            return [chapter, firstTitle, choices.length ? `（${choices.length} 个选项）` : ""]
+                .filter(Boolean).join(" · ") || `行动预演 ${index + 1}`;
+        }
+
+        function parseJSON(rootObj) {
+            if (!rootObj || typeof rootObj !== "object" || Array.isArray(rootObj)) {
+                throw new Error("JSON 顶层必须是对象。");
+            }
+
+            // 兼容旧版根目录结构，以及新版 archives[].data 分档结构。
+            const archives = asArray(rootObj.archives);
+            const archiveData = archives
+                .map(archive => archive && typeof archive.data === "object" && !Array.isArray(archive.data) ? archive.data : null)
+                .filter(Boolean);
+            const rawStories = [
+                ...asArray(rootObj.stories),
+                ...archiveData.flatMap(data => asArray(data.stories))
+            ];
+            const editions = [
+                ...asArray(rootObj.editions),
+                ...archiveData.flatMap(data => asArray(data.editions))
+            ];
+
+            const nameMap = new Map();
+            // ID 与姓名映射只用于显示人物名称；人物身份始终由 ID 区分。
+            rawStories.forEach(story => {
+                addPersonName(nameMap, story?.owner_id, story?.owner_name);
+                addPersonName(nameMap, story?.target_id, story?.target_name);
+            });
+            editions.forEach(edition => {
+                addPersonName(nameMap, edition?.owner_id, edition?.owner_name);
+                addPersonName(nameMap, edition?.target_id, edition?.target_name);
+            });
+
+            // 新版归属规则：多人剧情优先使用 selected_participants；
+            // 普通剧情使用 owner_id + target_id；消息级 participants 作为补充归属。
+            function getStoryParticipantIds(story) {
+                const ids = new Set();
+                const selected = asArray(story?.selected_participants).filter(nonEmpty);
+
+                if (selected.length) {
+                    selected.forEach(id => ids.add(String(id)));
+                } else {
+                    if (nonEmpty(story?.owner_id)) ids.add(String(story.owner_id));
+                    if (nonEmpty(story?.target_id)) ids.add(String(story.target_id));
+                }
+
+                asArray(story?.messages).forEach(message => {
+                    asArray(message?.participants).forEach(id => {
+                        if (nonEmpty(id)) ids.add(String(id));
+                    });
+                });
+                return [...ids];
+            }
+
+            const personIds = new Set();
+            rawStories.forEach(story => {
+                if (!story || typeof story !== "object") return;
+                getStoryParticipantIds(story).forEach(id => personIds.add(id));
+            });
+
+            const personList = [...personIds].map(id => ({
+                id, name: choosePersonName(nameMap.get(id))
+            }));
+
+            const nameCount = new Map();
+            personList.forEach(person => nameCount.set(person.name, (nameCount.get(person.name) || 0) + 1));
+            personList.forEach(person => {
+                person.displayName = nameCount.get(person.name) > 1 ? `${person.name}（${person.id}）` : person.name;
+            });
+
+            const parsedStories = rawStories.map((story, index) => {
+                if (!story || typeof story !== "object") return null;
+                return {
+                    raw: story, order: index, kind: String(story.kind || ""),
+                    title: story.title || story.scene?.title || "未命名剧情",
+                    participants: getStoryParticipantIds(story)
+                };
+            }).filter(Boolean);
+
+            const parsedPublic = [];
+            editions.forEach((edition, editionIndex) => {
+                if (!edition || typeof edition !== "object") return;
+
+                if (edition.kind === "personal") {
+                    asArray(edition.days).forEach((day, dayIndex) => {
+                        asArray(day?.events).forEach((item, itemIndex) => {
+                            parsedPublic.push({
+                                type: "events", order: parsedPublic.length,
+                                date: day?.day || "", raw: item || {},
+                                title: item?.title || `七日预演 ${dayIndex + 1}-${itemIndex + 1}`
+                            });
+                        });
+                    });
+                }
+
+                if (edition.kind === "world") {
+                    asArray(edition.days).forEach((day, dayIndex) => {
+                        asArray(day?.news).forEach((item, itemIndex) => {
+                            parsedPublic.push({
+                                type: "news", order: parsedPublic.length,
+                                date: day?.day || "", raw: item || {},
+                                title: item?.title || `世界时报 ${dayIndex + 1}-${itemIndex + 1}`
+                            });
+                        });
+                    });
+                }
+
+                if (edition.kind === "actions") {
+                    parsedPublic.push({
+                        type: "actions", order: parsedPublic.length,
+                        date: edition.created_game_time || "",
+                        raw: edition, title: makeActionTitle(edition, editionIndex)
+                    });
+                }
+            });
+
+            return { people: personList, stories: parsedStories, publicItems: parsedPublic };
+        }
+
+        function renderPeopleList() {
+            const container = $("dream-peopleList");
+            container.innerHTML = "";
+
+            if (!people.length) {
+                container.innerHTML = '<span class="muted small">没有识别到人物。</span>';
+                return;
+            }
+
+            people.forEach(person => {
+                const label = document.createElement("label");
+                label.className = "person-item";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.className = "person-check";
+                checkbox.value = person.id;
+                checkbox.checked = true;
+                checkbox.addEventListener("change", refreshPreview);
+
+                const name = document.createElement("span");
+                name.className = "person-name";
+                name.textContent = person.displayName;
+
+                const id = document.createElement("span");
+                id.className = "person-id";
+                id.textContent = person.id;
+
+                name.appendChild(id);
+                label.append(checkbox, name);
+                container.appendChild(label);
+            });
+        }
+
+        function getSelectedPeople() {
+            const ids = new Set([...qa(".person-check:checked")].map(x => x.value));
+            return people.filter(person => ids.has(person.id));
+        }
+        function getSelectedStoryKinds() {
+            return new Set([...qa(".story-kind:checked")].map(x => x.value));
+        }
+        function getSelectedPublicKinds() {
+            return new Set([...qa(".public-kind:checked")].map(x => x.value));
+        }
+        function getSelectedFormat() {
+            return q('input[name="format"]:checked')?.value || "txt";
+        }
+
+        /* 将一轮用户发言及其后连续的助手回复合并为一章 */
+        function pairMessages(messages) {
+            const source = asArray(messages).filter(message => message && typeof message === "object");
+            const result = [];
+            let index = 0;
+
+            while (index < source.length) {
+                const current = source[index];
+                const role = String(current.role || "").toLowerCase();
+
+                if (role === "user") {
+                    const pair = [current];
+                    index++;
+                    // 同一轮中若助手连续返回多条消息，仍归入这一章。
+                    while (index < source.length && String(source[index].role || "").toLowerCase() === "assistant") {
+                        pair.push(source[index]);
+                        index++;
+                    }
+                    result.push(pair);
+                    continue;
+                }
+
+                // 非 user 开头的消息不丢弃，单独作为一章，避免静默遗漏原始内容。
+                result.push([current]);
+                index++;
+            }
+            return result;
+        }
+
+        function chapterTitle(pair, index, storyTitle = "") {
+            const messages = asArray(pair);
+            const explicitKeys = ["chapter_title", "title", "scene_title"];
+            let explicit = "";
+
+            for (const message of messages) {
+                for (const key of explicitKeys) {
+                    if (nonEmpty(message?.[key])) {
+                        explicit = String(message[key]).trim();
+                        break;
+                    }
+                }
+                if (explicit) break;
+            }
+
+            // 只有首章在没有独立章节标题时才回退使用剧情标题。
+            if (!explicit && index === 0 && nonEmpty(storyTitle)) explicit = String(storyTitle).trim();
+            return `第${index + 1}章${explicit ? ` ${explicit}` : ""}`;
+        }
+
+        function getStoryTitle(story) {
+            const raw = story?.raw || {};
+            // scene.title 通常是剧情记录名称；raw.title 在部分数据中可能是场景时间标题。
+            const candidates = [raw.scene?.title, raw.story_title, raw.record_title, raw.name, raw.title];
+            for (const value of candidates) {
+                if (!nonEmpty(value)) continue;
+                const title = cleanText(value).trim();
+                if (title && !/^【?第?\s*\d+年/.test(title) && !/[\[【].*(?:\d{1,2}:\d{2}|第\d+日).*[\]】]/.test(title)) return title;
+            }
+            return "未命名剧情";
+        }
+
+        function toChineseNumber(number) {
+            const digits = "零一二三四五六七八九";
+            const n = Math.max(1, Math.floor(Number(number) || 1));
+            if (n < 10) return digits[n];
+            if (n < 20) return `十${n % 10 ? digits[n % 10] : ""}`;
+            if (n < 100) return `${digits[Math.floor(n / 10)]}十${n % 10 ? digits[n % 10] : ""}`;
+            return String(n);
+        }
+
+        function renderStoryText(story, format, chapterStart = 1, volumeNumber = 1) {
+            const raw = story.raw || {};
+            const messages = asArray(raw.messages);
+            const chapters = pairMessages(messages);
+            const storyTitle = getStoryTitle(story);
+            const lines = [];
+
+            if (format === "md") {
+                const volumeLabel = toChineseNumber(volumeNumber);
+                lines.push(`## 第${volumeLabel}卷 ${storyTitle}`);
+                lines.push("");
+            }
+
+            if (!chapters.length) {
+                const heading = format === "md" ? `### 第1章 ${storyTitle}` : `第${chapterStart}章 ${storyTitle}`;
+                lines.push(heading, "", cleanText(raw.text || raw.content || "（没有消息正文）"), "");
+                return lines.join("\n");
+            }
+
+            chapters.forEach((pair, index) => {
+                const localHeading = chapterTitle(pair, index, storyTitle);
+                const heading = format === "md"
+                    ? `### ${localHeading}`
+                    : localHeading.replace(/^第\d+章/, `第${chapterStart + index}章`);
+                lines.push(heading, "");
+
+                pair.forEach(message => {
+                    const role = String(message.role || "").toLowerCase();
+                    const label = role === "user" ? "用户" : role === "assistant" ? "助手" : (message.role || "消息");
+                    const name = message.name ? `（${message.name}）` : "";
+                    const body = cleanText(message.text ?? message.content ?? message.body ?? "");
+                    const time = cleanText(message.game_time || message.time || "");
+
+                    if (format === "md") {
+                        lines.push(`**${label}${name}**`);
+                        if (time) lines.push(`> ${time}`);
+                    } else {
+                        lines.push(`【${label}${name}】`);
+                        if (time) lines.push(`时间：${time}`);
+                    }
+                    lines.push("", body || "（空消息）", "");
+                });
+            });
+            return lines.join("\n").trim() + "\n";
+        }
+
+        function getStorySortValue(story) {
+            const raw = story?.raw || {};
+            const messages = asArray(raw.messages);
+            const candidates = [
+                raw.game_time, raw.created_game_time, raw.time, raw.date, raw.datetime,
+                ...messages.map(m => m?.game_time || m?.time || m?.date)
+            ].filter(nonEmpty);
+            if (!candidates.length) return null;
+            const value = String(candidates.find(item => /第?\s*\d+\s*年/.test(String(item))) || candidates[0]);
+            const yearMatch = value.match(/第?\s*(\d+)\s*年/);
+            const dayMatch = value.match(/(?:春季|春|夏季|夏|秋季|秋|冬季|冬)\s*第?\s*(\d+)\s*日/);
+            const seasonMatch = value.match(/(春季|春|夏季|夏|秋季|秋|冬季|冬)/);
+            const timeMatch = value.match(/(?:^|\D)(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+            const seasonMap = { "春季": 1, "春": 1, "夏季": 2, "夏": 2, "秋季": 3, "秋": 3, "冬季": 4, "冬": 4 };
+            // 缺少年月日等关键字段时不伪造日期，交由缺失时间排序规则处理。
+            if (!dayMatch && !yearMatch && !timeMatch) return null;
+            const year = yearMatch ? Number(yearMatch[1]) : 0;
+            const season = seasonMatch ? seasonMap[seasonMatch[1]] : 0;
+            const day = dayMatch ? Number(dayMatch[1]) : 0;
+            const hour = timeMatch ? Number(timeMatch[1]) : 0;
+            const minute = timeMatch ? Number(timeMatch[2]) : 0;
+            const second = timeMatch && timeMatch[3] ? Number(timeMatch[3]) : 0;
+            return [year, season, day, hour, minute, second];
+        }
+
+        function sortStoriesByGameTime(items) {
+            return items.slice().sort((a, b) => {
+                const ka = getStorySortValue(a), kb = getStorySortValue(b);
+                if (!ka && !kb) return a.order - b.order;
+                if (!ka) return 1;
+                if (!kb) return -1;
+                for (let i = 0; i < Math.max(ka.length, kb.length); i++) {
+                    const diff = (ka[i] || 0) - (kb[i] || 0);
+                    if (diff) return diff;
+                }
+                return a.order - b.order;
+            });
+        }
+
+        function hasStoryContent(story) {
+            const raw = story?.raw || {};
+            const messages = asArray(raw.messages);
+            // 有对话记录时保留记录（即使个别消息正文为空，也由正文渲染逻辑标记）；
+            // 没有对话记录时，只有原始正文确实有内容才视为有效剧情。
+            if (messages.length) return true;
+            return nonEmpty(raw.text) || nonEmpty(raw.content) || nonEmpty(raw.body);
+        }
+
+        function renderStorySection(items, kind, format, chapterCounter, includeTxtSectionHeading = true) {
+            const label = KIND_LABEL[kind];
+            const lines = [];
+            // 过滤没有消息、也没有原始正文的空剧情，避免 MD 生成只有卷名的空卷。
+            items = items.filter(hasStoryContent);
+            if (!items.length) return "";
+
+            if (format === "txt") {
+                // 只有人物“完整剧情 TXT”需要主线/分支/番外分区章。
+                // 单独分类 TXT 直接输出该分类的剧情章节，不额外插入分割线章节。
+                if (includeTxtSectionHeading) {
+                    const sectionChapter = chapterCounter.value++;
+                    lines.push(
+                        `第${sectionChapter}章 【${label}剧情】`,
+                        "",
+                        "======分割线======",
+                        `以下是${label}的剧情部分。`,
+                        "======分割线======",
+                        ""
+                    );
+                }
+                items.forEach(story => {
+                    const rendered = renderStoryText(story, "txt", chapterCounter.value);
+                    if (rendered.trim()) lines.push(rendered);
+                    chapterCounter.value += Math.max(1, pairMessages(asArray(story.raw?.messages)).length);
+                    lines.push("");
+                });
+            } else {
+                items.forEach(story => {
+                    const rendered = renderStoryText(story, "md", 1, chapterCounter.value++);
+                    if (rendered.trim()) lines.push(rendered, "");
+                });
+            }
+            const result = lines.join("\n").trim();
+            return result ? result + "\n" : "";
+        }
+
+        function renderPersonStories(personStories, format) {
+            const lines = [];
+            const counter = { value: 1 };
+            ["main", "branch", "theater"].forEach(kind => {
+                const items = sortStoriesByGameTime(personStories.filter(story => story.kind === kind && hasStoryContent(story)));
+                if (!items.length) return;
+                const section = renderStorySection(items, kind, format, counter);
+                if (section.trim()) lines.push(section);
+            });
+            const result = lines.join("\n").trim();
+            return result ? result + "\n" : "";
+        }
+
+        function appendField(lines, label, value, format) {
+            if (!nonEmpty(value)) return;
+            const text = cleanText(value);
+            if (format === "md") {
+                lines.push(`**${label}**`);
+                lines.push("");
+                lines.push(text);
+            } else {
+                lines.push(`${label}：`);
+                lines.push(text);
+            }
+            lines.push("");
+        }
+
+        function renderPublicItem(item, index, format) {
+            const raw = item.raw || {};
+            const lines = [];
+            const md = format === "md";
+            const title = item.title || `${item.type} ${index + 1}`;
+
+            lines.push(md ? `## ${title}` : `【${title}】`);
+
+            // 七日预演：日期、时间、地点统一放在正文之前。
+            if (item.type === "events") {
+                if (nonEmpty(item.date)) {
+                    lines.push(`日期：${cleanText(item.date)}`);
+                }
+                if (nonEmpty(raw.time)) {
+                    lines.push(`时间：${cleanText(raw.time)}`);
+                }
+                if (nonEmpty(raw.location)) {
+                    lines.push(`地点：${cleanText(raw.location)}`);
+                }
+                lines.push("");
+
+                appendField(lines, "用户行动", raw.user_action, format);
+                appendField(lines, "NPC行动", raw.npc_action, format);
+                appendField(lines, "NPC反应", raw.npc_reaction, format);
+                appendField(lines, "预期结果", raw.expected_outcome, format);
+                appendField(lines, "事件内容", raw.content, format);
+                appendField(lines, "提示", raw.hint, format);
+            }
+
+            if (item.type === "news") {
+                if (nonEmpty(item.date)) lines.push(`日期：${cleanText(item.date)}`);
+                lines.push("");
+                appendField(lines, "标题", raw.title, format);
+                appendField(lines, "正文", raw.content ?? raw.text ?? raw.body, format);
+                appendField(lines, "来源", raw.source, format);
+                appendField(lines, "备注", raw.note, format);
+            }
+
+            if (item.type === "actions") {
+                if (nonEmpty(raw.created_game_time)) {
+                    lines.push(`生成时间：${cleanText(raw.created_game_time)}`);
+                    lines.push("");
+                }
+                if (nonEmpty(raw.source_chapter)) {
+                    appendField(lines, "来源章节", raw.source_chapter, format);
+                }
+
+                const choices = asArray(raw.choices);
+                choices.forEach((choice, choiceIndex) => {
+                    lines.push(md
+                        ? `### 选项 ${choice.id || choiceIndex + 1} · ${choice.title || "未命名选项"}`
+                        : `【选项 ${choice.id || choiceIndex + 1} · ${choice.title || "未命名选项"}】`
+                    );
+                    lines.push("");
+
+                    [["类型", choice.type], ["时间", choice.time_window], ["地点", choice.location]]
+                        .forEach(([label, value]) => {
+                            if (nonEmpty(value)) lines.push(`${label}：${cleanText(value)}`);
+                        });
+                    lines.push("");
+
+                    appendField(lines, "用户行动", choice.user_action, format);
+                    appendField(lines, "NPC行动", choice.npc_action, format);
+                    appendField(lines, "NPC反应", choice.npc_reaction, format);
+                    appendField(lines, "预期结果", choice.expected_outcome, format);
+                    appendField(lines, "风险", choice.risk, format);
+                    appendField(lines, "提示", choice.xiaomian_hint, format);
+                    appendField(lines, "其他说明", choice.description, format);
+                });
+            }
+
+            if (lines.length <= 2) {
+                lines.push("");
+                lines.push("原始内容：");
+                lines.push(JSON.stringify(raw, null, 2));
+            }
+
+            return lines.join("\n").trim() + "\n";
+        }
+
+        function renderPublicFile(items, format, title) {
+            const lines = [];
+            if (format === "md") lines.push(`# ${title}`);
+            else {
+                lines.push(title);
+                lines.push("=".repeat(Math.min(50, title.length)));
+            }
+            lines.push("");
+
+            items.forEach((item, index) => {
+                lines.push(renderPublicItem(item, index, format));
+                lines.push("");
+            });
+
+            return lines.join("\n").trim() + "\n";
+        }
+
+        /* 生成文件列表 */
+        function buildFiles(format) {
+            const files = new Map();
+            const selectedPeople = getSelectedPeople();
+            const storyKinds = getSelectedStoryKinds();
+            const publicKinds = getSelectedPublicKinds();
+            const ext = format === "md" ? "md" : "txt";
+            const usedPersonNames = uniqueNames(selectedPeople.map(p => p.name));
+
+            selectedPeople.forEach((person, index) => {
+                const folder = usedPersonNames[index];
+                const personStories = stories.filter(story =>
+                    story.participants.includes(person.id) &&
+                    storyKinds.has(story.kind) && KIND_LABEL[story.kind]
+                );
+
+                const fullText = renderPersonStories(personStories, format);
+
+                // 没有实际剧情内容时，不创建空的完整剧情文件。
+                if (fullText.trim()) {
+                    const fullName = `${person.name}_完整织梦剧情.${ext}`;
+                    files.set(`人物/${folder}/${fullName}`, fullText);
+                }
+
+                ["main", "branch", "theater"].forEach(kind => {
+                    if (!storyKinds.has(kind)) return;
+
+                    const categoryStories = sortStoriesByGameTime(personStories.filter(story => story.kind === kind));
+                    // 单独分类文件不添加 TXT 分区章节，直接从第1章开始输出剧情。
+                    const categoryText = renderStorySection(categoryStories, kind, format, { value: 1 }, false);
+                    if (!categoryText.trim()) return;
+
+                    const categoryName = KIND_LABEL[kind];
+                    const fileName = `${person.name}_仅${categoryName}.${ext}`;
+                    files.set(`人物/${folder}/${fileName}`, categoryText);
+                });
+            });
+
+            [["events", "七日预演"], ["news", "世界时报"], ["actions", "行动预演"]]
+                .forEach(([type, label]) => {
+                    if (!publicKinds.has(type)) return;
+
+                    const items = publicItems
+                        .filter(item => item.type === type)
+                        .sort((a, b) => a.order - b.order);
+                    if (!items.length) return;
+
+                    const content = renderPublicFile(items, format, label);
+                    if (content.trim()) files.set(`公共内容/${label}.${ext}`, content);
+                });
+
+            return files;
+        }
+
+        /* 预览 */
+        function refreshPreview() {
+            if (!rootData) return;
+
+            const format = getSelectedFormat();
+            // TXT + MD 时预览 TXT，单独导出时会同时生成两种格式。
+            previewFiles = buildFiles(format === "md" ? "md" : "txt");
+
+            renderFileTrees(previewFiles);
+            updateExportSummary(previewFiles);
+        }
+
+        function renderFileTrees(files) {
+            const peopleTree = $("dream-peopleTree");
+            const publicTree = $("dream-publicTree");
+            peopleTree.innerHTML = "";
+            publicTree.innerHTML = "";
+
+            const peopleEntries = new Map();
+            const publicEntries = [];
+
+            for (const [path, content] of files.entries()) {
+                if (path.startsWith("人物/")) {
+                    const parts = path.split("/");
+                    const folder = parts[1];
+                    if (!peopleEntries.has(folder)) peopleEntries.set(folder, []);
+                    peopleEntries.get(folder).push({ path, content, name: parts.slice(2).join("/") });
+                } else if (path.startsWith("公共内容/")) {
+                    publicEntries.push({ path, content, name: path.split("/").at(-1) });
+                }
+            }
+
+            if (!peopleEntries.size) {
+                peopleTree.innerHTML = '<div class="preview-empty">当前没有选中的织梦剧情文件。</div>';
+            } else {
+                for (const [folder, entries] of peopleEntries.entries()) {
+                    const details = document.createElement("details");
+                    details.className = "tree-person";
+                    details.open = false;
+
+                    const summary = document.createElement("summary");
+                    summary.textContent = folder;
+                    details.appendChild(summary);
+
+                    const fileBox = document.createElement("div");
+                    fileBox.className = "tree-files";
+                    entries.forEach(entry => fileBox.appendChild(makeTreeButton(entry)));
+
+                    details.appendChild(fileBox);
+                    peopleTree.appendChild(details);
+                }
+            }
+
+            // 没有选中任何公共内容：隐藏右侧整个公共内容栏。
+            const hasPublic = publicEntries.length > 0;
+            $("dream-publicColumn").classList.toggle("hidden", !hasPublic);
+            $("dream-previewLayout").classList.toggle("single", !hasPublic);
+
+            if (hasPublic) {
+                publicEntries.forEach(entry => publicTree.appendChild(makeTreeButton(entry)));
+            }
+
+            if (selectedPreviewPath && files.has(selectedPreviewPath)) {
+                showPreview(selectedPreviewPath);
+            } else {
+                selectedPreviewPath = "";
+                $("dream-previewTitle").textContent = "文件内容预览";
+                $("dream-previewBody").innerHTML = '<div class="preview-empty">点击结构树中的文件，即可预览对应内容。</div>';
+            }
+        }
+
+        function makeTreeButton(entry) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "tree-file";
+            button.dataset.path = entry.path;
+
+            const icon = document.createElement("span");
+            icon.className = "file-icon";
+            icon.textContent = entry.name.endsWith(".md") ? "▤" : "▧";
+
+            const text = document.createElement("span");
+            text.textContent = entry.name;
+
+            button.append(icon, text);
+            button.addEventListener("click", () => showPreview(entry.path));
+            return button;
+        }
+
+        function showPreview(path) {
+            if (!previewFiles.has(path)) return;
+
+            selectedPreviewPath = path;
+            $("dream-previewTitle").textContent = path;
+            $("dream-previewBody").textContent = previewFiles.get(path);
+
+            $("dream-singleExportBtn").disabled = false;
+
+            qa(".tree-file").forEach(button => {
+                button.classList.toggle("active", button.dataset.path === path);
+            });
+        }
+
+        function updateExportSummary(files) {
+            const format = getSelectedFormat();
+            $("dream-exportStatus").textContent =
+                `当前预览：${files.size} 个文件；已选择 ${getSelectedPeople().length} 个人物；` +
+                `织梦剧情分类 ${getSelectedStoryKinds().size} 项；公共内容 ${getSelectedPublicKinds().size} 项。` +
+                `导出格式：${format === "both" ? "TXT + MD" : format.toUpperCase()}。`;
+        }
+
+        /* ZIP：标准 ZIP STORE 格式（原样保留） */
+        const CRC_TABLE = (() => {
+            const table = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                table[n] = c >>> 0;
+            }
+            return table;
+        })();
+
+        function crc32(bytes) {
+            let crc = 0xFFFFFFFF;
+            for (let i = 0; i < bytes.length; i++) {
+                crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+            }
+            return (crc ^ 0xFFFFFFFF) >>> 0;
+        }
+        function writeU16(view, offset, value) { view.setUint16(offset, value, true) }
+        function writeU32(view, offset, value) { view.setUint32(offset, value >>> 0, true) }
+        function dosDateTime(date = new Date()) {
+            const year = Math.max(1980, date.getFullYear());
+            return {
+                dosTime: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+                dosDate: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
+            };
+        }
+
+        function createZip(files) {
+            const encoder = new TextEncoder();
+            const localParts = [];
+            const centralParts = [];
+            let localOffset = 0;
+            const timestamp = dosDateTime();
+
+            for (const [path, content] of files.entries()) {
+                const nameBytes = encoder.encode(path);
+                const dataBytes = encoder.encode(content);
+                const crc = crc32(dataBytes);
+
+                const localHeader = new Uint8Array(30 + nameBytes.length);
+                const lv = new DataView(localHeader.buffer);
+
+                writeU32(lv, 0, 0x04034b50);
+                writeU16(lv, 4, 20);
+                writeU16(lv, 6, 0x0800);
+                writeU16(lv, 8, 0);
+                writeU16(lv, 10, timestamp.dosTime);
+                writeU16(lv, 12, timestamp.dosDate);
+                writeU32(lv, 14, crc);
+                writeU32(lv, 18, dataBytes.length);
+                writeU32(lv, 22, dataBytes.length);
+                writeU16(lv, 26, nameBytes.length);
+                writeU16(lv, 28, 0);
+                localHeader.set(nameBytes, 30);
+
+                localParts.push(localHeader, dataBytes);
+
+                const centralHeader = new Uint8Array(46 + nameBytes.length);
+                const cv = new DataView(centralHeader.buffer);
+
+                writeU32(cv, 0, 0x02014b50);
+                writeU16(cv, 4, 20);
+                writeU16(cv, 6, 20);
+                writeU16(cv, 8, 0x0800);
+                writeU16(cv, 10, 0);
+                writeU16(cv, 12, timestamp.dosTime);
+                writeU16(cv, 14, timestamp.dosDate);
+                writeU32(cv, 16, crc);
+                writeU32(cv, 20, dataBytes.length);
+                writeU32(cv, 24, dataBytes.length);
+                writeU16(cv, 28, nameBytes.length);
+                writeU16(cv, 30, 0);
+                writeU16(cv, 32, 0);
+                writeU16(cv, 34, 0);
+                writeU16(cv, 36, 0);
+                writeU32(cv, 38, 0);
+                writeU32(cv, 42, localOffset);
+                centralHeader.set(nameBytes, 46);
+
+                centralParts.push(centralHeader);
+                localOffset += localHeader.length + dataBytes.length;
+            }
+
+            const centralSize = centralParts.reduce((sum, part) => sum + part.length, 0);
+            const centralOffset = localOffset;
+
+            if (files.size > 65535) throw new Error("文件数量超过标准 ZIP 格式支持的范围。");
+            if (localOffset + centralSize + 22 > 0xFFFFFFFF) throw new Error("导出文件过大。");
+
+            const endRecord = new Uint8Array(22);
+            const ev = new DataView(endRecord.buffer);
+
+            writeU32(ev, 0, 0x06054b50);
+            writeU16(ev, 4, 0);
+            writeU16(ev, 6, 0);
+            writeU16(ev, 8, files.size);
+            writeU16(ev, 10, files.size);
+            writeU32(ev, 12, centralSize);
+            writeU32(ev, 16, centralOffset);
+            writeU16(ev, 20, 0);
+
+            return new Blob([...localParts, ...centralParts, endRecord], { type: "application/zip" });
+        }
+
+        /* 下载工具 */
+        function downloadBlob(blob, fileName) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+
+        /* 批量导出 ZIP */
+        async function exportZip() {
+            if (!rootData) return;
+
+            const button = $("dream-exportBtn");
+            button.disabled = true;
+            button.textContent = "正在整理…";
+
+            try {
+                const format = getSelectedFormat();
+                const files = new Map();
+
+                if (format === "txt" || format === "both") {
+                    buildFiles("txt").forEach((value, key) => files.set(key, value));
+                }
+                if (format === "md" || format === "both") {
+                    buildFiles("md").forEach((value, key) => files.set(key, value));
+                }
+
+                if (!files.size) throw new Error("当前没有可导出的文件，请至少选择一项内容。");
+
+                setStatus("dream-exportStatus", `正在打包 ${files.size} 个文件，请稍候……`);
+                await new Promise(resolve => setTimeout(resolve, 30));
+
+                const blob = createZip(files);
+                downloadBlob(blob, "织梦剧情导出.zip");
+
+                setStatus("dream-exportStatus", `导出完成！共打包 ${files.size} 个文件。`, "success");
+            } catch (error) {
+                console.error(error);
+                setStatus("dream-exportStatus", "导出失败：" + (error.message || String(error)), "error");
+            } finally {
+                button.disabled = false;
+                button.textContent = "导出 ZIP";
+            }
+        }
+
+        /* 单独导出当前选中的文件 */
+        async function exportCurrentFile() {
+            if (!selectedPreviewPath || !rootData) {
+                setStatus("dream-exportStatus", "请先在文件结构树中选择一个文件。", "error");
+                return;
+            }
+
+            const button = $("dream-singleExportBtn");
+            button.disabled = true;
+
+            try {
+                const format = getSelectedFormat();
+
+                if (format === "txt" || format === "md") {
+                    const files = buildFiles(format);
+                    const content = files.get(selectedPreviewPath);
+
+                    if (content === undefined) throw new Error("当前文件已不存在，请重新选择。");
+
+                    const blob = new Blob([content], {
+                        type: format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8"
+                    });
+
+                    downloadBlob(blob, selectedPreviewPath.split("/").pop());
+                    setStatus("dream-exportStatus", "单独导出完成：" + selectedPreviewPath, "success");
+                } else {
+                    const txtFiles = buildFiles("txt");
+                    const mdFiles = buildFiles("md");
+                    const txtPath = selectedPreviewPath.replace(/\.txt$/i, ".txt");
+                    const mdPath = selectedPreviewPath.replace(/\.txt$/i, ".md");
+
+                    const txtContent = txtFiles.get(txtPath);
+                    const mdContent = mdFiles.get(mdPath);
+
+                    if (txtContent === undefined || mdContent === undefined) {
+                        throw new Error("无法找到当前文件对应的 TXT 或 MD 内容，请重新选择。");
+                    }
+
+                    const singleFiles = new Map();
+                    singleFiles.set(txtPath.split("/").pop(), txtContent);
+                    singleFiles.set(mdPath.split("/").pop(), mdContent);
+
+                    const blob = createZip(singleFiles);
+                    const baseName = selectedPreviewPath.split("/").pop().replace(/\.txt$/i, "");
+                    downloadBlob(blob, baseName + "_TXT和MD.zip");
+
+                    setStatus("dream-exportStatus", "单独导出完成：已将当前文件的 TXT 和 MD 两种格式打包。", "success");
+                }
+            } catch (error) {
+                console.error(error);
+                setStatus("dream-exportStatus", "单独导出失败：" + (error.message || String(error)), "error");
+            } finally {
+                button.disabled = !selectedPreviewPath;
+            }
+        }
+
+        /* 选择按钮 */
+        function setChecks(selector, checked) {
+            qa(selector).forEach(input => input.checked = checked);
+            refreshPreview();
+        }
+        $("dream-storySelectAll").addEventListener("click", () => setChecks(".story-kind", true));
+        $("dream-storyClearAll").addEventListener("click", () => setChecks(".story-kind", false));
+        $("dream-publicSelectAll").addEventListener("click", () => setChecks(".public-kind", true));
+        $("dream-publicClearAll").addEventListener("click", () => setChecks(".public-kind", false));
+        $("dream-peopleSelectAll").addEventListener("click", () => setChecks(".person-check", true));
+        $("dream-peopleClearAll").addEventListener("click", () => setChecks(".person-check", false));
+
+        qa(".story-kind,.public-kind").forEach(input => {
+            input.addEventListener("change", refreshPreview);
+        });
+        qa('input[name="format"]').forEach(input => {
+            input.addEventListener("change", refreshPreview);
+        });
+
+        $("dream-exportBtn").addEventListener("click", exportZip);
+        $("dream-singleExportBtn").addEventListener("click", exportCurrentFile);
+
+        /* 导入 JSON */
+        $("dream-jsonFile").addEventListener("change", async event => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            $("dream-fileName").textContent = file.name;
+            $("dream-exportBtn").disabled = true;
+            $("dream-singleExportBtn").disabled = true;
+            $("dream-peopleList").innerHTML = '<span class="muted small">正在读取……</span>';
+            $("dream-peopleTree").innerHTML = '<div class="preview-empty">正在读取……</div>';
+            $("dream-publicTree").innerHTML = '<div class="preview-empty">正在读取……</div>';
+            $("dream-previewTitle").textContent = "文件内容预览";
+            $("dream-previewBody").innerHTML = '<div class="preview-empty">正在读取 JSON……</div>';
+            setStatus("dream-importStatus", "正在读取 JSON 文件……");
+
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                const result = parseJSON(parsed);
+
+                rootData = parsed;
+                people = result.people;
+                stories = result.stories;
+                publicItems = result.publicItems;
+                selectedPreviewPath = "";
+                previewFiles = new Map();
+
+                renderPeopleList();
+                $("dream-exportBtn").disabled = false;
+
+                setStatus(
+                    "dream-importStatus",
+                    `导入成功：${file.name}。识别到 ${people.length} 个人物、` +
+                    `${stories.length} 条织梦剧情、${publicItems.length} 条公共内容。`,
+                    "success"
+                );
+
+                refreshPreview();
+            } catch (error) {
+                console.error(error);
+                rootData = null;
+                people = [];
+                stories = [];
+                publicItems = [];
+                previewFiles.clear();
+                selectedPreviewPath = "";
+
+                $("dream-peopleList").innerHTML = '<span class="muted small">JSON 读取失败。</span>';
+                $("dream-exportBtn").disabled = true;
+                $("dream-singleExportBtn").disabled = true;
+
+                setStatus(
+                    "dream-importStatus",
+                    "导入失败：" + (error.message || String(error)) + "。请检查文件是否为有效 JSON。",
+                    "error"
+                );
+            }
+        });
+    })();
+}
+
+/* ================================================================
+   3. 顶部标签切换：两个工具常驻 DOM，仅通过 hidden 切换，
+   不重新初始化、不丢失任何已导入数据与设置。
+   ================================================================ */
+function initTabSwitch() {
+    const tabs = document.querySelectorAll(".tab");
+    const storyTool = document.getElementById("storyTool");
+    const dreamTool = document.getElementById("dreamTool");
+
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+        const showStory = tab.dataset.target === "storyTool";
+        storyTool.hidden = !showStory;
+        dreamTool.hidden = showStory;
+        tabs.forEach(item => {
+            const yes = item === tab;
+            item.classList.toggle("active", yes);
+            item.setAttribute("aria-selected", yes ? "true" : "false");
+        });
+    }));
+}
+
+initStoryTool();
+initDreamTool();
+initTabSwitch();
+
+</script>
 </body>
+
 </html>
