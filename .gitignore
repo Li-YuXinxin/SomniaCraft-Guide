@@ -6,7 +6,7 @@
 # 忽略本地 HTML 网页
 somniacraft-world-book.html
 SomniaCraft使用指南.html
-StoryJSONtoTXT.html
+剧情JSON转TXT.html
 
 # 忽略视频
 assets/videos/*.mp4
