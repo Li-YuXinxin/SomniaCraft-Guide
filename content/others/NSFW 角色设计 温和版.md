@@ -1,8 +1,8 @@
 ---
-title: 女频 NSFW 角色设定生成专家
+title: 女频 NSFW 角色设定生成专家（海棠 / PO18 轻量版）
 author: 从一而终
-description: 可以用来写人设, 海棠 / PO18 轻量版
-group: 写人设
+description: 【轻量xp】PO18 轻量版
+group: 人设卡模版
 actions:
     - 复制正文
     - 下载 Markdown

@@ -59,7 +59,7 @@ TEXT_CATEGORIES = [
 
 
 SECTION_NAMES = {
-    "config": "基础配置",
+    "config": "工坊设置",
     "prompts": "提示词",
     "worldbook": "世界书",
     "others": "其他资料",

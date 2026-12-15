@@ -1214,7 +1214,7 @@ a.nav-item {
 
         <div class="brand">
             <div class="brand-name">SomniaCraft</div>
-            <div class="brand-subtitle">SIMS 4 · AI GUIDE</div>
+            <div class="brand-subtitle">使用指南</div>
         </div>
 
         <div class="nav-group">
@@ -1236,7 +1236,7 @@ a.nav-item {
 
             <button class="nav-item" data-page="config">
                 <span class="nav-icon">⚙</span>
-                基础配置
+                工坊设置
             </button>
 
             <button class="nav-item" data-page="text">
@@ -1275,14 +1275,14 @@ a.nav-item {
 
             <a class="nav-item" href="StoryJSONtoTXT.html" target="_blank">
                 <span class="nav-icon">⤓</span>
-                故事 JSON 转 TXT
+                剧情 JSON 转 TXT
             </a>
         </div>
 
         <div class="sidebar-footer">
             SomniaCraft 使用指南
             <br>
-            让创造与记录更加自由
+            由 Yolo 整理汇总(群文件、群精华)
         </div>
 
     </aside>
@@ -1308,13 +1308,13 @@ a.nav-item {
             <section class="page active" id="page-home">
 
                 <div class="hero">
-                    <div class="hero-tag">SIMS 4 · AI KNOWLEDGE BASE</div>
+                    <div class="hero-tag">SomniaCraft ·  Guide</div>
 
                     <h1>欢迎来到 SomniaCraft</h1>
 
                     <p>
-                        这里收录了 Sims 4 相关的 AI 提示词、世界书、
-                        基础配置与使用教程。你可以通过分类浏览资料，
+                        这里收录了 SomniaCraft 相关的 AI 提示词、世界书、
+                        工坊设置与使用教程。你可以通过分类浏览资料，
                         也可以直接搜索需要的内容。
                     </p>
 
@@ -1340,10 +1340,10 @@ a.nav-item {
             </section>
 
 
-            <!-- 基础配置 -->
+            <!-- 工坊设置 -->
 
             <section class="page" id="page-config">
-                <h1 class="page-title">基础配置</h1>
+                <h1 class="page-title">工坊设置</h1>
                 <p class="page-description">软件配置、参数设置与环境准备。</p>
                 <div class="toolbar" id="configGroupFilters"></div>
                 <div class="group-description" id="configGroupDescription"></div>
@@ -1421,7 +1421,7 @@ a.nav-item {
 
                     <select id="searchSection" class="filter-select">
                         <option value="">全部栏目</option>
-                        <option value="config">基础配置</option>
+                        <option value="config">工坊设置</option>
                         <option value="prompts">提示词</option>
                         <option value="worldbook">世界书</option>
                         <option value="others">其他资料</option>
@@ -1509,7 +1509,7 @@ const TEXT_CATEGORIES = [
 ];
 
 const SECTION_NAMES = {
-    config: "基础配置",
+    config: "工坊设置",
     prompts: "提示词",
     worldbook: "世界书",
     others: "其他资料",
@@ -2322,7 +2322,7 @@ function renderHome() {
     const categories = [
         {
             id: "config",
-            name: "基础配置",
+            name: "工坊设置",
             description: "软件、环境与参数设置",
             icon: "⚙"
         },
@@ -2553,7 +2553,7 @@ function renderSectionPages() {
     renderDocumentList(
         "configList",
         ALL_DOCUMENTS.filter(item => item.section === "config"),
-        "暂无基础配置资料",
+        "暂无工坊设置资料",
         false,
         "config"
     );
@@ -2971,7 +2971,7 @@ function runSearch() {
 const PAGE_NAMES = {
     home: "首页",
     search: "搜索资料",
-    config: "基础配置",
+    config: "工坊设置",
     text: "文字提示词",
     image: "生图提示词",
     worldbook: "世界书",

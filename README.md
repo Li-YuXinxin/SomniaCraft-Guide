@@ -1,7 +1,7 @@
 SomniaCraft 使用指南与维护手册
 ==============================
 
-欢迎使用 **SomniaCraft** AI 知识库与指南项目！本项目用于收录和管理 Sims 4 相关的 AI 提示词、世界书、基础配置与使用教程。
+欢迎使用 **SomniaCraft** AI 知识库与指南项目！本项目用于收录和管理 Sims 4 相关的 AI 提示词、世界书、工坊设置与使用教程。
 
 ---
 
@@ -17,7 +17,7 @@ SomniaCraft 使用指南与维护手册
 所有资料均以 Markdown (`.md`) 文件的形式存放在 `content/` 目录下。
 
 1. **选择对应分类文件夹**：
-   - `content/config/` — 基础配置
+   - `content/config/` — 工坊设置
    - `content/prompts/text/` — 文字提示词
    - `content/prompts/image/` — 生图提示词
    - `content/worldbook/` — 世界书
@@ -55,7 +55,7 @@ SomniaCraft 使用指南与维护手册
 ```json
 {
     "worldbook": {
-        "原版世界观设定": {
+        "【原版】无国界城邦独立自治版世界观": {
             "text": "这里是组别的文字描述说明...",
             "image": "assets/images/example.png"
         }
