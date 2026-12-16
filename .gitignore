@@ -7,8 +7,8 @@ somniacraft-world-book.html
 SomniaCraft使用指南.html
 SomniaCraft使用指南1215更新.html
 
-# 忽略视频
-assets/videos/*.mp4
+# 忽略本地附件
+/assets/
 
 # 忽略系统或编辑器自动生成的隐藏文件
 .vscode/

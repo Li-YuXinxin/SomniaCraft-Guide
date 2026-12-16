@@ -540,6 +540,21 @@ a.nav-item {
     border-radius: 20px;
 }
 
+.doc-tag.tag-family {
+    background: #e7f5ec;
+    color: #2f7d52;
+}
+
+.doc-tag.tag-character {
+    background: #fdeef2;
+    color: #b6456b;
+}
+
+.doc-tag.tag-unknown {
+    background: #f0eef3;
+    color: #8e879a;
+}
+
 .doc-card-footer {
     border-top: 1px solid #f1eef5;
     padding: 9px 17px;
@@ -549,12 +564,457 @@ a.nav-item {
     font-size: 11px;
 }
 
+.character-card {
+    cursor: pointer;
+}
+
+.character-fields {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #ece7f4;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.character-field-label {
+    color: #62577b;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.6;
+}
+
+.character-field-content {
+    color: #4f495b;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.character-field-content > :first-child {
+    margin-top: 0;
+}
+
+.character-field-content > :last-child {
+    margin-bottom: 0;
+}
+
+.character-field-content p {
+    margin: 5px 0;
+}
+
+.character-field-content h1,
+.character-field-content h2,
+.character-field-content h3,
+.character-field-content h4,
+.character-field-content h5,
+.character-field-content h6 {
+    color: #51466d;
+    font-size: 13px;
+    margin: 9px 0 5px;
+}
+
+.character-field-content ul,
+.character-field-content ol {
+    margin: 5px 0;
+    padding-left: 20px;
+}
+
+.character-field-content li {
+    margin: 3px 0;
+}
+
+.character-field-content blockquote {
+    border-left: 3px solid #d8cdec;
+    margin: 8px 0;
+    padding: 2px 0 2px 12px;
+    color: #85808f;
+}
+
+.character-field-content pre {
+    background: #f7f5fa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 8px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.character-field-content code {
+    background: #f2eff7;
+    border-radius: 4px;
+    padding: 1px 4px;
+    color: #6d579d;
+}
+
+.character-field-content pre code {
+    background: transparent;
+    padding: 0;
+    color: #514b5b;
+}
+
+.character-field-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0;
+    font-size: 12px;
+}
+
+.character-field-content th,
+.character-field-content td {
+    border: 1px solid #e9e4f2;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
 .doc-card.with-preview .doc-preview {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     background: #f2eff7;
     display: block;
+}
+
+/* =========================================================
+   首页更新日志
+========================================================= */
+
+.changelog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.changelog-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.changelog-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #51466d;
+    font-weight: 700;
+    font-size: 14px;
+    user-select: none;
+    background-color: var(--border);
+}
+
+.changelog-summary::-webkit-details-marker {
+    display: none;
+}
+
+.changelog-summary::before {
+    content: "▸";
+    color: var(--purple);
+    font-size: 12px;
+    flex: 0 0 auto;
+    transition: transform .2s;
+}
+
+.changelog-item[open] .changelog-summary::before {
+    transform: rotate(90deg);
+}
+
+.changelog-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.changelog-date {
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.changelog-content {
+    border-top: 1px solid #f1eef5;
+    padding: 18px 22px 20px;
+    color: #4f495b;
+    font-size: 14px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.changelog-content h1,
+.changelog-content h2,
+.changelog-content h3,
+.changelog-content h4 {
+    color: #50466a;
+    margin-top: 1.2em;
+    margin-bottom: .6em;
+}
+
+.changelog-content > :first-child {
+    margin-top: 0;
+}
+
+.changelog-content > :last-child {
+    margin-bottom: 0;
+}
+
+.changelog-content h1 {
+    font-size: 21px;
+}
+
+.changelog-content h2 {
+    font-size: 18px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 7px;
+}
+
+.changelog-content h3 {
+    font-size: 15px;
+}
+
+.changelog-content p {
+    margin: 10px 0;
+    line-height: 1.9;
+}
+
+.changelog-content ul,
+.changelog-content ol {
+    padding-left: 24px;
+    margin: 8px 0;
+}
+
+.changelog-content li {
+    margin: 4px 0;
+}
+
+.changelog-content blockquote {
+    border-left: 3px solid #d8cdec;
+    margin: 12px 0;
+    padding: 4px 0 4px 16px;
+    color: #8a8496;
+}
+
+.changelog-content blockquote p {
+    margin: 5px 0;
+}
+
+.changelog-content pre {
+    background: #f7f5fa;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+    overflow-x: auto;
+}
+
+.changelog-content pre:hover .code-copy-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.changelog-content code {
+    background: #f2eff7;
+    border-radius: 4px;
+    padding: 2px 5px;
+    color: #6d579d;
+}
+
+.changelog-content pre code {
+    background: transparent;
+    padding: 0;
+    color: #514b5b;
+}
+
+.changelog-content table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.changelog-content th,
+.changelog-content td {
+    padding: 7px 12px;
+    border-bottom: 1px solid #e9e4f2;
+    text-align: left;
+    vertical-align: top;
+}
+
+.changelog-content th {
+    border-bottom: 2px solid #d8cdec;
+    color: #50466a;
+}
+
+.changelog-content .table-wrap {
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+/* =========================================================
+   Markdown 大纲悬浮侧边栏
+========================================================= */
+
+.outline-widget {
+    position: fixed;
+    z-index: 130;
+    display: none;
+    max-width: calc(100vw - 16px);
+}
+
+.outline-toggle {
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: #fff;
+    color: var(--purple-dark);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 13px;
+    cursor: pointer;
+    box-shadow: 0 5px 18px rgba(91, 72, 130, .14);
+    white-space: nowrap;
+}
+
+.outline-toggle:hover {
+    background: var(--purple-light);
+    border-color: #d8cdec;
+}
+
+.outline-widget.collapsed .outline-panel {
+    display: none;
+}
+
+.outline-widget:not(.collapsed) .outline-toggle {
+    display: none;
+}
+
+.outline-panel {
+    width: 240px;
+    max-width: calc(100vw - 16px);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(60, 40, 90, .18);
+    overflow: hidden;
+}
+
+.outline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--purple-pale);
+    border-bottom: 1px solid var(--border);
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+}
+
+.outline-header-title {
+    color: var(--purple-dark);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.outline-collapse-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 17px;
+    line-height: 1;
+    padding: 0 3px;
+    cursor: pointer;
+}
+
+.outline-collapse-btn:hover {
+    color: var(--purple-dark);
+}
+
+.outline-list {
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+}
+
+.outline-item {
+    position: relative;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #6d6778;
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 6px 8px;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.outline-item.depth-0 {
+    color: #51466d;
+    font-weight: 700;
+}
+
+.outline-item.depth-0:not(:first-child) {
+    margin-top: 5px;
+}
+
+.outline-item.depth-1 {
+    color: #777082;
+}
+
+.outline-item.depth-2,
+.outline-item.depth-3,
+.outline-item.depth-4,
+.outline-item.depth-5 {
+    color: #8f8899;
+    font-size: 11.5px;
+}
+
+.outline-item:not(.depth-0)::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--outline-indent, 8px) - 7px);
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: #e7e1f1;
+    border-radius: 1px;
+}
+
+.outline-item:hover {
+    background: var(--purple-pale);
+    color: var(--purple-dark);
+}
+
+.outline-item.active {
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    font-weight: 700;
+}
+
+@media (max-width: 760px) {
+    .outline-panel {
+        width: 210px;
+    }
+
+    .outline-list {
+        max-height: 45vh;
+    }
 }
 
 /* =========================================================
@@ -606,6 +1066,43 @@ a.nav-item {
     background: var(--purple-light);
     color: var(--purple-dark);
     border-color: #d8cdec;
+}
+
+.char-map-groups {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.char-map-all {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.char-map-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.char-map-group-label {
+    flex: 0 0 36px;
+    padding: 7px 0;
+    color: #aaa4b3;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    line-height: 1.8;
+}
+
+.char-map-group-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
 }
 
 .group-description {
@@ -1254,6 +1751,11 @@ a.nav-item {
                 世界书
             </button>
 
+            <button class="nav-item" data-page="characters">
+                <span class="nav-icon">♙</span>
+                角色档案
+            </button>
+
             <button class="nav-item" data-page="others">
                 <span class="nav-icon">◇</span>
                 其他资料
@@ -1344,6 +1846,13 @@ a.nav-item {
 
                 <div class="doc-grid1" id="recentDocuments"></div>
 
+                <div class="section-heading">
+                    <h2>更新日志</h2>
+                    <small>最近的更新记录</small>
+                </div>
+
+                <div class="changelog-list" id="changelogList"></div>
+
             </section>
 
 
@@ -1390,6 +1899,19 @@ a.nav-item {
             </section>
 
 
+            <!-- 角色档案 -->
+
+            <section class="page" id="page-characters">
+                <h1 class="page-title">角色档案</h1>
+                <p class="page-description">按模拟人生 4 地图分类的家庭与角色档案。</p>
+                <div class="toolbar" id="charactersMapFilters"></div>
+                <div class="toolbar" id="charactersTypeFilters"></div>
+                <div class="toolbar" id="charactersFamilyFilters"></div>
+                <div class="result-count" id="charactersCount"></div>
+                <div id="charactersList"></div>
+            </section>
+
+
             <!-- 其他资料 -->
 
             <section class="page" id="page-others">
@@ -1431,6 +1953,7 @@ a.nav-item {
                         <option value="config">工坊设置</option>
                         <option value="prompts">提示词</option>
                         <option value="worldbook">世界书</option>
+                        <option value="characters">角色档案</option>
                         <option value="others">其他资料</option>
                         <option value="tutorials">使用教程</option>
                     </select>
@@ -1482,6 +2005,23 @@ a.nav-item {
 
 <button class="back-to-top" id="backToTop" aria-label="回到顶部">↑</button>
 
+<div class="outline-widget collapsed" id="outlineWidget">
+    <button type="button" class="outline-toggle" id="outlineToggle">☰ 大纲</button>
+
+    <div class="outline-panel" id="outlinePanel">
+        <div class="outline-header" id="outlineDragHandle">
+            <span class="outline-header-title">大纲</span>
+            <button
+                type="button"
+                class="outline-collapse-btn"
+                id="outlineCollapseBtn"
+                aria-label="折叠大纲"
+            >−</button>
+        </div>
+        <div class="outline-list" id="outlineList"></div>
+    </div>
+</div>
+
 
 <script>
 "use strict";
@@ -1493,6 +2033,7 @@ a.nav-item {
 const DATA = __DATA__;
 const ALL_DOCUMENTS = DATA.documents;
 const GROUP_DESCRIPTIONS = DATA.groups;
+const CHANGELOGS = DATA.changelogs || [];
 
 const TEXT_CATEGORIES = [
     "故事剧情",
@@ -1519,6 +2060,7 @@ const SECTION_NAMES = {
     config: "工坊设置",
     prompts: "提示词",
     worldbook: "世界书",
+    characters: "角色档案",
     others: "其他资料",
     tutorials: "使用教程"
 };
@@ -1527,11 +2069,71 @@ const SECTION_ICONS = {
     config: "⚙",
     prompts: "✎",
     worldbook: "▤",
+    characters: "♙",
     others: "◇",
     tutorials: "☷"
 };
 
+const CHARACTER_MAP_GROUPS = [
+    {
+        name: "本体",
+        maps: [
+            "柳溪",
+            "绿洲之泉"
+        ]
+    },
+    {
+        name: "EP",
+        maps: [
+            "温登堡",
+            "圣米舒诺",
+            "虎斑湾",
+            "太阳谷",
+            "苏拉尼岛",
+            "布莱切斯特",
+            "常青港",
+            "树影斑驳山",
+            "贝格利亨福德",
+            "科珀代尔",
+            "圣西果亚",
+            "栗树岭",
+            "托马朗",
+            "恋爱之城",
+            "渡鸦之森",
+            "北港",
+            "悦诗绿境",
+            "吉比角",
+            "安达里昂"
+        ]
+    },
+    {
+        name: "GP",
+        maps: [
+            "遗忘山谷",
+            "诡奇小镇",
+            "微光溪流",
+            "托尔托萨",
+            "月亮木工厂"
+        ]
+    },
+    {
+        name: "未分类",
+        maps: [
+            "未分类"
+        ]
+    }
+];
+
+const CHARACTER_MAPS = [].concat(
+    ...CHARACTER_MAP_GROUPS.map(group => group.maps)
+);
+
+const CHARACTER_TAGS = ["家庭", "角色"];
+
 let currentCategory = "";
+let currentCharacterMap = "";
+let currentCharacterTag = "";
+let currentCharacterFamily = "";
 let currentSectionGroup = {
     config: "",
     worldbook: "",
@@ -1668,6 +2270,7 @@ function inlineMarkdown(source) {
 
             if (
                 !safeUrl.startsWith("data:image/") &&
+                !safeUrl.startsWith("assets/") &&
                 !safeUrl.startsWith("http://") &&
                 !safeUrl.startsWith("https://")
             ) {
@@ -1731,7 +2334,12 @@ function renderMarkdown(source) {
     }
 
     function serializeList(node) {
-        let result = `<${node.type}>`;
+        const startAttr =
+            node.type === "ol" && node.start && node.start !== 1
+                ? ` start="${node.start}"`
+                : "";
+
+        let result = `<${node.type}${startAttr}>`;
 
         for (const item of node.items) {
             const task = taskMatchOf(item.text);
@@ -1769,8 +2377,13 @@ function renderMarkdown(source) {
         listStack = [];
     }
 
-    function openList(indent, type, text) {
-        const node = { type, indent, items: [] };
+    function openList(indent, type, text, start = 1) {
+        const node = {
+            type,
+            indent,
+            start: type === "ol" ? (Number(start) || 1) : 1,
+            items: []
+        };
 
         // 有父列表时，新列表挂到父级最后一个列表项下面
         if (listStack.length) {
@@ -1786,7 +2399,7 @@ function renderMarkdown(source) {
         node.items.push({ text, children: [] });
     }
 
-    function addListItem(indent, type, text) {
+    function addListItem(indent, type, text, start = 1) {
         // 容许 1 个空格的缩进误差，避免 "   -" 和 "    -" 被当成两级
         while (listStack.length) {
             const top = listStack[listStack.length - 1];
@@ -1811,7 +2424,7 @@ function renderMarkdown(source) {
             }
         }
 
-        openList(indent, type, text);
+        openList(indent, type, text, start);
     }
 
     function flushQuote() {
@@ -1989,13 +2602,18 @@ function renderMarkdown(source) {
         }
 
         // 有序列表
-        const ordered = trimmed.match(/^\d+\.\s+(.+)$/);
+        const ordered = trimmed.match(/^(\d+)\.\s+(.+)$/);
 
         if (ordered) {
             flushParagraph();
             flushQuote();
 
-            addListItem(indent, "ol", ordered[1]);
+            addListItem(
+                indent,
+                "ol",
+                ordered[2],
+                Number(ordered[1])
+            );
             continue;
         }
 
@@ -2078,6 +2696,18 @@ function downloadAttachment(attachment) {
 }
 
 
+function downloadCharacterJSON(id) {
+    const item = getDocument(id);
+
+    if (!item) {
+        showToast("找不到这张卡片");
+        return;
+    }
+
+    downloadAttachment(item.json_attachment);
+}
+
+
 function downloadMarkdown(item) {
     downloadFile(
         item.content || "",
@@ -2106,15 +2736,14 @@ function downloadTxt(item) {
 ========================================================= */
 
 async function copyDocument(item) {
-    // 复制 Markdown 原文：保留标题、加粗、列表等标记，便于直接粘贴到提示词里。
-    // item.content 已由 build.py 去掉 frontmatter，直接用正文即可。
-    const text = String(item.content || "").trim();
+    // 复制 TXT 格式的纯文本：与“下载 TXT”使用相同的 Markdown 转纯文本逻辑。
+    const text = markdownToText(item.content || "").trim();
 
     try {
         if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(text);
 
-            showToast("已复制正文内容");
+            showToast("已复制 TXT 格式正文");
             return;
         }
     } catch (error) {
@@ -2149,7 +2778,7 @@ async function copyDocument(item) {
     textarea.remove();
 
     if (success) {
-        showToast("已复制正文内容");
+        showToast("已复制 TXT 格式正文");
     } else {
         showToast("复制失败，请手动选择正文复制");
     }
@@ -2200,7 +2829,88 @@ async function copyCodeBlock(button, encodedText) {
    七、卡片生成
 ========================================================= */
 
+function characterTagHTML(item) {
+    if (!item || item.section !== "characters") return "";
+
+    const tag = String(item.tag || "").trim();
+
+    if (tag === "家庭") {
+        return '<span class="doc-tag tag-family">家庭</span>';
+    }
+
+    if (tag === "角色") {
+        return '<span class="doc-tag tag-character">角色</span>';
+    }
+
+    return '<span class="doc-tag tag-unknown">未标注</span>';
+}
+
+
+function characterCard(item) {
+    const descHTML = item.description
+        ? `
+            <div
+                class="doc-card-description"
+                data-desc="${escapeHTML(item.description)}"
+            >
+                ${descBreaks(item.description)}
+            </div>
+        `
+        : "";
+
+    const fieldsHTML = (item.fields || []).map(field => `
+        <div class="character-field">
+            <div class="character-field-label">
+                ${escapeHTML(field.label || "")}：
+            </div>
+            <div class="character-field-content">
+                ${renderMarkdown(field.value || "")}
+            </div>
+        </div>
+    `).join("");
+
+    return `
+        <article
+            class="doc-card character-card"
+            onclick="downloadCharacterJSON('${escapeHTML(item.id)}')"
+            title="点击下载 JSON"
+        >
+            <div class="doc-card-body">
+                <div class="doc-card-title">
+                    ${escapeHTML(item.title)}
+                </div>
+
+                ${descHTML}
+
+                <div class="doc-card-meta">
+                    <span class="doc-tag">
+                        ${escapeHTML(item.category)}
+                    </span>
+
+                    ${characterTagHTML(item)}
+
+                    <span>作者：${escapeHTML(item.author)}</span>
+                </div>
+
+                <div class="character-fields">
+                    ${fieldsHTML}
+                </div>
+            </div>
+
+            <div class="doc-card-footer">
+                <span>${escapeHTML(SECTION_NAMES[item.section] || "资料")}</span>
+                <span>${escapeHTML(item.updated || "")}</span>
+            </div>
+        </article>
+    `;
+}
+
+
 function docCard(item, showPreview = false) {
+    if (item && item.section === "characters") {
+        return characterCard(item);
+    }
+
     // 只有生图提示词栏目允许在资料卡片中显示预览图。
     const preview = showPreview && item.type === "image" && item.preview_data
         ? `<img class="doc-preview" src="${item.preview_data}" alt="${escapeHTML(item.title)}" loading="lazy">`
@@ -2235,6 +2945,8 @@ function docCard(item, showPreview = false) {
                     <span class="doc-tag">
                         ${escapeHTML(item.category)}
                     </span>
+
+                    ${characterTagHTML(item)}
 
                     <span>作者：${escapeHTML(item.author)}</span>
                 </div>
@@ -2405,6 +3117,41 @@ document.getElementById("homeCategories").innerHTML =
         recent,
         "还没有收录任何资料"
     );
+
+    renderChangelogs();
+}
+
+
+function renderChangelogs() {
+    const container = document.getElementById("changelogList");
+    if (!container) return;
+
+    if (!CHANGELOGS.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <div class="empty-title">暂无更新日志</div>
+                <div>新的更新记录会显示在这里。</div>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = CHANGELOGS.map((log, index) => `
+        <details class="changelog-item" ${index === 0 ? "open" : ""}>
+            <summary class="changelog-summary">
+                <span class="changelog-title">
+                    ${escapeHTML(log.title || "")}
+                </span>
+                <span class="changelog-date">
+                    ${escapeHTML(log.date || "")}
+                </span>
+            </summary>
+            <div class="changelog-content">
+                ${renderMarkdown(log.content || "")}
+            </div>
+        </details>
+    `).join("");
 }
 
 
@@ -2535,6 +3282,11 @@ function renderGroupFilters(containerId, section, allDocs) {
 
     const groupDocs = allDocs.filter(item => item.section === section);
     const uniqueGroups = [...new Set(groupDocs.map(item => item.group).filter(Boolean))].sort();
+    const counts = {};
+
+    uniqueGroups.forEach(group => {
+        counts[group] = groupDocs.filter(item => item.group === group).length;
+    });
 
     container.innerHTML = `
         <button
@@ -2542,6 +3294,7 @@ function renderGroupFilters(containerId, section, allDocs) {
             onclick="updateGroupFilter('${section}', '')"
         >
             全部
+            <span>(${groupDocs.length})</span>
         </button>
 
         ${uniqueGroups.map(group => `
@@ -2550,6 +3303,7 @@ function renderGroupFilters(containerId, section, allDocs) {
                 onclick="updateGroupFilter('${section}', '${escapeHTML(group)}')"
             >
                 ${escapeHTML(group)}
+                <span>(${counts[group] || 0})</span>
             </button>
         `).join("")}
     `;
@@ -2603,6 +3357,233 @@ function renderSectionPages() {
 
     renderTextCategoryFilters();
     renderTextDocuments("");
+    renderCharacters();
+}
+
+
+/* =========================================================
+   九、角色档案
+========================================================= */
+
+function selectCharacterMap(map) {
+    currentCharacterMap = map || "";
+    currentCharacterFamily = "";
+    renderCharacters();
+}
+
+
+function selectCharacterTag(tag) {
+    currentCharacterTag = tag || "";
+    currentCharacterFamily = "";
+    renderCharacters();
+}
+
+
+function selectCharacterFamily(family) {
+    currentCharacterFamily = family || "";
+    currentCharacterTag = "";
+    renderCharacters();
+}
+
+
+function renderCharacterMapFilters() {
+    const container = document.getElementById("charactersMapFilters");
+    if (!container) return;
+
+    const allDocs = ALL_DOCUMENTS.filter(item => item.section === "characters");
+    const counts = {};
+
+    CHARACTER_MAPS.forEach(map => {
+        counts[map] = allDocs.filter(item => item.category === map).length;
+    });
+
+    const groupsHTML = CHARACTER_MAP_GROUPS.map(group => `
+        <div class="char-map-group">
+            <span class="char-map-group-label">
+                ${escapeHTML(group.name)}
+            </span>
+
+            <div class="char-map-group-chips">
+                ${group.maps.map(map => `
+                    <button
+                        class="filter-chip ${currentCharacterMap === map ? "active" : ""}"
+                        onclick="selectCharacterMap('${escapeHTML(map)}')"
+                    >
+                        ${escapeHTML(map)}
+                        <span>(${counts[map] || 0})</span>
+                    </button>
+                `).join("")}
+            </div>
+        </div>
+    `).join("");
+
+    container.innerHTML = `
+        <div class="char-map-groups">
+            <div class="char-map-all">
+                <button
+                    class="filter-chip ${!currentCharacterMap ? "active" : ""}"
+                    onclick="selectCharacterMap('')"
+                >
+                    全部
+                    <span>(${allDocs.length})</span>
+                </button>
+            </div>
+
+            ${groupsHTML}
+        </div>
+    `;
+}
+
+
+function renderCharacterTypeFilters(mapDocs) {
+    const container = document.getElementById("charactersTypeFilters");
+    if (!container) return;
+
+    const counts = {};
+
+    CHARACTER_TAGS.forEach(tag => {
+        counts[tag] = mapDocs.filter(item => item.tag === tag).length;
+    });
+
+    container.innerHTML = `
+        <button
+            class="filter-chip ${!currentCharacterTag ? "active" : ""}"
+            onclick="selectCharacterTag('')"
+        >
+            全部
+            <span>(${mapDocs.length})</span>
+        </button>
+
+        ${CHARACTER_TAGS.map(tag => `
+            <button
+                class="filter-chip ${currentCharacterTag === tag ? "active" : ""}"
+                onclick="selectCharacterTag('${escapeHTML(tag)}')"
+            >
+                ${escapeHTML(tag)}
+                <span>(${counts[tag] || 0})</span>
+            </button>
+        `).join("")}
+    `;
+}
+
+
+function renderCharacterFamilyFilters(mapDocs) {
+    const container = document.getElementById("charactersFamilyFilters");
+    if (!container) return;
+
+    if (!currentCharacterMap) {
+        container.innerHTML = "";
+        container.style.display = "none";
+        return;
+    }
+
+    container.style.display = "flex";
+
+    const families = mapDocs
+        .filter(item => item.character_type === "家庭" && item.family_id)
+        .map(item => ({
+            id: item.family_id,
+            title: item.family_title || item.title || ""
+        }))
+        .sort((a, b) => a.title.localeCompare(b.title, "zh-CN"));
+
+    if (
+        currentCharacterFamily &&
+        !families.some(family => family.id === currentCharacterFamily)
+    ) {
+        currentCharacterFamily = "";
+    }
+
+    const counts = {};
+
+    families.forEach(family => {
+        counts[family.id] = mapDocs.filter(
+            item => item.family_id === family.id
+        ).length;
+    });
+
+    container.innerHTML = `
+        <button
+            class="filter-chip ${!currentCharacterFamily ? "active" : ""}"
+            onclick="selectCharacterFamily('')"
+        >
+            全部家庭
+            <span>(${mapDocs.length})</span>
+        </button>
+
+        ${families.map(family => `
+            <button
+                class="filter-chip ${currentCharacterFamily === family.id ? "active" : ""}"
+                onclick="selectCharacterFamily('${escapeHTML(family.id)}')"
+            >
+                ${escapeHTML(family.title)}
+                <span>(${counts[family.id] || 0})</span>
+            </button>
+        `).join("")}
+    `;
+}
+
+
+function renderCharacters() {
+    const familyFilters = document.getElementById("charactersFamilyFilters");
+    const countElement = document.getElementById("charactersCount");
+    const container = document.getElementById("charactersList");
+
+    if (!container) return;
+
+    const sectionDocs = ALL_DOCUMENTS.filter(item => item.section === "characters");
+    const mapDocs = sectionDocs.filter(
+        item => !currentCharacterMap || item.category === currentCharacterMap
+    );
+
+    // 如果当前家庭在地图切换后已不存在，自动回到全部家庭
+    if (
+        currentCharacterFamily &&
+        !mapDocs.some(item => item.family_id === currentCharacterFamily)
+    ) {
+        currentCharacterFamily = "";
+    }
+
+    renderCharacterMapFilters();
+    renderCharacterTypeFilters(mapDocs);
+    renderCharacterFamilyFilters(mapDocs);
+
+    if (familyFilters) {
+        familyFilters.style.display = currentCharacterMap ? "flex" : "none";
+    }
+
+    let documents = mapDocs;
+
+    if (currentCharacterFamily) {
+        documents = mapDocs.filter(
+            item => item.family_id === currentCharacterFamily
+        );
+    } else if (currentCharacterTag) {
+        documents = mapDocs.filter(item => item.tag === currentCharacterTag);
+    }
+
+    if (countElement) {
+        countElement.textContent = `共 ${documents.length} 张卡片`;
+    }
+
+    if (!documents.length) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">♙</div>
+                <div class="empty-title">
+                    ${sectionDocs.length ? "该筛选下暂无角色档案" : "暂无角色档案"}
+                </div>
+                <div>可以稍后再来看看。</div>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = `
+        <div class="doc-grid">
+            ${documents.map(item => docCard(item)).join("")}
+        </div>
+    `;
 }
 
 
@@ -2614,6 +3595,10 @@ function renderTextCategoryFilters() {
     const container = document.getElementById("textCategoryFilters");
 
     const counts = {};
+    const total = ALL_DOCUMENTS.filter(item =>
+        item.section === "prompts" &&
+        item.type === "text"
+    ).length;
 
     TEXT_CATEGORIES.forEach(category => {
         counts[category] = ALL_DOCUMENTS.filter(item =>
@@ -2629,6 +3614,7 @@ function renderTextCategoryFilters() {
             onclick="renderTextDocuments('')"
         >
             全部
+            <span>(${total})</span>
         </button>
 
         ${TEXT_CATEGORIES.map(category => `
@@ -2856,6 +3842,7 @@ function openDocument(id) {
 
             <div class="detail-meta">
                 <span>分类：${escapeHTML(item.category)}</span>
+                ${item.section === "characters" ? `<span>类型：${characterTagHTML(item)}</span>` : ""}
                 <span>作者：${escapeHTML(item.author)}</span>
                 <span>更新时间：${escapeHTML(item.updated || "未注明")}</span>
             </div>
@@ -2884,6 +3871,8 @@ function openDocument(id) {
     window.currentDocumentId = item.id;
 
     showPage("detail");
+
+    initDocumentOutline();
 
     window.scrollTo({
         top: 0,
@@ -2946,6 +3935,10 @@ function searchDocuments(keyword, section) {
             item.description,
             item.author,
             item.category,
+            item.group,
+            item.tag,
+            item.family_title,
+            item.search_text,
             item.content
         ].join(" ").toLowerCase();
 
@@ -2982,6 +3975,7 @@ const PAGE_NAMES = {
     text: "文字提示词",
     image: "生图提示词",
     worldbook: "世界书",
+    characters: "角色档案",
     others: "其他资料",
     tutorials: "使用教程",
     category: "分类详情",
@@ -3011,6 +4005,10 @@ function showPage(pageName) {
         "首页 / " + (PAGE_NAMES[pageName] || pageName);
 
     document.getElementById("sidebar").classList.remove("open");
+
+    if (pageName !== "detail") {
+        hideOutlineWidget();
+    }
 
     window.scrollTo({
         top: 0,
@@ -3053,7 +4051,382 @@ function goBack() {
 
 
 /* =========================================================
-   十五、初始化
+   十五、文档大纲悬浮侧边栏
+========================================================= */
+
+let outlineHeadings = [];
+let outlineActiveIndex = -1;
+let outlineCollapsed = true;
+let outlineDragState = null;
+let outlineScrollTicking = false;
+
+
+function getOutlineElements() {
+    return {
+        widget: document.getElementById("outlineWidget"),
+        toggle: document.getElementById("outlineToggle"),
+        panel: document.getElementById("outlinePanel"),
+        handle: document.getElementById("outlineDragHandle"),
+        collapseBtn: document.getElementById("outlineCollapseBtn"),
+        list: document.getElementById("outlineList")
+    };
+}
+
+
+function clampOutlinePosition(left, top) {
+    const { widget } = getOutlineElements();
+
+    if (!widget) return;
+
+    const margin = 8;
+    const maxLeft = Math.max(
+        margin,
+        window.innerWidth - widget.offsetWidth - margin
+    );
+    const maxTop = Math.max(
+        margin,
+        window.innerHeight - widget.offsetHeight - margin
+    );
+
+    widget.style.left =
+        Math.min(Math.max(margin, left), maxLeft) + "px";
+    widget.style.top =
+        Math.min(Math.max(margin, top), maxTop) + "px";
+}
+
+
+function positionOutlineWidgetDefault() {
+    const { widget } = getOutlineElements();
+
+    if (!widget) return;
+
+    const top = 140;
+
+    widget.style.left = "8px";
+    widget.style.top = top + "px";
+
+    const left = Math.max(
+        8,
+        window.innerWidth - 22 - widget.offsetWidth
+    );
+
+    clampOutlinePosition(left, top);
+}
+
+
+function setOutlineCollapsed(collapsed) {
+    const { widget } = getOutlineElements();
+
+    if (!widget) return;
+
+    const currentTop = parseFloat(widget.style.top) || 140;
+
+    outlineCollapsed = !!collapsed;
+    widget.classList.toggle("collapsed", outlineCollapsed);
+
+    if (!widget.dataset.moved) {
+        widget.style.left = "8px";
+
+        const left = Math.max(
+            8,
+            window.innerWidth - 22 - widget.offsetWidth
+        );
+
+        clampOutlinePosition(left, currentTop);
+    } else {
+        clampOutlinePosition(
+            parseFloat(widget.style.left) || 8,
+            currentTop
+        );
+    }
+
+    if (!outlineCollapsed) {
+        updateOutlineActive();
+    }
+}
+
+
+function setOutlineActive(index) {
+    const { list } = getOutlineElements();
+
+    if (!list) return;
+
+    outlineActiveIndex = index;
+
+    list.querySelectorAll(".outline-item").forEach(button => {
+        button.classList.toggle(
+            "active",
+            Number(button.dataset.outlineIndex) === index
+        );
+    });
+
+    const activeButton = list.querySelector(
+        `.outline-item[data-outline-index="${index}"]`
+    );
+
+    if (!activeButton) return;
+
+    const listRect = list.getBoundingClientRect();
+    const buttonRect = activeButton.getBoundingClientRect();
+
+    if (buttonRect.top < listRect.top) {
+        list.scrollTop += buttonRect.top - listRect.top;
+    } else if (buttonRect.bottom > listRect.bottom) {
+        list.scrollTop += buttonRect.bottom - listRect.bottom;
+    }
+}
+
+
+function updateOutlineActive() {
+    if (!outlineHeadings.length) return;
+
+    const { widget } = getOutlineElements();
+
+    if (!widget || widget.style.display === "none") return;
+
+    const threshold = 120;
+    let activeIndex = 0;
+
+    outlineHeadings.forEach((heading, index) => {
+        if (heading.getBoundingClientRect().top <= threshold) {
+            activeIndex = index;
+        }
+    });
+
+    if (activeIndex !== outlineActiveIndex) {
+        setOutlineActive(activeIndex);
+    }
+}
+
+
+function jumpToOutlineHeading(index) {
+    const heading = outlineHeadings[index];
+
+    if (!heading) return;
+
+    const top =
+        heading.getBoundingClientRect().top +
+        window.scrollY -
+        18;
+
+    window.scrollTo({
+        top: Math.max(0, top),
+        behavior: "smooth"
+    });
+
+    setOutlineActive(index);
+}
+
+
+function handleOutlineScroll() {
+    if (outlineScrollTicking) return;
+
+    outlineScrollTicking = true;
+
+    requestAnimationFrame(() => {
+        outlineScrollTicking = false;
+
+        const detailPage = document.getElementById("page-detail");
+
+        if (detailPage && detailPage.classList.contains("active")) {
+            updateOutlineActive();
+        }
+    });
+}
+
+
+function hideOutlineWidget() {
+    const { widget, list } = getOutlineElements();
+
+    if (!widget) return;
+
+    widget.style.display = "none";
+    widget.classList.add("collapsed");
+
+    if (list) list.innerHTML = "";
+
+    outlineHeadings = [];
+    outlineActiveIndex = -1;
+    outlineCollapsed = true;
+}
+
+
+function initDocumentOutline() {
+    const { widget, list } = getOutlineElements();
+
+    if (!widget || !list) return;
+
+    const article = document.querySelector("#page-detail .article");
+
+    if (!article) {
+        hideOutlineWidget();
+        return;
+    }
+
+    const headings = Array.from(
+        article.querySelectorAll("h1, h2, h3, h4, h5, h6")
+    ).filter(heading => heading.textContent.trim() !== "");
+
+    if (!headings.length) {
+        hideOutlineWidget();
+        return;
+    }
+
+    outlineHeadings = headings;
+    outlineActiveIndex = -1;
+
+    const levels = headings.map(
+        heading => Number(heading.tagName.slice(1)) || 1
+    );
+    const minLevel = Math.min.apply(null, levels);
+
+    list.innerHTML = headings.map((heading, index) => {
+        heading.id = `doc-outline-heading-${index}`;
+
+        const level = levels[index];
+        const text = heading.textContent
+            .replace(/\s+/g, " ")
+            .trim();
+        const depth = Math.min(Math.max(level - minLevel, 0), 5);
+        const paddingLeft = 10 + depth * 16;
+
+        return `
+            <button
+                type="button"
+                class="outline-item depth-${depth}"
+                data-outline-index="${index}"
+                style="--outline-indent:${paddingLeft}px;padding-left:${paddingLeft}px"
+                title="${escapeHTML(text)}"
+            >
+                ${escapeHTML(text)}
+            </button>
+        `;
+    }).join("");
+
+    list.querySelectorAll(".outline-item").forEach(button => {
+        button.addEventListener("click", () => {
+            jumpToOutlineHeading(
+                Number(button.dataset.outlineIndex)
+            );
+        });
+    });
+
+    widget.classList.add("collapsed");
+    widget.style.display = "block";
+    widget.dataset.moved = "";
+    outlineCollapsed = true;
+
+    positionOutlineWidgetDefault();
+}
+
+
+function bindOutlineInteractions() {
+    const { widget, toggle, collapseBtn, handle } = getOutlineElements();
+
+    if (!widget || !toggle || !handle) return;
+
+    toggle.addEventListener("click", () => {
+        setOutlineCollapsed(false);
+    });
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener("click", event => {
+            event.stopPropagation();
+            setOutlineCollapsed(true);
+        });
+    }
+
+    handle.addEventListener("pointerdown", event => {
+        if (event.target.closest(".outline-collapse-btn")) return;
+
+        const rect = widget.getBoundingClientRect();
+
+        outlineDragState = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            left: rect.left,
+            top: rect.top
+        };
+
+        widget.dataset.moved = "true";
+
+        if (handle.setPointerCapture) {
+            handle.setPointerCapture(event.pointerId);
+        }
+
+        event.preventDefault();
+    });
+
+    handle.addEventListener("pointermove", event => {
+        if (
+            !outlineDragState ||
+            event.pointerId !== outlineDragState.pointerId
+        ) {
+            return;
+        }
+
+        const dx = event.clientX - outlineDragState.startX;
+        const dy = event.clientY - outlineDragState.startY;
+
+        clampOutlinePosition(
+            outlineDragState.left + dx,
+            outlineDragState.top + dy
+        );
+    });
+
+    const endDrag = event => {
+        if (!outlineDragState) return;
+
+        if (
+            event.pointerId !== undefined &&
+            event.pointerId !== outlineDragState.pointerId
+        ) {
+            return;
+        }
+
+        if (
+            handle.releasePointerCapture &&
+            handle.hasPointerCapture &&
+            handle.hasPointerCapture(outlineDragState.pointerId)
+        ) {
+            handle.releasePointerCapture(outlineDragState.pointerId);
+        }
+
+        outlineDragState = null;
+    };
+
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
+
+    window.addEventListener("resize", () => {
+        if (!widget || widget.style.display === "none") return;
+
+        const top = parseFloat(widget.style.top) || 140;
+
+        if (!widget.dataset.moved) {
+            widget.style.left = "8px";
+
+            const left = Math.max(
+                8,
+                window.innerWidth - 22 - widget.offsetWidth
+            );
+
+            clampOutlinePosition(left, top);
+        } else {
+            clampOutlinePosition(
+                parseFloat(widget.style.left) || 8,
+                top
+            );
+        }
+    });
+
+    window.addEventListener("scroll", handleOutlineScroll, { passive: true });
+}
+
+
+/* =========================================================
+   十六、初始化
 ========================================================= */
 
 function bindDescriptionTooltip() {
@@ -3184,6 +4557,9 @@ function init() {
 
     // 卡片描述悬浮提示：仅当文字被截断（超出两行显示不全）时才弹出
     bindDescriptionTooltip();
+
+    // Markdown 大纲悬浮侧边栏
+    bindOutlineInteractions();
 
     // 回到顶部按钮：滚动超过 300px 后淡入，点击平滑回到顶部
     const backToTop = document.getElementById("backToTop");

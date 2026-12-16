@@ -1,11 +1,13 @@
 
 import base64
+import hashlib
 import json
 import mimetypes
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, quote
 from html import escape
 
 from docx import Document
@@ -26,9 +28,15 @@ ASSET_DIR = ROOT / "assets"
 IMAGE_DIR = ASSET_DIR / "images"
 VIDEO_DIR = ASSET_DIR / "videos"
 
+DOCS_DIR = ROOT / "docs"
+DOCS_ASSET_DIR = DOCS_DIR / "assets"
+
+ROOT_OUTPUT_FILE = ROOT / "SomniaCraft使用指南.html"   # 本地双击打开用
+DOCS_OUTPUT_FILE = DOCS_DIR / "index.html"             # GitHub Pages 发布目录
+
 OUTPUT_FILES = [
-    ROOT / "SomniaCraft使用指南.html",   # 本地双击打开用
-    ROOT / "docs" / "index.html",        # GitHub Pages 发布目录
+    ROOT_OUTPUT_FILE,
+    DOCS_OUTPUT_FILE,
 ]
 
 
@@ -62,9 +70,45 @@ SECTION_NAMES = {
     "config": "工坊设置",
     "prompts": "提示词",
     "worldbook": "世界书",
+    "characters": "角色档案",
     "others": "其他资料",
     "tutorials": "使用教程",
 }
+
+
+# 角色档案：固定地图列表（文件夹名和筛选按钮名共用）
+CHARACTER_MAPS = [
+    "柳溪",
+    "绿洲之泉",
+    "温登堡",
+    "圣米舒诺",
+    "虎斑湾",
+    "太阳谷",
+    "苏拉尼岛",
+    "布莱切斯特",
+    "常青港",
+    "树影斑驳山",
+    "贝格利亨福德",
+    "科珀代尔",
+    "圣西果亚",
+    "栗树岭",
+    "托马朗",
+    "恋爱之城",
+    "渡鸦之森",
+    "北港",
+    "悦诗绿境",
+    "吉比角",
+    "安达里昂",
+    "遗忘山谷",
+    "诡奇小镇",
+    "微光溪流",
+    "托尔托萨",
+    "月亮木工厂",
+]
+
+CHARACTER_UNCLASSIFIED_MAP = "未分类"
+
+CHARACTER_TAGS = ["家庭", "角色"]
 
 
 # 详情页支持的操作按钮白名单
@@ -129,6 +173,91 @@ def file_to_base64(path):
 def get_mime(path):
     mime, _ = mimetypes.guess_type(str(path))
     return mime or "application/octet-stream"
+
+
+class MediaStore:
+    """
+    图片处理模式：
+
+      inline   - 根目录 HTML 使用，图片转 Data URI（保持原有行为）
+      external - docs/index.html 使用，图片复制到 docs/assets 并返回相对 URL
+    """
+
+    def __init__(self, mode="inline"):
+        self.mode = mode
+        self.used = set()
+
+    def image_uri(self, path):
+        path = Path(path)
+
+        if not path.exists() or not path.is_file():
+            return None
+
+        if self.mode == "inline":
+            return file_to_data_uri(path)
+
+        try:
+            data = path.read_bytes()
+        except Exception as exc:
+            log(f"[图片读取失败] {path}: {exc}")
+            return None
+
+        return self._store_bytes(data, resolved_path=path)
+
+    def image_uri_from_bytes(self, data, content_type=None):
+        if self.mode == "inline":
+            mime = (content_type or "image/png").split(";")[0].strip()
+            encoded = base64.b64encode(data).decode("ascii")
+            return f"data:{mime};base64,{encoded}"
+
+        return self._store_bytes(data, content_type=content_type)
+
+    def _store_bytes(self, data, resolved_path=None, content_type=None):
+        try:
+            root = ROOT.resolve()
+            root_assets = (ROOT / "assets").resolve()
+            rel = None
+
+            if resolved_path is not None:
+                resolved = Path(resolved_path).resolve()
+
+                # 原来就在 assets 下的图片，保留原相对路径
+                if resolved == root_assets or root_assets in resolved.parents:
+                    rel = resolved.relative_to(root).as_posix()
+
+            # 没有原路径的图片（如 DOCX 内嵌图）按内容哈希命名
+            if rel is None:
+                digest = hashlib.sha1(data).hexdigest()[:20]
+                extension = ""
+
+                if content_type:
+                    extension = mimetypes.guess_extension(
+                        content_type.split(";")[0].strip()
+                    ) or ""
+
+                if not extension and resolved_path is not None:
+                    extension = Path(resolved_path).suffix
+
+                if not extension:
+                    extension = ".bin"
+
+                if not extension.startswith("."):
+                    extension = "." + extension
+
+                rel = f"assets/generated/{digest}{extension.lower()}"
+
+            dest = DOCS_DIR / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+
+            if not dest.exists() or dest.read_bytes() != data:
+                dest.write_bytes(data)
+
+            self.used.add(rel)
+            return quote(rel, safe="/")
+
+        except Exception as exc:
+            log(f"[图片外置失败] {resolved_path or '内存图片'}: {exc}")
+            return None
 
 
 def safe_relative_path(reference, markdown_path):
@@ -298,7 +427,7 @@ def detect_section(relative_path):
     return "others"
 
 
-def detect_category(metadata, section, doc_type):
+def detect_category(metadata, section, doc_type, relative_path=None):
     category = str(metadata.get("category", "")).strip()
 
     if section == "prompts" and doc_type == "text":
@@ -308,6 +437,22 @@ def detect_category(metadata, section, doc_type):
 
     if section == "prompts" and doc_type == "image":
         return category or "生图提示词"
+
+    if section == "characters":
+        map_folder = ""
+
+        if relative_path is not None and len(relative_path.parts) > 2:
+            map_folder = relative_path.parts[2].strip()
+
+        if map_folder not in CHARACTER_MAPS:
+            log(
+                "[地图分类提醒] 无效地图文件夹："
+                f"{map_folder or '未填写'}"
+                f"（{relative_path.as_posix() if relative_path else '未知文件'}）"
+            )
+            return "未分类"
+
+        return map_folder
 
     return category or SECTION_NAMES.get(section, "其他资料")
 
@@ -355,9 +500,9 @@ def parse_actions(metadata):
 # 六、Markdown 图片处理
 # ============================================================
 
-def replace_markdown_images(markdown, markdown_path, warnings):
+def replace_markdown_images(markdown, markdown_path, warnings, media):
     """
-    将 Markdown 正文中引用的本地图片替换成 Data URI。
+    将 Markdown 正文中引用的本地图片替换成 Data URI 或外置文件 URL。
     """
 
     pattern = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
@@ -375,12 +520,12 @@ def replace_markdown_images(markdown, markdown_path, warnings):
             warnings.append(f"Markdown 图片不存在：{reference}")
             return match.group(0)
 
-        data_uri = file_to_data_uri(path)
+        image_uri = media.image_uri(path)
 
-        if not data_uri:
+        if not image_uri:
             return match.group(0)
 
-        return f"![{alt}]({data_uri})"
+        return f"![{alt}]({image_uri})"
 
     return pattern.sub(replace, markdown)
 
@@ -389,9 +534,10 @@ def replace_markdown_images(markdown, markdown_path, warnings):
 # 七、DOCX 内容提取
 # ============================================================
 
-def docx_image_data_uri(document, relationship_id):
+def docx_image_uri(document, relationship_id, media):
     """
-    根据 DOCX 图片关系 ID 读取图片，并转换成 Data URI。
+    根据 DOCX 图片关系 ID 读取图片，
+    按当前构建模式返回 Data URI 或外置文件 URL。
     """
 
     try:
@@ -403,16 +549,14 @@ def docx_image_data_uri(document, relationship_id):
         blob = relationship.blob
         content_type = relationship.content_type or "image/png"
 
-        encoded = base64.b64encode(blob).decode("ascii")
-
-        return f"data:{content_type};base64,{encoded}"
+        return media.image_uri_from_bytes(blob, content_type)
 
     except Exception as exc:
         log(f"[DOCX 图片提取失败] {exc}")
         return None
 
 
-def docx_paragraph_to_html(paragraph, document):
+def docx_paragraph_to_html(paragraph, document, media):
     """
     按 XML 中的实际顺序处理段落内容。
 
@@ -457,9 +601,10 @@ def docx_paragraph_to_html(paragraph, document):
                     relationship_id = node.get(qn("r:embed"))
 
                     if relationship_id:
-                        data_uri = docx_image_data_uri(
+                        data_uri = docx_image_uri(
                             document,
-                            relationship_id
+                            relationship_id,
+                            media
                         )
 
                         if data_uri:
@@ -507,9 +652,10 @@ def docx_paragraph_to_html(paragraph, document):
                     relationship_id = node.get(qn("r:embed"))
 
                     if relationship_id:
-                        data_uri = docx_image_data_uri(
+                        data_uri = docx_image_uri(
                             document,
-                            relationship_id
+                            relationship_id,
+                            media
                         )
 
                         if data_uri:
@@ -527,9 +673,10 @@ def docx_paragraph_to_html(paragraph, document):
                     relationship_id = node.get(qn("r:embed"))
 
                     if relationship_id:
-                        data_uri = docx_image_data_uri(
+                        data_uri = docx_image_uri(
                             document,
-                            relationship_id
+                            relationship_id,
+                            media
                         )
 
                         if data_uri:
@@ -549,7 +696,7 @@ def docx_paragraph_to_html(paragraph, document):
     return f"<p>{content}</p>"
 
 
-def docx_table_to_html(table, document):
+def docx_table_to_html(table, document, media):
     """
     提取 DOCX 表格。
     单元格中的段落和图片也会处理。
@@ -565,12 +712,12 @@ def docx_table_to_html(table, document):
 
             for paragraph in cell.paragraphs:
                 cell_content.append(
-                    docx_paragraph_to_html(paragraph, document)
+                    docx_paragraph_to_html(paragraph, document, media)
                 )
 
             for nested_table in cell.tables:
                 cell_content.append(
-                    docx_table_to_html(nested_table, document)
+                    docx_table_to_html(nested_table, document, media)
                 )
 
             cells_html.append(
@@ -607,7 +754,7 @@ def iter_docx_blocks(document):
 
 
 
-def docx_to_html(docx_path):
+def docx_to_html(docx_path, media):
     """
     将 DOCX 内容转换为可直接嵌入网页的 HTML。
 
@@ -629,14 +776,14 @@ def docx_to_html(docx_path):
         for block in iter_docx_blocks(document):
 
             if isinstance(block, Paragraph):
-                html = docx_paragraph_to_html(block, document)
+                html = docx_paragraph_to_html(block, document, media)
 
                 if html:
                     output.append(html)
 
             elif isinstance(block, Table):
                 output.append(
-                    docx_table_to_html(block, document)
+                    docx_table_to_html(block, document, media)
                 )
 
         return "\n".join(output)
@@ -680,6 +827,199 @@ def make_attachment(path):
     }
 
 
+def make_bytes_attachment(name, data, mime="application/json"):
+    return {
+        "name": name,
+        "base64": base64.b64encode(data).decode("ascii"),
+        "mime": mime,
+    }
+
+
+def extract_worldbook_markdown(json_path):
+    """
+    从 SomniaCraft 世界书 JSON 中提取 section 内容，
+    重建为用于页面渲染、复制和下载的 Markdown 文本。
+    """
+
+    raw = safe_read_text(json_path)
+
+    if not raw:
+        raise ValueError("JSON 读取失败或为空")
+
+    data = json.loads(raw)
+
+    if not isinstance(data, dict):
+        raise ValueError("JSON 顶层不是对象")
+
+    book = data.get("book")
+
+    if not isinstance(book, dict):
+        raise ValueError("缺少 book 对象")
+
+    sections = book.get("sections")
+
+    if not isinstance(sections, list):
+        raise ValueError("缺少 book.sections 数组")
+
+    blocks = []
+
+    def normalize_heading(value):
+        text = str(value or "").strip()
+        text = re.sub(r"^\s*#{1,6}\s*", "", text)
+        text = re.sub(r"[*_`~]", "", text).strip()
+
+        # 忽略开头的序号：阿拉伯数字或中文数字 + 常见分隔符
+        text = re.sub(
+            r"^\s*(?:\d+|[一二三四五六七八九十百千零〇两]+)\s*[\.、,，:：)）]\s*",
+            "",
+            text
+        ).strip()
+
+        text = text.lower()
+        text = re.sub(r"\s+", "", text)
+        text = re.sub(
+            r"[，,。.、：:；;！!？?（）()\[\]【】《》<>“”\"'‘’·—\-_/\\|~`*#]+",
+            "",
+            text
+        )
+        return text
+
+    def process_content_lines(lines, remove_index):
+        remaining = [
+            line
+            for index, line in enumerate(lines)
+            if index != remove_index
+        ]
+
+        # 找出正文中已有的 Markdown 标题最小级别，用于整体挂到章节标题下方
+        heading_levels = []
+        in_fence = False
+
+        for line in remaining:
+            stripped = line.strip()
+
+            if stripped.startswith("```"):
+                in_fence = not in_fence
+                continue
+
+            if in_fence:
+                continue
+
+            match = re.match(r"^(#{1,6})\s+(.+)$", stripped)
+
+            if match:
+                heading_levels.append(len(match.group(1)))
+
+        min_heading_level = min(heading_levels) if heading_levels else None
+        processed = []
+        in_fence = False
+
+        for line in remaining:
+            stripped = line.strip()
+
+            if stripped.startswith("```"):
+                in_fence = not in_fence
+                processed.append(line)
+                continue
+
+            if in_fence:
+                processed.append(line)
+                continue
+
+            heading_match = re.match(r"^(#{1,6})\s+(.+)$", stripped)
+
+            if heading_match:
+                level = len(heading_match.group(1))
+                heading_text = heading_match.group(2)
+
+                if min_heading_level is not None:
+                    new_level = 3 + (level - min_heading_level)
+                else:
+                    new_level = 3
+
+                new_level = max(3, min(new_level, 6))
+                processed.append("#" * new_level + " " + heading_text)
+                continue
+
+            # 纯文本编号小标题（例如 1.1 使用目的）转为三级标题
+            numbered_match = re.match(
+                r"^(\d+(?:\.\d+)+)\s+(.+)$",
+                stripped
+            )
+
+            if numbered_match:
+                parts = numbered_match.group(1).split(".")
+                new_level = max(3, min(6, 1 + len(parts)))
+                processed.append("#" * new_level + " " + stripped)
+                continue
+
+            processed.append(line)
+
+        while processed and not processed[0].strip():
+            processed.pop(0)
+
+        while processed and not processed[-1].strip():
+            processed.pop()
+
+        return "\n".join(processed)
+
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+
+        title = str(section.get("title") or "").strip()
+        content = str(section.get("content") or "").strip()
+        content_lines = content.splitlines()
+        first_index = None
+        first_line = ""
+
+        for index, line in enumerate(content_lines):
+            if line.strip():
+                first_index = index
+                first_line = line.strip()
+                break
+
+        title_repeated = bool(
+            title
+            and first_line
+            and normalize_heading(title) == normalize_heading(first_line)
+        )
+
+        heading_text = ""
+        remove_index = None
+
+        if title_repeated:
+            heading_text = re.sub(
+                r"^\s*#{1,6}\s*",
+                "",
+                first_line
+            ).strip()
+            heading_text = re.sub(
+                r"^[*_`~]+|[*_`~]+$",
+                "",
+                heading_text
+            ).strip() or title
+            remove_index = first_index
+        elif title:
+            heading_text = title
+
+        processed_content = process_content_lines(
+            content_lines,
+            remove_index
+        )
+
+        if heading_text:
+            blocks.append(f"## {heading_text}")
+
+        if processed_content:
+            blocks.append(processed_content)
+
+    if not blocks:
+        raise ValueError("book.sections 没有可显示内容")
+
+    return "\n\n".join(blocks)
+
+
 # ============================================================
 # 九、视频处理
 # ============================================================
@@ -709,7 +1049,10 @@ def process_video(reference, markdown_path):
 # 十、单个 Markdown 文档解析
 # ============================================================
 
-def parse_markdown(path, warnings):
+def parse_markdown(path, warnings, media=None):
+    if media is None:
+        media = MediaStore("inline")
+
     raw = safe_read_text(path)
 
     if not raw:
@@ -725,7 +1068,8 @@ def parse_markdown(path, warnings):
     category = detect_category(
         metadata,
         section,
-        doc_type
+        doc_type,
+        relative_path
     )
 
     title = str(
@@ -748,11 +1092,45 @@ def parse_markdown(path, warnings):
         metadata.get("updated") or ""
     ).strip()
 
-    body = replace_markdown_images(
-        body,
-        path,
-        warnings
-    )
+    raw_tag = metadata.get("tag", "")
+
+    if isinstance(raw_tag, list):
+        raw_tag = raw_tag[0] if raw_tag else ""
+
+    tag = str(raw_tag or "").strip()
+
+    # 世界书 JSON 附件与正文提取
+    json_attachment = None
+    worldbook_json_markdown = None
+
+    if section == "worldbook":
+        json_path = find_attachment(path, [".json"])
+
+        if json_path:
+            json_attachment = make_attachment(json_path)
+
+            try:
+                worldbook_json_markdown = extract_worldbook_markdown(json_path)
+            except Exception as exc:
+                warnings.append(
+                    "世界书 JSON 解析失败，已回退 md 正文："
+                    f"{json_path.relative_to(ROOT)}（{exc}）"
+                )
+
+    if section == "worldbook" and worldbook_json_markdown is not None:
+        body = replace_markdown_images(
+            worldbook_json_markdown,
+            path,
+            warnings,
+            media
+        )
+    else:
+        body = replace_markdown_images(
+            body,
+            path,
+            warnings,
+            media
+        )
 
     preview_data = None
 
@@ -763,21 +1141,12 @@ def parse_markdown(path, warnings):
         )
 
         if preview_path and not isinstance(preview_path, str):
-            preview_data = file_to_data_uri(preview_path)
+            preview_data = media.image_uri(preview_path)
 
     video_data = process_video(
         metadata.get("video"),
         path
     )
-
-    # 世界书 JSON 附件
-    json_attachment = None
-
-    if section == "worldbook":
-        json_path = find_attachment(path, [".json"])
-
-        if json_path:
-            json_attachment = make_attachment(json_path)
 
     # 教程 DOCX / DOC 附件
     docx_attachment = None
@@ -790,7 +1159,7 @@ def parse_markdown(path, warnings):
 
         if docx_path:
             docx_attachment = make_attachment(docx_path)
-            docx_content_html = docx_to_html(docx_path)
+            docx_content_html = docx_to_html(docx_path, media)
 
         elif doc_path:
             doc_attachment = make_attachment(doc_path)
@@ -800,6 +1169,7 @@ def parse_markdown(path, warnings):
         "title": title,
         "category": category,
         "group": group,
+        "tag": tag,
         "actions": parse_actions(metadata),
         "author": author,
         "description": description,
@@ -820,9 +1190,543 @@ def parse_markdown(path, warnings):
     return item
 
 
+def json_field_text(value):
+    if value is None:
+        return ""
+
+    if isinstance(value, str):
+        return value.strip()
+
+    if isinstance(value, bool):
+        return "true" if value else "false"
+
+    if isinstance(value, (list, dict)):
+        return json.dumps(value, ensure_ascii=False, indent=2).strip()
+
+    return str(value).strip()
+
+
+def build_json_fields(obj, exclude=()):
+    fields = []
+
+    if not isinstance(obj, dict):
+        return fields
+
+    excluded = set(exclude)
+
+    for key, value in obj.items():
+        key_text = str(key)
+
+        if key_text in excluded:
+            continue
+
+        text = json_field_text(value)
+
+        if not text:
+            continue
+
+        fields.append({
+            "label": key_text,
+            "value": text,
+        })
+
+    return fields
+
+
+def fields_search_text(title, fields):
+    parts = [str(title or "")]
+
+    for field in fields:
+        parts.append(str(field.get("label") or ""))
+        parts.append(str(field.get("value") or ""))
+
+    return "\n".join(parts).strip()
+
+
+def safe_download_name(value, fallback="未命名角色"):
+    name = re.sub(r'[\\/:*?"<>|\r\n]+', "_", str(value or "")).strip().strip(".")
+    return name or fallback
+
+
+def build_character_cards(warnings):
+    """
+    将 content/characters/<地图>/<家庭>.md 与配套 JSON 展开为多张卡片：
+
+      - 家庭卡片：来自同名家庭 JSON 的 家庭资料
+      - 成员卡片：来自 角色设定 数组中的每个对象
+      - 独立角色 JSON 按 角色名称 匹配并覆盖成员卡片内容
+      - 匹配不到的独立角色 JSON 生成独立的成员卡片
+    """
+
+    characters_dir = CONTENT_DIR / "characters"
+
+    if not characters_dir.exists():
+        return []
+
+    allowed_maps = set(CHARACTER_MAPS) | {CHARACTER_UNCLASSIFIED_MAP}
+    cards = []
+
+    map_dirs = sorted(
+        [path for path in characters_dir.iterdir() if path.is_dir()],
+        key=lambda path: path.name
+    )
+
+    for map_dir in map_dirs:
+        map_name = map_dir.name.strip()
+
+        if map_name in allowed_maps:
+            category = map_name
+        else:
+            category = CHARACTER_UNCLASSIFIED_MAP
+            warnings.append(
+                "角色档案地图文件夹不在固定列表，已归入未分类："
+                f"{map_dir.relative_to(ROOT)}"
+            )
+
+        md_files = sorted(map_dir.glob("*.md"), key=lambda path: path.name)
+        json_files = sorted(map_dir.glob("*.json"), key=lambda path: path.name)
+
+        family_records = {}
+        standalone_records = []
+
+        for json_path in json_files:
+            raw_json = safe_read_text(json_path)
+
+            if not raw_json:
+                warnings.append(
+                    f"角色 JSON 读取失败或为空：{json_path.relative_to(ROOT)}"
+                )
+                continue
+
+            try:
+                data = json.loads(raw_json)
+            except Exception as exc:
+                warnings.append(
+                    f"角色 JSON 解析失败：{json_path.relative_to(ROOT)}（{exc}）"
+                )
+                continue
+
+            if not isinstance(data, dict):
+                warnings.append(
+                    f"角色 JSON 顶层不是对象，已跳过：{json_path.relative_to(ROOT)}"
+                )
+                continue
+
+            if isinstance(data.get("家庭资料"), dict):
+                md_path = json_path.with_suffix(".md")
+
+                if md_path.exists():
+                    family_records[md_path] = (json_path, data)
+                else:
+                    warnings.append(
+                        "家庭 JSON 找不到同名 md，已跳过："
+                        f"{json_path.relative_to(ROOT)}"
+                    )
+            elif isinstance(data.get("角色设定"), list):
+                standalone_records.append((json_path, data))
+            else:
+                warnings.append(
+                    "角色 JSON 缺少 家庭资料 或 角色设定，已跳过："
+                    f"{json_path.relative_to(ROOT)}"
+                )
+
+        map_cards = []
+        member_cards_by_name = {}
+
+        for md_path in md_files:
+            record = family_records.get(md_path)
+
+            if not record:
+                warnings.append(
+                    "角色档案缺少同名家庭 JSON，已跳过："
+                    f"{md_path.relative_to(ROOT)}"
+                )
+                continue
+
+            json_path, data = record
+            raw_md = safe_read_text(md_path)
+            metadata, _ = parse_frontmatter(raw_md or "")
+
+            family_title = str(metadata.get("title") or md_path.stem).strip()
+            description = str(metadata.get("description") or "").strip()
+            author = str(metadata.get("author") or "未注明").strip()
+            updated = str(metadata.get("updated") or "").strip()
+
+            relative_md = md_path.relative_to(ROOT)
+            base_id = relative_md.with_suffix("").as_posix()
+            family_id = base_id
+
+            family_fields = build_json_fields(data.get("家庭资料"))
+            family_card = {
+                "id": base_id + "#family",
+                "title": family_title,
+                "category": category,
+                "group": family_title,
+                "family_id": family_id,
+                "family_title": family_title,
+                "character_type": "家庭",
+                "tag": "家庭",
+                "actions": [],
+                "author": author,
+                "description": description,
+                "updated": updated,
+                "type": "character",
+                "section": "characters",
+                "filename": md_path.name,
+                "content": "",
+                "raw": "",
+                "preview_data": None,
+                "video_data": None,
+                "json_attachment": make_attachment(json_path),
+                "docx_attachment": None,
+                "doc_attachment": None,
+                "docx_content_html": "",
+                "fields": family_fields,
+                "search_text": fields_search_text(family_title, family_fields),
+            }
+
+            map_cards.append(family_card)
+
+            roles = data.get("角色设定")
+
+            if roles is None:
+                continue
+
+            if not isinstance(roles, list):
+                warnings.append(
+                    "家庭 JSON 的 角色设定 不是数组，已忽略："
+                    f"{json_path.relative_to(ROOT)}"
+                )
+                continue
+
+            for index, obj in enumerate(roles):
+                if not isinstance(obj, dict):
+                    warnings.append(
+                        f"家庭 JSON 的角色设定第 {index + 1} 项不是对象，已跳过："
+                        f"{json_path.relative_to(ROOT)}"
+                    )
+                    continue
+
+                role_name = json_field_text(obj.get("角色名称"))
+
+                if not role_name:
+                    role_name = f"{md_path.stem}-成员{index + 1}"
+                    warnings.append(
+                        f"家庭成员缺少 角色名称，已使用 {role_name} 兜底："
+                        f"{json_path.relative_to(ROOT)}"
+                    )
+
+                fields = build_json_fields(
+                    obj,
+                    exclude=("角色名称", "sim_id")
+                )
+                payload = json.dumps(
+                    {"角色设定": [obj]},
+                    ensure_ascii=False,
+                    indent=2
+                )
+                attachment = make_bytes_attachment(
+                    f"{safe_download_name(role_name)}.json",
+                    payload.encode("utf-8")
+                )
+                member_card = {
+                    "id": f"{base_id}#member-{index}",
+                    "title": role_name,
+                    "category": category,
+                    "group": family_title,
+                    "family_id": family_id,
+                    "family_title": family_title,
+                    "character_type": "角色",
+                    "tag": "角色",
+                    "actions": [],
+                    "author": author,
+                    "description": description,
+                    "updated": updated,
+                    "type": "character",
+                    "section": "characters",
+                    "filename": md_path.name,
+                    "content": "",
+                    "raw": "",
+                    "preview_data": None,
+                    "video_data": None,
+                    "json_attachment": attachment,
+                    "docx_attachment": None,
+                    "doc_attachment": None,
+                    "docx_content_html": "",
+                    "fields": fields,
+                    "search_text": fields_search_text(role_name, fields),
+                }
+
+                map_cards.append(member_card)
+                member_cards_by_name.setdefault(role_name, []).append(member_card)
+
+        standalone_new_cards = []
+
+        for json_path, data in standalone_records:
+            roles = data.get("角色设定")
+
+            if not isinstance(roles, list):
+                continue
+
+            attachment = make_attachment(json_path)
+            relative_json = json_path.relative_to(ROOT)
+
+            for index, obj in enumerate(roles):
+                if not isinstance(obj, dict):
+                    warnings.append(
+                        f"独立角色 JSON 的角色设定第 {index + 1} 项不是对象，已跳过："
+                        f"{relative_json}"
+                    )
+                    continue
+
+                role_name = json_field_text(obj.get("角色名称"))
+
+                if not role_name:
+                    role_name = json_path.stem or "未命名角色"
+                    warnings.append(
+                        f"独立角色缺少 角色名称，已使用 {role_name} 兜底："
+                        f"{relative_json}"
+                    )
+
+                fields = build_json_fields(
+                    obj,
+                    exclude=("角色名称", "sim_id")
+                )
+                matches = member_cards_by_name.get(role_name, [])
+
+                if matches:
+                    if len(matches) > 1:
+                        warnings.append(
+                            "独立角色 JSON 角色名称匹配到多个家庭成员，已替换第一个："
+                            f"{role_name}（{relative_json}）"
+                        )
+
+                    target = matches[0]
+                    target["title"] = role_name
+                    target["fields"] = fields
+                    target["search_text"] = fields_search_text(role_name, fields)
+                    target["json_attachment"] = attachment
+                    continue
+
+                standalone_id = (
+                    f"{relative_json.with_suffix('').as_posix()}#role-{index}"
+                )
+                standalone_card = {
+                    "id": standalone_id,
+                    "title": role_name,
+                    "category": category,
+                    "group": "",
+                    "family_id": "",
+                    "family_title": "",
+                    "character_type": "角色",
+                    "tag": "角色",
+                    "actions": [],
+                    "author": "未注明",
+                    "description": "",
+                    "updated": "",
+                    "type": "character",
+                    "section": "characters",
+                    "filename": json_path.name,
+                    "content": "",
+                    "raw": "",
+                    "preview_data": None,
+                    "video_data": None,
+                    "json_attachment": attachment,
+                    "docx_attachment": None,
+                    "doc_attachment": None,
+                    "docx_content_html": "",
+                    "fields": fields,
+                    "search_text": fields_search_text(role_name, fields),
+                }
+
+                standalone_new_cards.append(standalone_card)
+
+        map_cards.extend(standalone_new_cards)
+        cards.extend(map_cards)
+
+    return cards
+
+
 # ============================================================
 # 十一、构建网站
 # ============================================================
+
+def build_documents(markdown_files, media, warnings, verbose=False):
+    documents = []
+    seen_ids = set()
+
+    for path in markdown_files:
+        if verbose:
+            print(f"[解析] {path.relative_to(ROOT)}")
+
+        item = parse_markdown(path, warnings, media)
+
+        if not item:
+            continue
+
+        if item["id"] in seen_ids:
+            warnings.append(
+                f"重复文档 ID：{item['id']}"
+            )
+            continue
+
+        seen_ids.add(item["id"])
+        documents.append(item)
+
+    return documents
+
+
+def parse_changelog_date(metadata, path):
+    date_value = str(
+        metadata.get("date") or metadata.get("updated") or ""
+    ).strip()
+
+    if date_value:
+        return date_value
+
+    match = re.search(r"(\d{4})[-_/]?(\d{1,2})[-_/]?(\d{1,2})", path.stem)
+
+    if match:
+        year, month, day = match.groups()
+        return f"{year}-{int(month):02d}-{int(day):02d}"
+
+    try:
+        return datetime.fromtimestamp(
+            path.stat().st_mtime
+        ).strftime("%Y-%m-%d")
+    except Exception:
+        return ""
+
+
+def build_changelogs(media, warnings):
+    changelog_dir = CONTENT_DIR / "changelog"
+
+    if not changelog_dir.exists():
+        return []
+
+    logs = []
+
+    for path in sorted(changelog_dir.rglob("*.md")):
+        raw = safe_read_text(path)
+
+        if not raw:
+            continue
+
+        metadata, body = parse_frontmatter(raw)
+        title = str(metadata.get("title") or path.stem).strip()
+        date = parse_changelog_date(metadata, path)
+
+        body = replace_markdown_images(
+            body,
+            path,
+            warnings,
+            media
+        )
+
+        logs.append({
+            "id": path.relative_to(ROOT).with_suffix("").as_posix(),
+            "title": title,
+            "date": date,
+            "filename": path.name,
+            "content": body,
+        })
+
+    logs.sort(
+        key=lambda item: (item["date"] or "", item["filename"]),
+        reverse=True
+    )
+
+    return logs
+
+
+def load_groups_config(media):
+    groups_config = {}
+    groups_file = ROOT / "groups.json"
+
+    if not groups_file.exists():
+        return groups_config
+
+    try:
+        with open(groups_file, "r", encoding="utf-8") as f:
+            raw_groups = json.load(f)
+
+        for section, entries in raw_groups.items():
+            groups_config[section] = {}
+
+            for name, value in entries.items():
+                entry = {"text": "", "image": None}
+
+                if isinstance(value, dict):
+                    entry["text"] = str(value.get("text") or "").strip()
+                    image_ref = str(value.get("image") or "").strip()
+
+                    if image_ref:
+                        image_path = ROOT / image_ref
+
+                        if image_path.exists() and image_path.is_file():
+                            entry["image"] = media.image_uri(image_path)
+                        else:
+                            print(f"[警告] 组别图片不存在：{image_ref}")
+                else:
+                    entry["text"] = str(value or "").strip()
+
+                groups_config[section][name] = entry
+    except Exception as e:
+        print(f"[警告] 读取 groups.json 失败: {e}")
+
+    return groups_config
+
+
+def cleanup_docs_assets(used_paths):
+    """
+    删除 docs/assets 中本次构建不再引用的旧图片。
+    """
+    if not DOCS_ASSET_DIR.exists():
+        return 0
+
+    used_abs = {(DOCS_DIR / rel).resolve() for rel in used_paths}
+    entries = list(DOCS_ASSET_DIR.rglob("*"))
+    removed = 0
+
+    for path in entries:
+        if path.is_file() and path.resolve() not in used_abs:
+            try:
+                path.unlink()
+                removed += 1
+            except Exception as exc:
+                print(f"[警告] 清理旧图片失败：{path}: {exc}")
+
+    directories = sorted(
+        (path for path in entries if path.is_dir()),
+        key=lambda path: len(path.parts),
+        reverse=True
+    )
+
+    for directory in directories:
+        try:
+            directory.rmdir()
+        except OSError:
+            pass
+
+    try:
+        DOCS_ASSET_DIR.rmdir()
+    except OSError:
+        pass
+
+    return removed
+
+
+def make_data_json(documents, groups_config, changelogs=None):
+    return json.dumps(
+        {
+            "documents": documents,
+            "groups": groups_config,
+            "changelogs": changelogs or []
+        },
+        ensure_ascii=False,
+        separators=(",", ":")
+    )
+
 
 def main():
     print("=" * 60)
@@ -844,32 +1748,44 @@ def main():
         return
 
     warnings = []
-    documents = []
 
-    markdown_files = sorted(
+    all_markdown_files = sorted(
         CONTENT_DIR.rglob("*.md")
     )
 
-    print(f"\n发现 Markdown 文件：{len(markdown_files)} 个")
+    markdown_files = []
+    character_markdown_count = 0
+    changelog_markdown_count = 0
 
-    seen_ids = set()
+    for path in all_markdown_files:
+        relative_parts = path.relative_to(CONTENT_DIR).parts
 
-    for path in markdown_files:
-        print(f"[解析] {path.relative_to(ROOT)}")
+        if relative_parts and relative_parts[0].lower() == "characters":
+            character_markdown_count += 1
+        elif relative_parts and relative_parts[0].lower() == "changelog":
+            changelog_markdown_count += 1
+        else:
+            markdown_files.append(path)
 
-        item = parse_markdown(path, warnings)
+    print(
+        f"\n发现 Markdown 文件：{len(markdown_files)} 个"
+        f"（另有角色档案 md {character_markdown_count} 个，"
+        f"更新日志 md {changelog_markdown_count} 个）"
+    )
 
-        if not item:
-            continue
+    # 根目录 HTML：所有图片内嵌为 Data URI
+    media_root = MediaStore("inline")
+    documents = build_documents(
+        markdown_files,
+        media_root,
+        warnings,
+        verbose=True
+    )
 
-        if item["id"] in seen_ids:
-            warnings.append(
-                f"重复文档 ID：{item['id']}"
-            )
-            continue
+    character_cards = build_character_cards(warnings)
+    documents.extend(character_cards)
 
-        seen_ids.add(item["id"])
-        documents.append(item)
+    changelogs_root = build_changelogs(media_root, warnings)
 
     # 检查文字提示词分类
     print("\n检查文字提示词分类：")
@@ -878,69 +1794,51 @@ def main():
         if item["section"] == "prompts" and item["type"] == "text":
             print(f"  {item['category']}：{item['title']}")
 
-    # 加载组别描述配置
-    groups_config = {}
-    groups_file = ROOT / "groups.json"
+    groups_root = load_groups_config(media_root)
+    root_data_json = make_data_json(documents, groups_root, changelogs_root)
+    root_html = template.replace("__DATA__", root_data_json)
 
-    if groups_file.exists():
-        try:
-            with open(groups_file, "r", encoding="utf-8") as f:
-                raw_groups = json.load(f)
+    ROOT_OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ROOT_OUTPUT_FILE.write_text(root_html, encoding="utf-8")
 
-            for section, entries in raw_groups.items():
-                groups_config[section] = {}
-
-                for name, value in entries.items():
-                    entry = {"text": "", "image": None}
-
-                    if isinstance(value, dict):
-                        entry["text"] = str(value.get("text") or "").strip()
-                        image_ref = str(value.get("image") or "").strip()
-
-                        if image_ref:
-                            image_path = ROOT / image_ref
-
-                            if image_path.exists() and image_path.is_file():
-                                entry["image"] = file_to_data_uri(image_path)
-                            else:
-                                print(f"[警告] 组别图片不存在：{image_ref}")
-                    else:
-                        entry["text"] = str(value or "").strip()
-
-                    groups_config[section][name] = entry
-        except Exception as e:
-            print(f"[警告] 读取 groups.json 失败: {e}")
-
-    # 注入 JSON 数据
-    data_json = json.dumps(
-        {
-            "documents": documents,
-            "groups": groups_config
-        },
-        ensure_ascii=False,
-        separators=(",", ":")
+    # docs/index.html：图片外置到 docs/assets，不再内嵌 base64
+    docs_warnings = []
+    media_docs = MediaStore("external")
+    documents_docs = build_documents(
+        markdown_files,
+        media_docs,
+        docs_warnings
     )
+    documents_docs.extend(character_cards)
+    changelogs_docs = build_changelogs(media_docs, docs_warnings)
 
+    for message in docs_warnings:
+        if message not in warnings:
+            warnings.append(message)
 
-    output_html = template.replace(
-        "__DATA__",
-        data_json
-    )
+    groups_docs = load_groups_config(media_docs)
+    docs_data_json = make_data_json(documents_docs, groups_docs, changelogs_docs)
+    docs_html = template.replace("__DATA__", docs_data_json)
 
-    for output_file in OUTPUT_FILES:
-        output_file.parent.mkdir(parents=True, exist_ok=True)
-        output_file.write_text(
-            output_html,
-            encoding="utf-8"
-        )
+    DOCS_OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DOCS_OUTPUT_FILE.write_text(docs_html, encoding="utf-8")
+
+    removed_assets = cleanup_docs_assets(media_docs.used)
 
     # 关闭 GitHub Pages 的 Jekyll 处理，
     # 否则提示词里的 {{...}} 等写法可能被 Liquid 当成模板解析。
-    (ROOT / "docs" / ".nojekyll").touch()
+    (DOCS_DIR / ".nojekyll").touch()
 
     print("\n" + "=" * 60)
     print("构建完成！")
     print(f"文档数量：{len(documents)}")
+    print(f"角色档案卡片：{len(character_cards)} 张")
+    print(f"更新日志：{len(changelogs_root)} 条")
+    print(f"docs 外置图片：{len(media_docs.used)} 个")
+
+    if removed_assets:
+        print(f"docs 清理旧图片：{removed_assets} 个")
+
     for output_file in OUTPUT_FILES:
         size_mb = output_file.stat().st_size / 1024 / 1024
         print(f"输出文件：{output_file}")
