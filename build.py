@@ -441,8 +441,8 @@ def detect_category(metadata, section, doc_type, relative_path=None):
     if section == "characters":
         map_folder = ""
 
-        if relative_path is not None and len(relative_path.parts) > 2:
-            map_folder = relative_path.parts[2].strip()
+        if relative_path is not None and len(relative_path.parts) > 4:
+            map_folder = relative_path.parts[3].strip()
 
         if map_folder not in CHARACTER_MAPS:
             log(
@@ -1250,8 +1250,9 @@ def safe_download_name(value, fallback="未命名角色"):
 
 def build_character_cards(warnings):
     """
-    将 content/characters/<地图>/<家庭>.md 与配套 JSON 展开为多张卡片：
+    将 content/characters/<存档>/<地图>/<家庭>.md 与配套 JSON 展开为多张卡片：
 
+      - 存档：content/characters/ 下的一级文件夹，自动扫描
       - 家庭卡片：来自同名家庭 JSON 的 家庭资料
       - 成员卡片：来自 角色设定 数组中的每个对象
       - 独立角色 JSON 按 角色名称 匹配并覆盖成员卡片内容
@@ -1266,12 +1267,24 @@ def build_character_cards(warnings):
     allowed_maps = set(CHARACTER_MAPS) | {CHARACTER_UNCLASSIFIED_MAP}
     cards = []
 
-    map_dirs = sorted(
+    save_dirs = sorted(
         [path for path in characters_dir.iterdir() if path.is_dir()],
         key=lambda path: path.name
     )
 
-    for map_dir in map_dirs:
+    targets = []
+
+    for save_dir in save_dirs:
+        save_name = save_dir.name.strip()
+        map_dirs = sorted(
+            [path for path in save_dir.iterdir() if path.is_dir()],
+            key=lambda path: path.name
+        )
+
+        for map_dir in map_dirs:
+            targets.append((save_name, map_dir))
+
+    for save_name, map_dir in targets:
         map_name = map_dir.name.strip()
 
         if map_name in allowed_maps:
@@ -1360,6 +1373,7 @@ def build_character_cards(warnings):
             family_card = {
                 "id": base_id + "#family",
                 "title": family_title,
+                "save": save_name,
                 "category": category,
                 "group": family_title,
                 "family_id": family_id,
@@ -1432,6 +1446,7 @@ def build_character_cards(warnings):
                 member_card = {
                     "id": f"{base_id}#member-{index}",
                     "title": role_name,
+                    "save": save_name,
                     "category": category,
                     "group": family_title,
                     "family_id": family_id,
@@ -1514,6 +1529,7 @@ def build_character_cards(warnings):
                 standalone_card = {
                     "id": standalone_id,
                     "title": role_name,
+                    "save": save_name,
                     "category": category,
                     "group": "",
                     "family_id": "",

@@ -1053,6 +1053,12 @@ a.nav-item {
     color: var(--text);
 }
 
+.char-save-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #777080;
+}
+
 .filter-chip {
     border: 1px solid var(--border);
     background: #fff;
@@ -1903,7 +1909,8 @@ a.nav-item {
 
             <section class="page" id="page-characters">
                 <h1 class="page-title">角色档案</h1>
-                <p class="page-description">按模拟人生 4 地图分类的家庭与角色档案。</p>
+                <p class="page-description">按存档、模拟人生 4 地图分类的家庭与角色档案。</p>
+                <div class="toolbar" id="charactersSaveFilters"></div>
                 <div class="toolbar" id="charactersMapFilters"></div>
                 <div class="toolbar" id="charactersTypeFilters"></div>
                 <div class="toolbar" id="charactersFamilyFilters"></div>
@@ -2130,7 +2137,10 @@ const CHARACTER_MAPS = [].concat(
 
 const CHARACTER_TAGS = ["家庭", "角色"];
 
+const CHARACTER_SAVE_STORAGE_KEY = "somnia.characters.save";
+
 let currentCategory = "";
+let currentCharacterSave = "";
 let currentCharacterMap = "";
 let currentCharacterTag = "";
 let currentCharacterFamily = "";
@@ -3365,6 +3375,74 @@ function renderSectionPages() {
    九、角色档案
 ========================================================= */
 
+function getCharacterSaves(sectionDocs) {
+    return [...new Set(
+        sectionDocs
+            .map(item => item.save)
+            .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, "zh-CN"));
+}
+
+
+function selectCharacterSave(save) {
+    currentCharacterSave = save || "";
+    currentCharacterMap = "";
+    currentCharacterTag = "";
+    currentCharacterFamily = "";
+
+    try {
+        if (currentCharacterSave) {
+            localStorage.setItem(
+                CHARACTER_SAVE_STORAGE_KEY,
+                currentCharacterSave
+            );
+        }
+    } catch (error) {
+        // 本地存储不可用时忽略
+    }
+
+    renderCharacters();
+}
+
+
+function renderCharacterSaveFilters(saves, sectionDocs) {
+    const container = document.getElementById("charactersSaveFilters");
+    if (!container) return;
+
+    if (!saves.length) {
+        container.innerHTML = "";
+        container.style.display = "none";
+        return;
+    }
+
+    container.style.display = "flex";
+
+    container.innerHTML = `
+        <span class="char-save-label">存档</span>
+        <select
+            class="filter-select"
+            id="charactersSaveSelect"
+            onchange="selectCharacterSave(this.value)"
+        >
+            ${saves.map(save => {
+                const count = sectionDocs.filter(
+                    item => item.save === save
+                ).length;
+
+                return `
+                    <option
+                        value="${escapeHTML(save)}"
+                        ${save === currentCharacterSave ? "selected" : ""}
+                    >
+                        ${escapeHTML(save)} (${count})
+                    </option>
+                `;
+            }).join("")}
+        </select>
+    `;
+}
+
+
 function selectCharacterMap(map) {
     currentCharacterMap = map || "";
     currentCharacterFamily = "";
@@ -3386,36 +3464,42 @@ function selectCharacterFamily(family) {
 }
 
 
-function renderCharacterMapFilters() {
+function renderCharacterMapFilters(saveDocs) {
     const container = document.getElementById("charactersMapFilters");
     if (!container) return;
 
-    const allDocs = ALL_DOCUMENTS.filter(item => item.section === "characters");
     const counts = {};
 
     CHARACTER_MAPS.forEach(map => {
-        counts[map] = allDocs.filter(item => item.category === map).length;
+        const count = saveDocs.filter(item => item.category === map).length;
+        if (count > 0) counts[map] = count;
     });
 
-    const groupsHTML = CHARACTER_MAP_GROUPS.map(group => `
-        <div class="char-map-group">
-            <span class="char-map-group-label">
-                ${escapeHTML(group.name)}
-            </span>
+    const groupsHTML = CHARACTER_MAP_GROUPS.map(group => {
+        const maps = group.maps.filter(map => counts[map] > 0);
 
-            <div class="char-map-group-chips">
-                ${group.maps.map(map => `
-                    <button
-                        class="filter-chip ${currentCharacterMap === map ? "active" : ""}"
-                        onclick="selectCharacterMap('${escapeHTML(map)}')"
-                    >
-                        ${escapeHTML(map)}
-                        <span>(${counts[map] || 0})</span>
-                    </button>
-                `).join("")}
+        if (!maps.length) return "";
+
+        return `
+            <div class="char-map-group">
+                <span class="char-map-group-label">
+                    ${escapeHTML(group.name)}
+                </span>
+
+                <div class="char-map-group-chips">
+                    ${maps.map(map => `
+                        <button
+                            class="filter-chip ${currentCharacterMap === map ? "active" : ""}"
+                            onclick="selectCharacterMap('${escapeHTML(map)}')"
+                        >
+                            ${escapeHTML(map)}
+                            <span>(${counts[map] || 0})</span>
+                        </button>
+                    `).join("")}
+                </div>
             </div>
-        </div>
-    `).join("");
+        `;
+    }).join("");
 
     container.innerHTML = `
         <div class="char-map-groups">
@@ -3425,7 +3509,7 @@ function renderCharacterMapFilters() {
                     onclick="selectCharacterMap('')"
                 >
                     全部
-                    <span>(${allDocs.length})</span>
+                    <span>(${saveDocs.length})</span>
                 </button>
             </div>
 
@@ -3532,7 +3616,28 @@ function renderCharacters() {
     if (!container) return;
 
     const sectionDocs = ALL_DOCUMENTS.filter(item => item.section === "characters");
-    const mapDocs = sectionDocs.filter(
+    const saves = getCharacterSaves(sectionDocs);
+
+    if (saves.length && !saves.includes(currentCharacterSave)) {
+        let saved = "";
+
+        try {
+            saved = localStorage.getItem(CHARACTER_SAVE_STORAGE_KEY) || "";
+        } catch (error) {
+            saved = "";
+        }
+
+        currentCharacterSave = saves.includes(saved) ? saved : saves[0];
+    }
+
+    if (!saves.length) {
+        currentCharacterSave = "";
+    }
+
+    const saveDocs = sectionDocs.filter(
+        item => item.save === currentCharacterSave
+    );
+    const mapDocs = saveDocs.filter(
         item => !currentCharacterMap || item.category === currentCharacterMap
     );
 
@@ -3544,7 +3649,8 @@ function renderCharacters() {
         currentCharacterFamily = "";
     }
 
-    renderCharacterMapFilters();
+    renderCharacterSaveFilters(saves, sectionDocs);
+    renderCharacterMapFilters(saveDocs);
     renderCharacterTypeFilters(mapDocs);
     renderCharacterFamilyFilters(mapDocs);
 
