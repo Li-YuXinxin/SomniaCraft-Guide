@@ -13,7 +13,8 @@ SomniaCraft使用指南1215更新.html
 # 忽略系统或编辑器自动生成的隐藏文件
 .vscode/
 .idea/
-.DS_Store
+.DS_Store/
+__pycache__/
 
 # 忽然不完整教程
 dirty talk & sweet talk指导.md

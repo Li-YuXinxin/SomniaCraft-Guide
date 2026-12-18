@@ -18,7 +18,7 @@ SomniaCraft 使用指南与维护手册
 
 1. **选择对应分类文件夹**：
    - `content/config/` — 工坊设置
-   - `content/prompts/text/` — 文字提示词
+   - `content/prompts/text/` — 提示词
    - `content/prompts/image/` — 生图提示词
    - `content/worldbook/` — 世界书
    - `content/characters/<存档名>/<地图名>/` — 角色档案（例如 `content/characters/原版NPC/柳溪/`）
@@ -51,6 +51,16 @@ SomniaCraft 使用指南与维护手册
    - 每个家庭只需要一个 `某家庭.md` 和一个同名 `某家庭.json`。md 只读 YAML（`title`、`description`、`author`、`updated`），正文忽略。
    - 家庭 JSON 的 `家庭资料` 生成 1 张家庭卡片；`角色设定` 数组中的每个对象生成 1 张成员卡片（标题取 `角色名称`）。
    - 同目录下没有 `家庭资料`、只有 `角色设定` 的 JSON 视为独立角色 JSON，按 `角色名称` 匹配并覆盖家庭成员；匹配不到时作为独立成员卡片显示。
+   - 独立角色 JSON 存在同名 `.md` 时，会读取该 md 的 `author`、`description`、`updated` 作为卡片元信息（不覆盖 `title`）。
+   - 可以在 md 的 frontmatter 中用 `bind_roles` 列表把这份 md 的 `author`、`description`、`updated` 绑定到同目录 JSON 角色设定中的指定角色（按 `角色名称` 匹配，只绑定角色卡片、不绑定家庭卡片、不覆盖标题）：
+     ```yaml
+     bind_roles:
+       - 角色名称1
+       - 角色名称2
+     ```
+     如果这份 md 同时与同目录的家庭 JSON 同名，会同时绑定家庭和 `bind_roles` 中的角色；`bind_roles` 中的角色在该目录找不到时，仍按原有同名 md 规则处理。
+   - 当独立角色 JSON 没有对应的家庭 JSON 时，会根据 md 倒推家庭卡片：家庭名取 md 文件名（不含扩展名）。同名 md（无 `bind_roles`）会把该 JSON 的角色归入单人家庭；含 `bind_roles` 的 md 会把命中的多个角色 JSON 合并为同一家庭。角色卡片上会显示可点击的「所属家庭」，家庭详情页按 `## 家庭名` / `### 字段`、`## 角色名` / `### 字段` 的结构展示角色信息。
+   - 倒推家庭导出的 JSON 使用固定模板（`家庭资料` 的五个字段保持为空，角色的模板字段齐全后合并进 `角色设定`）。
    - 独立角色 JSON 不限制文件名；家庭 JSON 必须与 md 同名。
    - 卡片上的 `家庭` / `角色` 彩色标签由系统自动生成，不再在 YAML 中手写 `tag` 或 `group`。
 
