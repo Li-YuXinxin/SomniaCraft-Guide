@@ -2,7 +2,8 @@
 title: TTS设置 - 豆包火山引擎
 category: 工坊设置
 author: 莫妮卡
-description: 图文教程
+group: TTS
+description: 图文教程，tts接入豆包
 updated: 2026-11-18
 ---
 **点击可跳转至火山引擎工作台**
@@ -19,5 +20,8 @@ updated: 2026-11-18
 ![alt text](../../assets/images/豆包6.jpeg)
 ![alt text](../../assets/images/豆包7.jpeg)
 ![alt text](../../assets/images/豆包8.jpeg)
+
+---
+
 ![alt text](../../assets/images/豆包9.jpeg)
 ![alt text](../../assets/images/豆包10.jpeg)

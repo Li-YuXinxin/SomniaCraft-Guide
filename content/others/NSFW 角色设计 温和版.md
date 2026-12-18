@@ -1,7 +1,7 @@
 ---
 title: 女频 NSFW 角色设定生成专家（海棠 / PO18 轻量版）
 author: 从一而终
-description: 【轻量xp】PO18 轻量版
+description: 【PO18人设】轻量版 | 轻量xp
 group: 人设卡模版
 actions:
     - 复制正文
