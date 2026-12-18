@@ -349,8 +349,12 @@ def parse_frontmatter(text):
         return metadata, body
 
     current_list_key = None
+    index = 1
 
-    for line in lines[1:end_index]:
+    while index < end_index:
+        line = lines[index]
+        index += 1
+
         if not line.strip() or line.lstrip().startswith("#"):
             continue
 
@@ -373,9 +377,74 @@ def parse_frontmatter(text):
         if not value:
             metadata[key] = []
             current_list_key = key
-        else:
-            metadata[key] = strip_yaml_value(value)
-            current_list_key = None
+            continue
+
+        current_list_key = None
+
+        # 支持 YAML 多行引号字符串："..." 或 '...'
+        if value[0] in ('"', "'"):
+            quote = value[0]
+
+            if len(value) >= 2 and value.endswith(quote) and not value[:-1].endswith("\\"):
+                metadata[key] = strip_yaml_value(value)
+                continue
+
+            pieces = [value[1:]]
+            closed = False
+
+            while index < end_index:
+                next_line = lines[index]
+                index += 1
+                stripped_right = next_line.rstrip()
+
+                if stripped_right.endswith(quote) and not stripped_right[:-1].endswith("\\"):
+                    pieces.append(stripped_right[:-1])
+                    closed = True
+                    break
+
+                pieces.append(next_line)
+
+            joined = "\n".join(pieces)
+
+            if closed:
+                metadata[key] = joined.strip("\n")
+            else:
+                metadata[key] = strip_yaml_value(value)
+
+            continue
+
+        # 支持 YAML 块字符串：| 与 >
+        if value in ("|", "|-", "|+", ">", ">-", ">+"):
+            block_lines = []
+            block_indent = None
+
+            while index < end_index:
+                next_line = lines[index]
+
+                if not next_line.strip():
+                    block_lines.append("")
+                    index += 1
+                    continue
+
+                indent = len(next_line) - len(next_line.lstrip(" "))
+
+                if indent == 0:
+                    break
+
+                if block_indent is None:
+                    block_indent = indent
+
+                block_lines.append(next_line[min(indent, block_indent):])
+                index += 1
+
+            if value.startswith(">"):
+                metadata[key] = " ".join(part.strip() for part in block_lines if part.strip())
+            else:
+                metadata[key] = "\n".join(block_lines).strip("\n")
+
+            continue
+
+        metadata[key] = strip_yaml_value(value)
 
     body = "\n".join(lines[end_index + 1:])
 
@@ -432,7 +501,7 @@ def detect_category(metadata, section, doc_type, relative_path=None):
 
     if section == "prompts" and doc_type == "text":
         if category not in TEXT_CATEGORIES:
-            log(f"[分类提醒] 文字提示词分类无效：{category or '未填写'}")
+            log(f"[分类提醒] 提示词分类无效：{category or '未填写'}")
             return "未分类"
 
     if section == "prompts" and doc_type == "image":
@@ -1248,6 +1317,93 @@ def safe_download_name(value, fallback="未命名角色"):
     return name or fallback
 
 
+DERIVED_FAMILY_FIELDS = {
+    "家庭背景": "",
+    "发展方向": "",
+    "禁忌事项": "",
+    "家庭前情摘要": "",
+    "AI 总结家庭摘要": "",
+}
+
+DERIVED_ROLE_FIELDS = {
+    "sim_id": "",
+    "角色名称": "",
+    "整体个性": "",
+    "说话方式": "",
+    "心声风格": "",
+    "发文风格": "",
+    "心情叙述风格": "",
+    "AI 总结与群聊印象": "",
+    "补充背景": "",
+    "禁忌": "",
+}
+
+
+def build_derived_family_json_data(role_objects):
+    """按固定模板把多个角色对象合并成家庭 JSON 结构。"""
+
+    roles = []
+
+    for obj in role_objects:
+        normalized = dict(DERIVED_ROLE_FIELDS)
+
+        if isinstance(obj, dict):
+            normalized.update(obj)
+
+        roles.append(normalized)
+
+    return {
+        "家庭资料": dict(DERIVED_FAMILY_FIELDS),
+        "角色设定": roles,
+    }
+
+
+def parse_bind_roles(metadata):
+    """
+    解析 md frontmatter 的 bind_roles 列表。
+
+    支持写法：
+        bind_roles:
+          - 角色名称1
+          - 角色名称2
+    """
+
+    raw = metadata.get("bind_roles", [])
+
+    if isinstance(raw, str):
+        raw = [raw]
+
+    if not isinstance(raw, list):
+        return []
+
+    result = []
+
+    for role_name in raw:
+        name = str(role_name).strip()
+
+        if name and name not in result:
+            result.append(name)
+
+    return result
+
+
+def apply_character_metadata(card, metadata):
+    """把 md 的 author/description/updated 元信息应用到已生成的卡片上。"""
+
+    author = str(metadata.get("author") or "").strip()
+    description = str(metadata.get("description") or "").strip()
+    updated = str(metadata.get("updated") or "").strip()
+
+    if author:
+        card["author"] = author
+
+    if description:
+        card["description"] = description
+
+    if updated:
+        card["updated"] = updated
+
+
 def build_character_cards(warnings):
     """
     将 content/characters/<存档>/<地图>/<家庭>.md 与配套 JSON 展开为多张卡片：
@@ -1343,22 +1499,58 @@ def build_character_cards(warnings):
                     f"{json_path.relative_to(ROOT)}"
                 )
 
+        md_infos = {}
+
+        for md_path in md_files:
+            raw_md = safe_read_text(md_path)
+            metadata, _ = parse_frontmatter(raw_md or "")
+            md_infos[md_path] = {
+                "metadata": metadata,
+                "bind_roles": parse_bind_roles(metadata),
+            }
+
+        role_names_in_map = set()
+
+        for _json_path, data in list(family_records.values()) + standalone_records:
+            roles = data.get("角色设定")
+
+            if not isinstance(roles, list):
+                continue
+
+            for obj in roles:
+                if isinstance(obj, dict):
+                    name = json_field_text(obj.get("角色名称"))
+                    if name:
+                        role_names_in_map.add(name)
+
+        binding_md_paths = {
+            md_path
+            for md_path, info in md_infos.items()
+            if info["bind_roles"]
+        }
+        matched_binding_md_paths = {
+            md_path
+            for md_path in binding_md_paths
+            if any(
+                name in role_names_in_map
+                for name in md_infos[md_path]["bind_roles"]
+            )
+        }
+        fallback_binding_md_paths = binding_md_paths - matched_binding_md_paths
+        consumed_md_paths = set()
         map_cards = []
         member_cards_by_name = {}
+        role_obj_by_card = {}
+        standalone_cards_by_json = {}
 
         for md_path in md_files:
             record = family_records.get(md_path)
 
             if not record:
-                warnings.append(
-                    "角色档案缺少同名家庭 JSON，已跳过："
-                    f"{md_path.relative_to(ROOT)}"
-                )
                 continue
 
             json_path, data = record
-            raw_md = safe_read_text(md_path)
-            metadata, _ = parse_frontmatter(raw_md or "")
+            metadata = md_infos[md_path]["metadata"]
 
             family_title = str(metadata.get("title") or md_path.stem).strip()
             description = str(metadata.get("description") or "").strip()
@@ -1400,6 +1592,7 @@ def build_character_cards(warnings):
             }
 
             map_cards.append(family_card)
+            consumed_md_paths.add(md_path)
 
             roles = data.get("角色设定")
 
@@ -1474,6 +1667,7 @@ def build_character_cards(warnings):
 
                 map_cards.append(member_card)
                 member_cards_by_name.setdefault(role_name, []).append(member_card)
+                role_obj_by_card[id(member_card)] = obj
 
         standalone_new_cards = []
 
@@ -1485,6 +1679,16 @@ def build_character_cards(warnings):
 
             attachment = make_attachment(json_path)
             relative_json = json_path.relative_to(ROOT)
+            same_md_path = json_path.with_suffix(".md")
+            same_md_info = md_infos.get(same_md_path)
+            use_same_md = bool(
+                same_md_info
+                and (
+                    not same_md_info["bind_roles"]
+                    or same_md_path in fallback_binding_md_paths
+                )
+            )
+            produced_cards = []
 
             for index, obj in enumerate(roles):
                 if not isinstance(obj, dict):
@@ -1521,6 +1725,8 @@ def build_character_cards(warnings):
                     target["fields"] = fields
                     target["search_text"] = fields_search_text(role_name, fields)
                     target["json_attachment"] = attachment
+                    role_obj_by_card[id(target)] = obj
+                    produced_cards.append(target)
                     continue
 
                 standalone_id = (
@@ -1556,8 +1762,162 @@ def build_character_cards(warnings):
                 }
 
                 standalone_new_cards.append(standalone_card)
+                produced_cards.append(standalone_card)
+                role_obj_by_card[id(standalone_card)] = obj
+
+            standalone_cards_by_json[json_path] = produced_cards
+
+            if use_same_md:
+                for card in produced_cards:
+                    apply_character_metadata(card, same_md_info["metadata"])
+                consumed_md_paths.add(same_md_path)
 
         map_cards.extend(standalone_new_cards)
+
+        for md_path in matched_binding_md_paths:
+            info = md_infos[md_path]
+            matched_cards = []
+            missing_roles = []
+
+            for role_name in info["bind_roles"]:
+                matches = [
+                    card
+                    for card in map_cards
+                    if card.get("character_type") == "角色"
+                    and card.get("title") == role_name
+                ]
+
+                if matches:
+                    matched_cards.extend(matches)
+                else:
+                    missing_roles.append(role_name)
+
+            for card in matched_cards:
+                apply_character_metadata(card, info["metadata"])
+
+            consumed_md_paths.add(md_path)
+
+            for role_name in missing_roles:
+                warnings.append(
+                    "md 的 bind_roles 未找到对应角色："
+                    f"{role_name}（{md_path.relative_to(ROOT)}）"
+                )
+
+        for md_path in md_files:
+            if md_path in family_records:
+                continue
+
+            info = md_infos[md_path]
+            bind_roles = info["bind_roles"]
+
+            if bind_roles:
+                member_cards = []
+
+                for role_name in bind_roles:
+                    for card in map_cards:
+                        if (
+                            card.get("character_type") == "角色"
+                            and card.get("title") == role_name
+                            and not card.get("family_id")
+                            and card not in member_cards
+                        ):
+                            member_cards.append(card)
+            else:
+                same_json_path = md_path.with_suffix(".json")
+                member_cards = [
+                    card
+                    for card in standalone_cards_by_json.get(same_json_path, [])
+                    if not card.get("family_id")
+                ]
+
+            if not member_cards:
+                continue
+
+            metadata = info["metadata"]
+            family_title = md_path.stem
+            relative_md = md_path.relative_to(ROOT)
+            base_id = relative_md.with_suffix("").as_posix()
+            family_id = base_id
+            family_card_id = base_id + "#family"
+
+            role_objects = []
+
+            for card in member_cards:
+                obj = role_obj_by_card.get(id(card))
+
+                if obj is None:
+                    obj = {"角色名称": card.get("title", "")}
+
+                role_objects.append(obj)
+
+            payload = json.dumps(
+                build_derived_family_json_data(role_objects),
+                ensure_ascii=False,
+                indent=2
+            )
+            attachment = make_bytes_attachment(
+                f"{safe_download_name(family_title, '未命名家庭')}.json",
+                payload.encode("utf-8")
+            )
+            family_card = {
+                "id": family_card_id,
+                "title": family_title,
+                "save": save_name,
+                "category": category,
+                "group": family_title,
+                "family_id": family_id,
+                "family_title": family_title,
+                "character_type": "家庭",
+                "tag": "家庭",
+                "actions": [],
+                "author": str(metadata.get("author") or "未注明").strip(),
+                "description": str(metadata.get("description") or "").strip(),
+                "updated": str(metadata.get("updated") or "").strip(),
+                "type": "character",
+                "section": "characters",
+                "filename": md_path.name,
+                "content": "",
+                "raw": "",
+                "preview_data": None,
+                "video_data": None,
+                "json_attachment": attachment,
+                "docx_attachment": None,
+                "doc_attachment": None,
+                "docx_content_html": "",
+                "fields": [],
+                "search_text": fields_search_text(family_title, []),
+            }
+
+            for card in member_cards:
+                card["family_id"] = family_id
+                card["family_title"] = family_title
+                card["group"] = family_title
+
+            first_member_index = min(
+                (
+                    index
+                    for index, card in enumerate(map_cards)
+                    if any(card is member for member in member_cards)
+                ),
+                default=len(map_cards)
+            )
+            map_cards.insert(first_member_index, family_card)
+
+        for md_path in md_files:
+            if md_path in consumed_md_paths:
+                continue
+
+            if md_path in binding_md_paths:
+                warnings.append(
+                    "md 的 bind_roles 未找到对应角色，且缺少同名家庭 JSON，已跳过："
+                    f"{md_path.relative_to(ROOT)}"
+                )
+            else:
+                warnings.append(
+                    "角色档案缺少同名家庭 JSON，已跳过："
+                    f"{md_path.relative_to(ROOT)}"
+                )
+
         cards.extend(map_cards)
 
     return cards
@@ -1803,8 +2163,8 @@ def main():
 
     changelogs_root = build_changelogs(media_root, warnings)
 
-    # 检查文字提示词分类
-    print("\n检查文字提示词分类：")
+    # 检查提示词分类
+    print("\n检查提示词分类：")
 
     for item in documents:
         if item["section"] == "prompts" and item["type"] == "text":
