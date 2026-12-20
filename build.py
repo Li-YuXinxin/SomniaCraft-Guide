@@ -1157,6 +1157,20 @@ def parse_markdown(path, warnings, media=None):
         metadata.get("group") or ""
     ).strip()
 
+    recommended_value = str(
+        metadata.get("recommended") or ""
+    ).strip().lower()
+
+    recommended = recommended_value in ("true", "1", "yes", "y", "是")
+
+    bundle = str(
+        metadata.get("bundle") or ""
+    ).strip()
+
+    bundle_color = str(
+        metadata.get("bundle_color") or ""
+    ).strip()
+
     updated = str(
         metadata.get("updated") or ""
     ).strip()
@@ -1238,6 +1252,9 @@ def parse_markdown(path, warnings, media=None):
         "title": title,
         "category": category,
         "group": group,
+        "recommended": recommended,
+        "bundle": bundle,
+        "bundle_color": bundle_color,
         "tag": tag,
         "actions": parse_actions(metadata),
         "author": author,

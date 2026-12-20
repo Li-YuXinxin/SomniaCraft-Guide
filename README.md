@@ -33,6 +33,9 @@ SomniaCraft 使用指南与维护手册
    author: 作者昵称
    description: 资料简介（用于卡片展示和搜索）
    group: 组别名称 （可选，用于栏目内按组别筛选）
+   recommended: true （可选，标为推荐；卡片显示「⭐ 推荐」并排在分类/组别最前）
+   bundle: 搭配组名称 （可选，多个文件写相同值表示适合搭配使用；卡片显示「🧩 搭配组名称」）
+   bundle_color: green （可选，搭配组标签颜色；预设：blue / green / orange / red / purple / pink / teal / gray，也可填 #7c3aed 这样的十六进制颜色，不填默认 blue）
    updated: 2026-12-13
    actions:
      - 复制正文
