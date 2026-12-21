@@ -241,6 +241,15 @@
     .badge.blue { background: #dcecf8; color: var(--accent2); }
     .hidden { display: none !important; }
 
+    /* 编辑词条时锁定外层页面滚动，滚动位置由 JS 记录并恢复 */
+    html.page-scroll-locked { overflow: hidden; scrollbar-gutter: stable; }
+    body.page-scroll-locked {
+      position: fixed;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -269,6 +278,44 @@
       margin-bottom: 12px;
     }
     .modal-head h3 { margin: 0; font-size: 17px; }
+
+    .dialog-message {
+      margin: 0 0 12px;
+      line-height: 1.75;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .dialog-message:empty { display: none; }
+    .dialog-field { margin: 0 0 12px; }
+    .dialog-field input {
+      width: 100%;
+      border: 1px solid #d7e4ee;
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      box-sizing: border-box;
+    }
+    .dialog-field input:focus {
+      border-color: #8ab4cf;
+      box-shadow: 0 0 0 3px rgba(137, 176, 203, .14);
+    }
+    .dialog-error {
+      margin: 0 0 12px;
+      padding: 8px 11px;
+      border: 1px solid #e7c9c5;
+      border-radius: 8px;
+      background: #fff7f6;
+      color: #a34d45;
+      font-size: 12.5px;
+      line-height: 1.7;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .dialog-actions { margin-top: 14px; justify-content: flex-end; }
 
     .batch-tools {
       display: flex;
@@ -326,6 +373,7 @@
     .entry-list-scroll {
       flex: 1;
       overflow: auto;
+      overscroll-behavior: contain;
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -364,6 +412,8 @@
       text-overflow: ellipsis;
     }
 
+    .entry-row { position: relative; padding-right: 58px; }
+    .entry-delete { position:absolute; right:8px; top:8px; border:1px solid #e7c9c5; color:#a34d45; background:#fff7f6; border-radius:7px; padding:4px 7px; font-size:11px; cursor:pointer; }
     .entry-content-pane {
       flex: 1;
       min-width: 0;
@@ -388,6 +438,12 @@
       gap: 10px;
     }
     .entry-content-head span { font-size: 12px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+    .entry-adjust-tools {
+      display: flex; flex-wrap: wrap; gap: 7px; padding: 9px 12px;
+      border-bottom: 1px solid var(--line); background: #f8fbfd;
+    }
+    .entry-adjust-tools .btn { padding: 7px 10px; font-size: 12px; }
+    .entry-adjust-tools .restore { margin-left: auto; }
 
     .entry-form {
       padding: 12px 14px;
@@ -433,6 +489,7 @@
       resize: none;
       border: 0;
       outline: none;
+      overscroll-behavior: contain;
       padding: 14px;
       background: #fff;
       color: var(--ink);
@@ -472,9 +529,9 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="eyebrow">WORLD BOOK BUILDER · JSON / TXT / MD CONVERTER</div>
+      <div class="eyebrow">WORLD BOOK BUILDER · JSON / TXT / MD / DOCX / PDF CONVERTER</div>
       <h1>世界书格式转换器</h1>
-      <div class="subtitle">把 JSON、TXT 或 Markdown 转换成 SomniaCraft 可导入的 somniacraft-world-book 格式<br>全部在浏览器本地完成，不上传任何文件</div>
+      <div class="subtitle">把 JSON、TXT、Markdown、Word 或 PDF 转换成 SomniaCraft 可导入的 somniacraft-world-book 格式<br>全部在浏览器本地完成，不上传任何文件</div>
     </header>
 
     <div class="modal-backdrop hidden" id="emptyMdModal" role="dialog" aria-modal="true" aria-labelledby="emptyMdTitle">
@@ -487,14 +544,30 @@
       </div>
     </div>
 
+    <div class="modal-backdrop hidden" id="dialogModal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="modal">
+        <div class="modal-head"><h3 id="dialogTitle">提示</h3></div>
+        <p id="dialogMessage" class="dialog-message"></p>
+        <div id="dialogField" class="dialog-field hidden">
+          <label class="hidden" id="dialogInputLabel" for="dialogInput"></label>
+          <input id="dialogInput" type="text" autocomplete="off">
+        </div>
+        <p id="dialogError" class="dialog-error hidden" role="alert"></p>
+        <div class="actions dialog-actions">
+          <button class="btn secondary hidden" id="dialogCancelBtn" type="button">取消</button>
+          <button class="btn primary" id="dialogConfirmBtn" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
     <section class="panel">
       <h2 class="panel-title">一、选择文件</h2>
-      <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="选择或拖入 JSON / TXT / MD 文件">
+      <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="选择或拖入 JSON / TXT / MD / DOCX / PDF 文件">
         <div class="drop-icon">📗</div>
-        <strong>拖入 JSON、TXT 或 MD 文件，或点击此处选择</strong>
-        <p>JSON：任意结构 · TXT：自动识别普通分章或 Markdown · MD：按 Markdown 标题层级分割</p>
+        <strong>拖入 JSON、TXT、MD、DOCX 或 PDF 文件，或点击此处选择</strong>
+        <p>JSON：任意结构 · TXT：自动识别分章 · MD：按标题层级分割 · DOCX/PDF：识别文档标题层级并拆分</p>
       </div>
-      <input id="fileInput" type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown">
+      <input id="fileInput" type="file" accept=".json,.txt,.md,.docx,.pdf,application/json,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf">
       <div class="file-row">
         <button class="btn secondary" id="chooseBtn">选择文件</button>
         <span class="file-name" id="fileName">尚未选择文件</span>
@@ -599,6 +672,48 @@
         </div>
         <p class="hint">正文中的 Markdown 标记原样保留。代码围栏内的标题不会参与分割；词条正文保留当前分割标题，但不重复上级标题。</p>
       </div>
+      <div class="settings-sub hidden" id="docPanel">
+        <div class="grid">
+          <div class="field">
+            <label for="docSplitMode">分章方式</label>
+            <select id="docSplitMode">
+              <option value="auto">自动识别（推荐）</option>
+              <option value="separator">按分隔线切分</option>
+              <option value="heading">按章节标题切分</option>
+              <option value="blank">按空行切分</option>
+              <option value="whole">整个文件作为一章</option>
+            </select>
+            <small>不再强制按标题拆分。可按文档中的分隔线、章节标题、空行切分，也可以整份文档作为一个词条。</small>
+          </div>
+          <div class="field">
+            <label for="docSeparator">自定义分隔线</label>
+            <input id="docSeparator" type="text" placeholder="留空则自动识别常见分隔线">
+            <small>例如 ────、====、***；仅按分隔线切分时使用。</small>
+          </div>
+          <div class="field">
+            <label for="docTitleMode">词条名称来源</label>
+            <select id="docTitleMode">
+              <option value="auto">自动识别（推荐）</option>
+              <option value="first">每章第一行</option>
+              <option value="heading">章节标题行</option>
+              <option value="number">自动编号（不提取）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="docHeadingLevel">标题拆分级别</label>
+            <select id="docHeadingLevel">
+              <option value="1">一级标题</option><option value="2">二级标题</option><option value="3">三级标题</option>
+            </select>
+            <small>自动识别文档层级；可手动选择从哪一级标题生成词条。</small>
+          </div>
+          <div class="field">
+            <label for="docIncludeParent">词条名称</label>
+            <select id="docIncludeParent"><option value="no">仅当前标题</option><option value="yes">包含上级标题路径</option></select>
+            <small>正文归属到当前标题，直到下一个同级或更高级标题。</small>
+          </div>
+        </div>
+        <p class="hint" id="docStatus">DOCX/PDF 将提取可读取的文字；图片跳过，表格转换为保留行列关系的普通文本。PDF 不进行 OCR。首次解析需要联网加载文档解析组件。</p>
+      </div>
       <div class="grid">
         <div class="field json-only">
           <label for="arrayPath">章节数组路径</label>
@@ -661,7 +776,7 @@
         <div class="entry-check-list" id="entryModeList"></div>
 
         <h3 class="sub-title" style="margin-top:20px">词条独立设置</h3>
-        <p class="hint">左侧只读展示名称与「优先级 · 触发模式」，点击词条后在右侧修改名称、触发模式、关键词、优先级和正文。优先级修改后不会立即排序，点击下方「保存并生成世界书Json」后按优先级从大到小排序并生成 JSON。</p>
+        <p class="hint">点击左侧词条后，可在右侧修改名称、触发模式、关键词、优先级和正文；也可在正文光标处分拆、与下一条合并、调整词条顺序或恢复最初自动拆分结果。手动调整只影响本次导入结果，不修改原文件。优先级修改后不会立即排序，生成时仍按优先级从大到小排序。</p>
 
         <div class="entry-editor-layout">
           <div class="entry-list-pane">
@@ -697,12 +812,19 @@
                 <input id="editEntryKeywords" type="text" disabled placeholder="输入关键词，以顿号「、」、中文逗号「，」或英文逗号「,」分隔">
               </div>
             </div>
+            <div class="entry-adjust-tools">
+              <button class="btn secondary" type="button" id="splitEntryBtn" disabled title="优先按正文中的选区或光标位置拆分；未定位时可输入拆分位置">拆分当前词条</button>
+              <button class="btn secondary" type="button" id="mergeNextEntryBtn" disabled>与相邻词条合并</button>
+              <button class="btn secondary" type="button" id="moveEntryUpBtn" disabled>上移</button>
+              <button class="btn secondary" type="button" id="moveEntryDownBtn" disabled>下移</button>
+              <button class="btn secondary restore" type="button" id="restoreAutoSplitBtn" disabled>恢复自动拆分结果</button>
+            </div>
             <textarea class="entry-content-text" id="activeEntryContent" spellcheck="false" disabled placeholder="点击左侧词条后，在这里编辑正文……"></textarea>
           </div>
         </div>
 
         <div class="save-row">
-          <span class="status" id="status">请选择 JSON、TXT 或 MD 文件开始转换。</span>
+          <span class="status" id="status">请选择 JSON、TXT、MD、DOCX 或 PDF 文件开始转换。</span>
           <button class="btn primary" id="saveGenerateBtn" disabled>保存并生成世界书Json</button>
         </div>
     </section>
@@ -722,10 +844,155 @@
     <div class="footer">浏览器本地运行 · 文件不会离开你的电脑<br>输出格式：somniacraft-world-book v1</div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     (() => {
       "use strict";
       const $ = id => document.getElementById(id);
+
+      // 统一自定义弹窗：alert / confirm / prompt，返回 Promise。
+      // alert → undefined；confirm → true / false；prompt → 输入字符串 / null（取消）。
+      let dialogResolve = null;
+      let dialogType = "alert";
+
+      function closeDialog(result) {
+        if (!dialogResolve) return;
+        const resolve = dialogResolve;
+        dialogResolve = null;
+        $("dialogModal").classList.add("hidden");
+        document.removeEventListener("keydown", onDialogKeydown);
+        resolve(result);
+      }
+
+      function confirmDialog() {
+        if (dialogType === "prompt") {
+          closeDialog($("dialogInput").value);
+        } else if (dialogType === "confirm") {
+          closeDialog(true);
+        } else {
+          closeDialog(undefined);
+        }
+      }
+
+      function cancelDialog() {
+        if (dialogType === "confirm") closeDialog(false);
+        else if (dialogType === "prompt") closeDialog(null);
+        else closeDialog(undefined);
+      }
+
+      function onDialogKeydown(e) {
+        if ($("dialogModal").classList.contains("hidden")) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          cancelDialog();
+        } else if (e.key === "Enter") {
+          // 焦点在取消按钮上时交给按钮默认点击行为
+          if (document.activeElement === $("dialogCancelBtn")) return;
+          e.preventDefault();
+          confirmDialog();
+        }
+      }
+
+      function showDialog(opts) {
+        const options = opts || {};
+        return new Promise(resolve => {
+          if (dialogResolve) closeDialog(null);
+          dialogType = options.type || "alert";
+          dialogResolve = resolve;
+
+          $("dialogTitle").textContent = options.title || "提示";
+          $("dialogMessage").textContent = options.message || "";
+
+          const errorText = options.error || "";
+          $("dialogError").textContent = errorText;
+          $("dialogError").classList.toggle("hidden", !errorText);
+
+          const field = $("dialogField");
+          const input = $("dialogInput");
+          const isPrompt = dialogType === "prompt";
+          field.classList.toggle("hidden", !isPrompt);
+          if (isPrompt) {
+            input.value = options.defaultValue != null ? String(options.defaultValue) : "";
+            input.placeholder = options.placeholder || "";
+            const label = $("dialogInputLabel");
+            label.textContent = options.inputLabel || "";
+            label.classList.toggle("hidden", !options.inputLabel);
+          } else {
+            input.value = "";
+          }
+
+          const cancelBtn = $("dialogCancelBtn");
+          cancelBtn.textContent = options.cancelText || "取消";
+          cancelBtn.classList.toggle("hidden", dialogType === "alert");
+          $("dialogConfirmBtn").textContent = options.confirmText || "确定";
+
+          $("dialogModal").classList.remove("hidden");
+          document.addEventListener("keydown", onDialogKeydown);
+
+          if (isPrompt) {
+            input.focus();
+            input.select();
+          } else {
+            $("dialogConfirmBtn").focus();
+          }
+        });
+      }
+
+      $("dialogConfirmBtn").addEventListener("click", confirmDialog);
+      $("dialogCancelBtn").addEventListener("click", cancelDialog);
+
+      // 进入词条编辑区时锁定页面外层滚动；点击编辑区外或按 Esc 恢复原滚动位置。
+      let pageLocked = false;
+      let lockedScrollY = 0;
+      const editorPane = document.querySelector(".entry-content-pane");
+
+      function lockPageScroll() {
+        if (pageLocked || !editorPane) return;
+        pageLocked = true;
+        lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = -lockedScrollY + "px";
+        document.documentElement.classList.add("page-scroll-locked");
+        document.body.classList.add("page-scroll-locked");
+      }
+
+      function unlockPageScroll() {
+        if (!pageLocked) return;
+        pageLocked = false;
+        document.documentElement.classList.remove("page-scroll-locked");
+        document.body.classList.remove("page-scroll-locked");
+        document.body.style.top = "";
+        window.scrollTo(0, lockedScrollY);
+      }
+
+      if (editorPane) {
+        editorPane.addEventListener("focusin", e => {
+          const t = e.target;
+          if (t && typeof t.matches === "function" && t.matches("input, select, textarea")) {
+            lockPageScroll();
+          }
+        });
+        editorPane.addEventListener("focusout", e => {
+          if (!pageLocked) return;
+          const next = e.relatedTarget;
+          if (next && !editorPane.contains(next)) unlockPageScroll();
+        });
+      }
+
+      document.addEventListener("pointerdown", e => {
+        if (!pageLocked) return;
+        if (editorPane && editorPane.contains(e.target)) return;
+        unlockPageScroll();
+      }, true);
+
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape" || !pageLocked) return;
+        // 自定义弹窗打开时由弹窗处理 Esc
+        if (!$("dialogModal").classList.contains("hidden")) return;
+        const active = document.activeElement;
+        if (active && editorPane && editorPane.contains(active)) active.blur();
+        unlockPageScroll();
+      }, true);
       const TITLE_KEYS = ["comment", "title", "name", "chapter", "label", "heading", "chapter_name", "character", "character_name", "标题", "章节", "名称", "题目", "角色", "角色名"];
       const CONTENT_KEYS = ["content", "text", "body", "description", "prompt", "story", "dialogue", "message", "content_zh", "正文", "内容", "文本", "描述", "故事", "台词", "对话", "提示词"];
       const ARRAY_PREF = ["entries", "sections", "stories", "chapters", "items", "data", "list", "scenes", "characters", "prompts", "records", "results", "篇章", "章节", "内容", "列表", "数据"];
@@ -739,10 +1006,14 @@
       let mdChapters = [];
       let mdText = "";
       let currentSections = [];
+      let automaticSectionsSnapshot = null;
       let activeUid = null;
       let uidCounter = 1;
       let hasUnsavedChanges = false;
       let txtDetectedMd = false;
+      let docBlocks = [];
+      let docChapters = [];
+      let docFileType = "";
 
       function getByPath(obj, path) {
         if (!path) return undefined;
@@ -1072,6 +1343,8 @@
         };
         const flushPrelude = () => {
           if (prelude.some(x => x.trim())) {
+            const meaningful = prelude.filter(x => x.trim());
+            if (!preludePath && meaningful.length <= 1 && meaningful.join("").trim().length <= 80) { prelude = []; return; }
             const title = (includeParent ? preludePath : (preludePath.split(" / ").filter(Boolean).slice(-1)[0] || preludePath)) || "未命名词条";
             const item = { title, content: prelude.join("\n").replace(/^\n+|\n+$/g, "") };
             if (hasRealBody(prelude)) chapters.push(item); else empty.push(item);
@@ -1169,8 +1442,8 @@
         };
 
         const sections = [];
-        if (sourceKind === "txt" || sourceKind === "md") {
-          const sourceChapters = sourceKind === "md" ? mdChapters : txtChapters;
+        if (sourceKind === "txt" || sourceKind === "md" || sourceKind === "docx" || sourceKind === "pdf") {
+          const sourceChapters = sourceKind === "md" ? mdChapters : (sourceKind === "txt" ? txtChapters : docChapters);
           sourceChapters.forEach((ch, i) => {
             const contentStr = normalizeContent(ch.content, true);
             if (cfg.skipEmpty && !contentStr.trim()) return;
@@ -1241,7 +1514,7 @@
         let bookTitle = $("bookTitle").value.trim();
         if (!bookTitle) {
           if (isWorldBook && raw.book && raw.book.title) bookTitle = String(raw.book.title);
-          else bookTitle = fileName.replace(/\.(json|txt|md)$/i, "") || "导入的世界书";
+          else bookTitle = fileName.replace(/\.(json|txt|md|docx|pdf)$/i, "") || "导入的世界书";
         }
         return {
           format: "somniacraft-world-book",
@@ -1276,7 +1549,7 @@
         renderEntryModeList();
         renderLeftList();
         renderEditor();
-        $("outputPanel").classList.toggle("hidden", !currentSections.length);
+        $("outputPanel").classList.toggle("hidden", !currentSections.length && !automaticSectionsSnapshot);
       }
 
       function renderEntryModeList() {
@@ -1308,10 +1581,22 @@
             <div class="entry-row${activeClass}" data-entry-row="${section._uid}">
               <div class="entry-row-title" title="${title}">${i + 1}. ${title}</div>
               <div class="entry-row-meta">${priority} · ${modeText}</div>
+              <button class="entry-delete" type="button" data-delete-uid="${section._uid}" title="删除此词条，不导入">删除</button>
             </div>
           `;
         }).join("");
 
+        list.querySelectorAll("[data-delete-uid]").forEach(btn => {
+          btn.addEventListener("click", e => {
+            e.stopPropagation();
+            const uid = Number(btn.dataset.deleteUid);
+            currentSections = currentSections.filter(x => x._uid !== uid);
+            if (activeUid === uid) activeUid = currentSections.length ? currentSections[0]._uid : null;
+            renderEntryModeList(); renderLeftList(); renderEditor();
+            $("outputPanel").classList.toggle("hidden", !currentSections.length && !automaticSectionsSnapshot);
+            updateStats(currentSections); markDirty(true);
+          });
+        });
         list.querySelectorAll("[data-entry-row]").forEach(row => {
           row.addEventListener("click", () => {
             activeUid = Number(row.dataset.entryRow);
@@ -1346,6 +1631,8 @@
           priorityInput.disabled = true;
           keywordsInput.disabled = true;
           contentArea.disabled = true;
+          ["splitEntryBtn", "mergeNextEntryBtn", "moveEntryUpBtn", "moveEntryDownBtn"].forEach(id => $(id).disabled = true);
+          $("restoreAutoSplitBtn").disabled = !automaticSectionsSnapshot;
           return;
         }
 
@@ -1355,6 +1642,14 @@
         modeSelect.disabled = false;
         priorityInput.disabled = false;
         contentArea.disabled = false;
+        const activeIndex = currentSections.findIndex(s => s._uid === activeUid);
+        $("splitEntryBtn").disabled = String(section.content || "").trim().length < 2;
+        const mergeBtn = $("mergeNextEntryBtn");
+        mergeBtn.disabled = currentSections.length < 2 || activeIndex < 0;
+        mergeBtn.textContent = activeIndex >= 0 && activeIndex === currentSections.length - 1 ? "与上一条合并" : "与下一条合并";
+        $("moveEntryUpBtn").disabled = activeIndex <= 0;
+        $("moveEntryDownBtn").disabled = activeIndex < 0 || activeIndex >= currentSections.length - 1;
+        $("restoreAutoSplitBtn").disabled = !automaticSectionsSnapshot;
 
         titleInput.value = section.title || "";
         modeSelect.value = section.trigger_mode === "keywords" ? "keywords" : "always";
@@ -1420,6 +1715,136 @@
         markDirty(true);
       });
 
+      // 在自动拆分结果上直接编辑；原始文件与拆分规则不会被改动。
+      $("splitEntryBtn").addEventListener("click", async () => {
+        const section = currentSections.find(s => s._uid === activeUid);
+        if (!section) return;
+        const area = $("activeEntryContent");
+        const content = String(area.value ?? section.content ?? "");
+        if (content.trim().length < 2) {
+          await showDialog({
+            title: "无法拆分",
+            error: "当前词条正文太短，无法拆分。请先补充正文。",
+            type: "alert"
+          });
+          return;
+        }
+
+        // 有选区时按选区起点拆；无选区时按光标位置拆。
+        let splitAt = area.selectionStart;
+        const hasSelection = area.selectionEnd > area.selectionStart;
+        if (!hasSelection && (splitAt <= 0 || splitAt >= content.length)) {
+          const defaultPosition = Math.max(1, Math.floor(content.length / 2));
+          const answer = await showDialog({
+            title: "输入拆分位置",
+            message: "请输入拆分位置（从正文开头计数，按字符数；例如 120 表示从第 120 个字符后拆分）。\n\n正文长度：" + content.length,
+            type: "prompt",
+            defaultValue: defaultPosition
+          });
+          if (answer === null) return;
+          const n = Number(answer);
+          if (!Number.isInteger(n) || n <= 0 || n >= content.length) {
+            await showDialog({
+              title: "无法拆分",
+              error: "拆分位置必须是 1 到 " + (content.length - 1) + " 之间的整数。",
+              type: "alert"
+            });
+            return;
+          }
+          splitAt = n;
+        }
+
+        const firstContent = content.slice(0, splitAt).trim();
+        const secondContent = content.slice(splitAt).trim();
+        if (!firstContent || !secondContent) {
+          await showDialog({
+            title: "无法拆分",
+            error: "拆分位置两侧都必须有正文内容，请调整光标或重新输入位置。",
+            type: "alert"
+          });
+          return;
+        }
+        const suggested = (section.title || "未命名词条") + "（续）";
+        const newTitle = await showDialog({
+          title: "输入词条名称",
+          message: "请输入拆分后第二条词条的名称：",
+          type: "prompt",
+          defaultValue: suggested
+        });
+        if (newTitle === null) return;
+
+        const oldPriority = Number(section.priority) || 0;
+        const index = currentSections.findIndex(s => s._uid === activeUid);
+        const nextPriority = index >= 0 && currentSections[index + 1]
+          ? Number(currentSections[index + 1].priority) || oldPriority - 1
+          : oldPriority - 1;
+        section.content = firstContent;
+        const newSection = {
+          ...JSON.parse(JSON.stringify(section)),
+          _uid: uidCounter++,
+          title: newTitle.trim() || suggested,
+          content: secondContent,
+          priority: (oldPriority + nextPriority) / 2,
+          keywords: Array.isArray(section.keywords) ? section.keywords.slice() : []
+        };
+        currentSections.splice(index + 1, 0, newSection);
+        activeUid = newSection._uid;
+        renderSectionSettings(currentSections);
+        updateStats(currentSections);
+        markDirty(true);
+        $("activeEntryContent").focus();
+        $("activeEntryContent").setSelectionRange(0, 0);
+      });
+
+      $("mergeNextEntryBtn").addEventListener("click", () => {
+        const index = currentSections.findIndex(s => s._uid === activeUid);
+        if (index < 0 || currentSections.length < 2) return;
+        // 优先并入下一条；当前项位于末尾时，自动并入上一条。
+        if (index < currentSections.length - 1) {
+          const current = currentSections[index];
+          const next = currentSections[index + 1];
+          current.content = [current.content || "", next.content || ""].filter(Boolean).join("\n\n");
+          currentSections.splice(index + 1, 1);
+          activeUid = current._uid;
+        } else {
+          const previous = currentSections[index - 1];
+          const current = currentSections[index];
+          previous.content = [previous.content || "", current.content || ""].filter(Boolean).join("\n\n");
+          currentSections.splice(index, 1);
+          activeUid = previous._uid;
+        }
+        renderSectionSettings(currentSections);
+        updateStats(currentSections);
+        markDirty(true);
+      });
+
+      function moveActiveEntry(delta) {
+        const index = currentSections.findIndex(s => s._uid === activeUid), target = index + delta;
+        if (index < 0 || target < 0 || target >= currentSections.length) return;
+        const a = currentSections[index], b = currentSections[target];
+        const ap = Number(a.priority) || 0, bp = Number(b.priority) || 0;
+        a.priority = bp; b.priority = ap;
+        currentSections.splice(index, 1); currentSections.splice(target, 0, a);
+        renderSectionSettings(currentSections); updateStats(currentSections); markDirty(true);
+      }
+      $("moveEntryUpBtn").addEventListener("click", () => moveActiveEntry(-1));
+      $("moveEntryDownBtn").addEventListener("click", () => moveActiveEntry(1));
+
+      $("restoreAutoSplitBtn").addEventListener("click", async () => {
+        if (!automaticSectionsSnapshot) return;
+        const ok = await showDialog({
+          title: "恢复自动拆分",
+          message: "恢复到本次文件和当前拆分设置生成的最初自动拆分结果？所有手动修改、拆分、合并、排序和删除都会被撤销。",
+          type: "confirm",
+          confirmText: "恢复",
+          cancelText: "取消"
+        });
+        if (!ok) return;
+        currentSections = JSON.parse(JSON.stringify(automaticSectionsSnapshot));
+        activeUid = currentSections.length ? currentSections[0]._uid : null;
+        renderSectionSettings(currentSections); updateStats(currentSections); markDirty(true);
+      });
+
       function updateStats(sections) {
         $("sectionCount").textContent = sections.length;
         $("charCount").textContent = sections.reduce((n, s) => n + (s.content || "").length, 0).toLocaleString("zh-CN");
@@ -1454,6 +1879,7 @@
           if (rebuild) {
             currentSections = buildInitialSections();
             sortSectionsInPlace(currentSections);
+            automaticSectionsSnapshot = JSON.parse(JSON.stringify(currentSections));
             activeUid = currentSections.length ? currentSections[0]._uid : null;
             renderSectionSettings(currentSections);
           }
@@ -1496,23 +1922,24 @@
       }
 
       function setModeUI() {
-        const isTxt = sourceKind === "txt", isMd = sourceKind === "md", isText = isTxt || isMd;
+        const isTxt = sourceKind === "txt", isMd = sourceKind === "md", isDoc = sourceKind === "docx" || sourceKind === "pdf", isText = isTxt || isMd || isDoc;
         $("settingsPanel").classList.remove("hidden");
         $("previewPanel").classList.remove("hidden");
         $("txtPanel").classList.toggle("hidden", !isTxt);
         $("mdPanel").classList.toggle("hidden", !isMd);
+        $("docPanel").classList.toggle("hidden", !isDoc);
         document.querySelectorAll(".json-only").forEach(el => el.classList.toggle("hidden", isText));
         $("mapTitle").textContent = "二、字段映射设置";
         $("previewTitle").textContent = "四、生成预览";
         $("jsonHint").classList.toggle("hidden", isText);
         $("formatBadge").style.display = isWorldBook ? "inline-block" : "none";
-        $("typeBadge").textContent = isMd ? "Markdown 文本" : (txtDetectedMd ? "TXT 文本（检测到 Markdown）" : "TXT 文本");
+        $("typeBadge").textContent = isDoc ? (sourceKind === "docx" ? "Word 文档" : "PDF 文档") : (isMd ? "Markdown 文本" : (txtDetectedMd ? "TXT 文本（检测到 Markdown）" : "TXT 文本"));
         $("typeBadge").style.display = isText ? "inline-block" : "none";
       }
 
       function resetAll() {
-        raw = null; txtText = ""; mdText = ""; mdChapters = []; fileName = ""; sourceKind = ""; isWorldBook = false; txtChapters = [];
-        currentSections = []; activeUid = null; hasUnsavedChanges = false; txtDetectedMd = false;
+        raw = null; txtText = ""; mdText = ""; mdChapters = []; fileName = ""; sourceKind = ""; isWorldBook = false; txtChapters = []; docBlocks = []; docChapters = []; docFileType = "";
+        currentSections = []; automaticSectionsSnapshot = null; activeUid = null; hasUnsavedChanges = false; txtDetectedMd = false;
         $("settingsPanel").classList.add("hidden");
         $("previewPanel").classList.add("hidden");
         $("outputPanel").classList.add("hidden");
@@ -1526,12 +1953,13 @@
         $("editEntryKeywords").value = "";
         $("editKeywordsWrap").classList.add("hidden");
         $("activeEntryContent").value = "";
-        ["editEntryTitle", "editEntryMode", "editEntryPriority", "editEntryKeywords", "activeEntryContent", "saveGenerateBtn"].forEach(id => $(id).disabled = true);
+        ["editEntryTitle", "editEntryMode", "editEntryPriority", "editEntryKeywords", "activeEntryContent", "saveGenerateBtn", "splitEntryBtn", "mergeNextEntryBtn", "moveEntryUpBtn", "moveEntryDownBtn", "restoreAutoSplitBtn"].forEach(id => $(id).disabled = true);
         $("fileName").textContent = "尚未选择文件";
         $("formatBadge").style.display = "none";
         $("typeBadge").style.display = "none";
         $("txtPanel").classList.add("hidden");
         $("mdPanel").classList.add("hidden");
+        $("docPanel").classList.add("hidden");
         document.querySelectorAll(".json-only").forEach(el => el.classList.remove("hidden"));
         $("mapTitle").textContent = "二、字段映射设置";
         $("previewTitle").textContent = "四、生成预览";
@@ -1544,7 +1972,7 @@
         $("downloadBtn").disabled = true;
         $("txtMdStatus").textContent = "";
         $("status").classList.remove("dirty");
-        $("status").textContent = "请选择 JSON、TXT 或 MD 文件开始转换。";
+        $("status").textContent = "请选择 JSON、TXT、MD、DOCX 或 PDF 文件开始转换。";
       }
 
       async function loadTxtChapters(text, detectAuto = true) {
@@ -1578,15 +2006,215 @@
         }
       }
 
+      function docLevelFromBlock(b, medianSize, index, blocks) {
+        const t = String(b.text || "").trim();
+        if (!t) return 0;
+        // Word 明确的大纲级别优先；普通加粗/字号较大不单独构成标题。
+        if (b.outlineLevel != null && Number.isFinite(Number(b.outlineLevel)) && b.outlineLevel >= 0 && b.outlineLevel <= 5) {
+          return Math.min(3, Number(b.outlineLevel) + 1);
+        }
+        if (b.styleHeading) {
+          const m = String(b.styleName || "").match(/(?:heading|标题)\s*([1-6])/i);
+          return m ? Math.min(3, Number(m[1])) : 1;
+        }
+        // 本文档类型的显式章节标题：整行【……】。排除正文中的行内标签。
+        if (/^【[^】\n]{1,60}】$/.test(t)) return 1;
+        // 纯数字编号只有在“独立短标题 + 后接普通说明段”时才视为二级标题。
+        // 禁忌清单、示例、项目符号及连续编号列表均不参与标题识别。
+        if (/^\d{1,2}[.．、]\s*\S/.test(t) && t.length <= 88 && !/【禁】|^(?:\d+[.．、]\s*)?(?:示例|规则化|允许|禁止|倾向使用|忌用)[：:]/.test(t)) {
+          const next = (blocks || [])[index + 1];
+          const nt = String(next && next.text || "").trim();
+          const nextIsBody = nt && !/^(?:[·•●▪◦＊*\-–—]|\d{1,2}[.．、]|【[^】]+】|第[一二三四五六七八九十百千万0-9]+[章节部分篇卷])/.test(nt);
+          if (nextIsBody) return 2;
+        }
+        return 0;
+      }
+
+      function splitDocumentBlocks(blocks, level, includeParent) {
+        const mode = $("docSplitMode").value;
+        const titleMode = $("docTitleMode").value;
+        const customSep = $("docSeparator").value.trim();
+        const source = blocks.slice();
+        const median = getDocMedianSize(source);
+        const levels = source.map((b, i) => docLevelFromBlock(b, median, i, source));
+        const isSeparatorBlock = b => {
+          const t = String(b.text || "").trim();
+          if (!t) return false;
+          if (customSep) return t === customSep;
+          return /^(?:[-_=—–·＊*•\s]){3,}$/.test(t) || /^_{3,}$/.test(t);
+        };
+        const splitBy = predicate => {
+          const out = []; let cur = [];
+          source.forEach((b, i) => {
+            if (predicate(b, i)) { if (cur.some(x => String(x.text || "").trim())) out.push(cur); cur = []; }
+            else cur.push(b);
+          });
+          if (cur.some(x => String(x.text || "").trim())) out.push(cur);
+          return out;
+        };
+        const splitByHeading = () => {
+          const out = []; let cur = [];
+          source.forEach((b, i) => {
+            if (levels[i] === level && cur.some(x => String(x.text || "").trim())) { out.push(cur); cur = [b]; }
+            else cur.push(b);
+          });
+          if (cur.some(x => String(x.text || "").trim())) out.push(cur);
+          return out;
+        };
+        let chunks = [];
+        if (mode === "whole") chunks = [source];
+        else if (mode === "separator") chunks = splitBy(isSeparatorBlock);
+        else if (mode === "blank") chunks = splitBy(b => !String(b.text || "").trim());
+        else if (mode === "heading") chunks = splitByHeading();
+        else {
+          // 自动模式：先看所选层级是否存在多个可信标题；否则才考虑分隔线。
+          // 不把普通空行直接当成大量章节，也不因加粗短语而拆分。
+          const headingCount = levels.filter(v => v === level).length;
+          const sepCount = source.filter(isSeparatorBlock).length;
+          if (headingCount >= 2) chunks = splitByHeading();
+          else if (sepCount >= 1) chunks = splitBy(isSeparatorBlock);
+          else chunks = [source];
+        }
+
+        // 建立全文标题路径，避免切块后丢失上级标题。
+        const parentAt = [];
+        const stack = ["", "", "", ""];
+        source.forEach((b, i) => {
+          const lv = levels[i];
+          if (lv) {
+            stack[lv] = String(b.text || "").trim().replace(/^【|】$/g, "");
+            for (let j = lv + 1; j < stack.length; j++) stack[j] = "";
+          }
+          parentAt[i] = stack.slice(1);
+        });
+
+        const out = [];
+        let cursor = 0;
+        chunks.forEach((chunk, idx) => {
+          const firstSourceIndex = source.indexOf(chunk[0], cursor);
+          const chunkStart = firstSourceIndex >= 0 ? firstSourceIndex : cursor;
+          cursor = chunkStart + chunk.length;
+          const textBlocks = chunk.filter(b => String(b.text || "").trim());
+          if (!textBlocks.length) return;
+          let title = "", titleIndex = -1;
+          if (titleMode === "first") titleIndex = 0;
+          else if (titleMode === "heading" || titleMode === "auto") titleIndex = textBlocks.findIndex(b => {
+            const si = source.indexOf(b, chunkStart);
+            return si >= 0 && levels[si] > 0;
+          });
+          if (titleMode !== "number" && titleIndex >= 0) title = String(textBlocks[titleIndex].text || "").trim().replace(/^【|】$/g, "");
+          else if (titleMode !== "number") title = String(textBlocks[0].text || "").trim().slice(0, 80);
+          if (!title) title = `章节 ${idx + 1}`;
+
+          if ((mode === "heading" || mode === "auto") && titleMode !== "number") {
+            const headingBlock = textBlocks.find(b => {
+              const si = source.indexOf(b, chunkStart);
+              return si >= 0 && levels[si] === level;
+            });
+            if (headingBlock) {
+              const hi = source.indexOf(headingBlock, chunkStart);
+              const heading = String(headingBlock.text || "").trim().replace(/^【|】$/g, "");
+              const parents = parentAt[hi] || [];
+              title = includeParent ? parents.slice(0, Math.max(0, level - 1)).filter(Boolean).concat(heading).join(" / ") : heading;
+            }
+          }
+          const body = textBlocks.map(b => String(b.text || "").trim()).join("\n").trim();
+          if (body) out.push({ title, content: body });
+        });
+        return out;
+      }
+
+      function getDocMedianSize(blocks) {
+        const sizes=blocks.map(b=>b.fontSize||0).filter(n=>n>0).sort((a,b)=>a-b);
+        return sizes.length?sizes[Math.floor(sizes.length/2)]:10;
+      }
+
+      async function parseDocxFile(file) {
+        if (!window.JSZip) throw new Error("DOCX 解析组件加载失败，请联网后刷新页面再试。");
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const xmlText = await zip.file("word/document.xml").async("text");
+        const xml = new DOMParser().parseFromString(xmlText, "application/xml");
+        const ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+        const get = (node, tag) => node.getElementsByTagNameNS(ns, tag)[0];
+        const blocks = [];
+        const body = xml.getElementsByTagNameNS(ns,"body")[0];
+        const readPara = p => {
+          const texts = [...p.getElementsByTagNameNS(ns,"t")].map(x=>x.textContent).join("");
+          const pPr = get(p,"pPr"), pStyle = pPr && get(pPr,"pStyle");
+          const outline = pPr && get(pPr,"outlineLvl");
+          let fontSize=0,bold=false,color="";
+          [...p.getElementsByTagNameNS(ns,"rPr")].forEach(rp=>{
+            const sz=get(rp,"sz"); if(sz) fontSize=Math.max(fontSize,Number(sz.getAttributeNS(ns,"val")||sz.getAttribute("w:val"))/2||0);
+            if(get(rp,"b")) bold=true;
+            const c=get(rp,"color"); if(c) color=c.getAttributeNS(ns,"val")||c.getAttribute("w:val")||"";
+          });
+          const styleName = pStyle ? (pStyle.getAttributeNS(ns,"val")||pStyle.getAttribute("w:val")||"") : "";
+          const styleHeading = /heading|标题/i.test(styleName);
+          const levelMatch = styleName.match(/(?:heading|标题)\s*([1-6])/i);
+          const outlineLevel = outline ? Number(outline.getAttributeNS(ns,"val")||outline.getAttribute("w:val")) : (levelMatch ? Number(levelMatch[1])-1 : null);
+          return {text:texts, fontSize, bold, color, styleHeading, styleName, outlineLevel};
+        };
+        const walk = node => {
+          for (const child of [...node.children]) {
+            if (child.localName === "p") { const b=readPara(child); blocks.push(b); }
+            else if (child.localName === "tbl") {
+              const rows=[...child.getElementsByTagNameNS(ns,"tr")];
+              rows.forEach((tr,ri)=>{
+                const cells=[...tr.children].filter(x=>x.localName==="tc").map(tc=>[...tc.getElementsByTagNameNS(ns,"p")].map(p=>readPara(p).text).join(" ").trim());
+                if(cells.some(Boolean)) blocks.push({text:cells.map((v,ci)=>`第${ri+1}行 第${ci+1}列：${v}`).join("\n"),fontSize:0,bold:false});
+              });
+            }
+          }
+        };
+        walk(body);
+        return blocks;
+      }
+
+      async function parsePdfFile(file) {
+        if (!window.pdfjsLib) throw new Error("PDF 解析组件加载失败，请联网后刷新页面再试。");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+        const blocks=[];
+        for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+          const page=await pdf.getPage(pageNo), tc=await page.getTextContent();
+          const lines=new Map();
+          tc.items.forEach(item=>{
+            if(!item.str || !item.str.trim()) return;
+            const y=Math.round(item.transform[5]/2)*2;
+            if(!lines.has(y)) lines.set(y,[]);
+            lines.get(y).push({str:item.str,x:item.transform[4],size:Math.hypot(item.transform[0],item.transform[1])||item.height||10,font:item.fontName||""});
+          });
+          let previousY=null;
+          [...lines.entries()].sort((a,b)=>b[0]-a[0]).forEach(([y,items])=>{
+            if(previousY!==null && Math.abs(previousY-y)>24) blocks.push({text:"",fontSize:0,bold:false,page:pageNo});
+            previousY=y;
+            items.sort((a,b)=>a.x-b.x);
+            const text=items.map(x=>x.str).join(" ").replace(/\s+/g," ").trim();
+            if(!text) return;
+            const size=Math.max(...items.map(x=>x.size));
+            const font=items.map(x=>x.font).join(" ");
+            blocks.push({text,fontSize:size,bold:/bold|black|heavy/i.test(font),styleHeading:false,outlineLevel:null,page:pageNo});
+          });
+        }
+        // 去掉确定重复的页眉页脚/单独页码；保留不确定的重复正文。
+        const freq=new Map(); blocks.forEach(b=>{const t=b.text.trim();freq.set(t,(freq.get(t)||0)+1);});
+        return blocks.filter(b=>!(freq.get(b.text.trim())>2 && (b.text.length<45 || /^\d{1,4}$/.test(b.text))));
+      }
+
+      function rebuildDocChapters() {
+        docChapters = splitDocumentBlocks(docBlocks, Number($("docHeadingLevel").value)||1, $("docIncludeParent").value === "yes");
+        $("docStatus").textContent = `已读取 ${docBlocks.length} 个文本段落，识别并拆分为 ${docChapters.length} 个词条。可调整拆分级别与上级标题选项。`;
+      }
+
       async function loadFile(file) {
         const lower = file.name.toLowerCase();
-        if (!lower.endsWith(".json") && !lower.endsWith(".txt") && !lower.endsWith(".md")) {
+        if (!/\.(json|txt|md|docx|pdf)$/i.test(lower)) {
           $("status").classList.add("dirty");
-          $("status").textContent = "请选择 .json、.txt 或 .md 文件。";
+          $("status").textContent = "请选择 .json、.txt、.md、.docx 或 .pdf 文件。";
           return;
         }
         try {
-          const text = await file.text();
+          const text = /\.(docx|pdf)$/i.test(lower) ? "" : await file.text();
           fileName = file.name;
           currentSections = [];
           activeUid = null;
@@ -1594,7 +2222,19 @@
           $("outputPanel").classList.add("hidden");
           $("sectionSettingsList").innerHTML = "";
           $("entryModeList").innerHTML = "";
-          if (lower.endsWith(".txt")) {
+          if (lower.endsWith(".docx") || lower.endsWith(".pdf")) {
+            raw = null; isWorldBook = false; sourceKind = lower.endsWith(".docx") ? "docx" : "pdf";
+            docFileType = sourceKind;
+            docBlocks = sourceKind === "docx" ? await parseDocxFile(file) : await parsePdfFile(file);
+            const sizes=docBlocks.map(b=>b.fontSize||0).filter(x=>x>0).sort((a,b)=>a-b);
+            const median=sizes.length?sizes[Math.floor(sizes.length/2)]:10;
+            const detected=docBlocks.map((b,i)=>docLevelFromBlock(b,median,i,docBlocks)).filter(Boolean);
+            const firstLevel=detected.length?Math.min(...detected):1;
+            $("docHeadingLevel").value=String(Math.min(3,firstLevel));
+            rebuildDocChapters();
+            $("sourceType").textContent = sourceKind === "docx" ? "Word 文档" : "PDF 文档";
+            $("bookTitle").value = fileName.replace(/\.(docx|pdf)$/i, "");
+          } else if (lower.endsWith(".txt")) {
             raw = null; txtText = text; sourceKind = "txt"; isWorldBook = false;
             await loadTxtChapters(text, true);
             $("sourceType").textContent = txtDetectedMd ? "TXT 文本" : "TXT 文本";
@@ -1737,6 +2377,13 @@
         });
       });
 
+      ["docSplitMode", "docSeparator", "docTitleMode", "docHeadingLevel", "docIncludeParent"].forEach(id => $(id).addEventListener("change", () => {
+        if (sourceKind === "docx" || sourceKind === "pdf") { rebuildDocChapters(); refreshAfterLoad(true); }
+      }));
+      $("docSeparator").addEventListener("input", () => {
+        if (sourceKind === "docx" || sourceKind === "pdf") { rebuildDocChapters(); refreshAfterLoad(true); }
+      });
+
       $("copyBtn").addEventListener("click", async () => {
         const text = $("preview").value;
         try {
@@ -1753,7 +2400,7 @@
       $("downloadBtn").addEventListener("click", () => {
         const text = $("preview").value;
         if (!text.trim()) return;
-        let name = $("bookTitle").value.trim() || fileName.replace(/\.(json|txt|md)$/i, "") || "世界书";
+        let name = $("bookTitle").value.trim() || fileName.replace(/\.(json|txt|md|docx|pdf)$/i, "") || "世界书";
         name = name.replace(/[\\/:*?"<>|]/g, "_");
         const blob = new Blob([text], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
