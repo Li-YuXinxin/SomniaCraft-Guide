@@ -1850,13 +1850,59 @@
         $("charCount").textContent = sections.reduce((n, s) => n + (s.content || "").length, 0).toLocaleString("zh-CN");
       }
 
-      function saveAndGenerate() {
+      // 检查每个关键词触发词条的 keywords，去掉重复项（保留首次出现的位置），返回重复报告。
+      function dedupeKeywordsInSections() {
+        const reports = [];
+        currentSections.forEach((section, index) => {
+          const list = Array.isArray(section.keywords) ? section.keywords : [];
+          const seen = new Set();
+          const cleaned = [];
+          const duplicates = [];
+          list.forEach(kw => {
+            const key = String(kw).trim();
+            if (!key) return;
+            if (seen.has(key)) {
+              if (!duplicates.includes(key)) duplicates.push(key);
+              return;
+            }
+            seen.add(key);
+            cleaned.push(kw);
+          });
+          if (section.trigger_mode !== "keywords") {
+            if (cleaned.length !== list.length) section.keywords = cleaned;
+            return;
+          }
+          if (duplicates.length) {
+            section.keywords = cleaned;
+            reports.push({
+              index: index + 1,
+              title: section.title || ("词条 " + (index + 1)),
+              duplicates
+            });
+          } else if (cleaned.length !== list.length) {
+            section.keywords = cleaned;
+          }
+        });
+        return reports;
+      }
+
+      async function saveAndGenerate() {
         if (!sourceKind) return;
         try {
           sortSectionsInPlace(currentSections);
+          const duplicateReports = dedupeKeywordsInSections();
           renderEntryModeList();
           renderLeftList();
           renderEditor();
+          if (duplicateReports.length) {
+            const lines = duplicateReports.map(r =>
+              `${r.index}. ${r.title}：${r.duplicates.join("、")}`
+            );
+            await showDialog({
+              title: "发现重复关键词",
+              message: "以下词条的关键词存在重复，已自动去重（保留第一次出现的位置）：\n\n" + lines.join("\n")
+            });
+          }
           const obj = buildOutputJson();
           $("preview").value = JSON.stringify(obj, null, 2);
           updateStats(obj.book.sections);
